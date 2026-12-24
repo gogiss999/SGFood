@@ -20,7 +20,7 @@ function normalizeState(raw={}){
 function Panel({children,className=''}){return <section className={`panel ${className}`}>{children}</section>}
 function Progress({value,max,color='green'}){const pct=Math.min(100,max?value/max*100:0);return <div className="progress"><div className={`progressFill ${color}`} style={{width:`${pct}%`}}/></div>}
 function App(){
- const [data,setData]=useState(initialState),[ready,setReady]=useState(false),[tab,setTab]=useState('home'),[query,setQuery]=useState(''),[amount,setAmount]=useState('100'),[selected,setSelected]=useState(null),[meal,setMeal]=useState('Завтрак'),[showAdd,setShowAdd]=useState(false),[waterInput,setWaterInput]=useState('250'),[notice,setNotice]=useState('')
+ const [data,setData]=useState(initialState),[ready,setReady]=useState(false),[clock,setClock]=useState(new Date()),[tab,setTab]=useState('home'),[query,setQuery]=useState(''),[amount,setAmount]=useState('100'),[selected,setSelected]=useState(null),[meal,setMeal]=useState('Завтрак'),[showAdd,setShowAdd]=useState(false),[waterInput,setWaterInput]=useState('250'),[notice,setNotice]=useState('')
  const [planDate,setPlanDate]=useState(weekDates()[0]),[planMeal,setPlanMeal]=useState('Завтрак'),[planName,setPlanName]=useState(''),[planKcal,setPlanKcal]=useState('')
  const [medName,setMedName]=useState(''),[medDose,setMedDose]=useState(''),[medTime,setMedTime]=useState('09:00'),[medFrequency,setMedFrequency]=useState('Ежедневно')
  const [mealReminderTime,setMealReminderTime]=useState(initialState.reminders.mealTime),[waterReminderTime,setWaterReminderTime]=useState(initialState.reminders.waterTime)
@@ -32,6 +32,10 @@ function App(){
  useEffect(()=>{try{localStorage.setItem('sgfood-language',language);document.documentElement.lang=language}catch{}},[language])
  const goal=useMemo(()=>targets(data.profile),[data.profile])
  const t=(ru,en)=>language==='ru'?ru:en
+ const greetingPeriod=clock.getHours()<5?'evening':clock.getHours()<12?'morning':clock.getHours()<18?'day':'evening'
+ const greetingName=data.profile?.name?.trim()||'Анастасия'
+ const greeting=language==='ru'?({morning:`Доброе утро, ${greetingName}`,day:`Добрый день, ${greetingName}`,evening:`Добрый вечер, ${greetingName}`}[greetingPeriod]):({morning:'Good morning, Anastasia',day:'Good afternoon, Anastasia',evening:'Good evening, Anastasia'}[greetingPeriod])
+ useEffect(()=>{const timer=setInterval(()=>setClock(new Date()),60000);return()=>clearInterval(timer)},[])
  const applyWeeklyMenu=()=>{const preset=weeklyMenus[menuVariant];const dates=weekDates();const planned=preset.flatMap((day,i)=>day.map(item=>({id:crypto.randomUUID(),date:dates[i],meal:item.name,name:item.title,kcal:item.kcal||0,items:item.items,sourceMenu:menuVariant,dayIndex:i,weightNote:menuVariant==='2'?'Все граммовки мяса, рыбы, круп и овощей указаны в готовом виде, если не указано иное.':'Вес продуктов указан в меню; сухой вес отмечен отдельно.'})));update({plannedMeals:[...(data.plannedMeals||[]).filter(x=>!x.sourceMenu),...planned]});setNotice(t('Меню добавлено в план на 7 дней','7-day menu added to planner'))}
  const entries=data.entries.filter(x=>x.date===today())
  const days=weekDates()
@@ -71,7 +75,7 @@ function App(){
   <main>
    <AnimatePresence mode="wait">
    {tab==='home'&&<motion.div key="home" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}}>
-    <div className="hello"><div><p className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Твой день,<br/><em>в твоём ритме.</em></h1></div><div className="leafOrb"><Leaf/></div></div>
+    <div className="hello"><div><p className="greeting">{greeting}</p><p className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Твой день,<br/><em>в твоём ритме.</em></h1></div><div className="leafOrb"><Leaf/></div></div>
     <Panel className="caloriePanel"><div className="panelHead"><div><span className="eyebrow">ДНЕВНАЯ ЦЕЛЬ</span><h2>{num(totals.kcal)} <small>/ {num(goal.kcal)} ккал</small></h2></div><div className="ring" style={{'--progress':`${pct}%`}}><div><b>{Math.round(pct)}%</b><small>дня</small></div></div></div><Progress value={totals.kcal} max={goal.kcal}/><div className="remaining">{num(Math.max(0,goal.kcal-totals.kcal))} ккал осталось</div><div className="macros">{[['Белки',totals.p,goal.protein,'#72b98a'],['Жиры',totals.f,goal.fat,'#d9b45c'],['Углеводы',totals.c,goal.carbs,'#d77d79']].map(([n,v,m,c])=><div key={n}><div className="macroTop"><span>{n}</span><b>{Math.round(v)} / {m} г</b></div><div className="miniTrack"><i style={{width:`${Math.min(100,v/m*100)}%`,background:c}}/></div></div>)}</div></Panel>
     <div className="sectionTitle"><h3>{t("Тарелка дня","Daily plate")}</h3><span>{t("распределение БЖУ","macro balance")}</span></div>
     <Panel className="platePanel">
