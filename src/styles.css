@@ -170,3 +170,19 @@ h1{line-height:1.16;letter-spacing:-1.1px}
 @media(min-width:700px){
   .bottomNav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 32px));border-radius:27px;border:1px solid rgba(226,245,231,.28)}
 }
+
+
+/* SGFood scrolling header and time greeting */
+.topbar{
+  position:relative !important;
+  top:auto !important;
+  z-index:1 !important;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.greeting{
+  margin:0 0 9px;
+  color:var(--green);
+  font:700 13px/1.35 Manrope,'DM Sans',sans-serif;
+  letter-spacing:.15px;
+}
