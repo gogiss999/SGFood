@@ -186,3 +186,11 @@ h1{line-height:1.16;letter-spacing:-1.1px}
   font:700 13px/1.35 Manrope,'DM Sans',sans-serif;
   letter-spacing:.15px;
 }
+
+
+/* Logo size +10% */
+.topbar .brandMark{
+  width:42px;
+  height:42px;
+  border-radius:12px;
+}
