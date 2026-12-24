@@ -1,0 +1,26 @@
+name: Unpack SGFood
+
+on:
+  push:
+    paths:
+      - 'SGFood-v0.4.4-stability-check.zip'
+      - '.github/workflows/unpack.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract application
+        run: |
+          unzip -o "SGFood-v0.4.4-stability-check.zip" -d .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract SGFood application files" || echo "No changes"
+          git push
