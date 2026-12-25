@@ -510,3 +510,28 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .foodOption{padding:10px 2px}
 .catalogFood>div:first-of-type{flex:1;min-width:0}
 @media(min-width:700px){.bottomNav{width:min(560px,calc(100% - 32px));border-radius:25px}}
+
+/* Optional dark appearance remains available from the header toggle */
+.app:not(.light){
+ --bg:#14221c;--card:#1d3026;--card2:#294235;--text:#f4f3e9;--muted:#b6c4b8;--line:#536c5a;--green:#9bd7a9;--green2:#3e9660;
+ color:var(--text);background:radial-gradient(ellipse at 85% 0%,#284332 0,transparent 34%),#14221c;
+}
+.app:not(.light) .topbar{background:rgba(20,34,28,.82);border-color:#536c5a}
+.app:not(.light) .brand b,.app:not(.light) h1,.app:not(.light) .hello h1,.app:not(.light) .sectionTitle h3,
+.app:not(.light) .panelHead h2,.app:not(.light) .panelHead h3,.app:not(.light) .mealHead b,
+.app:not(.light) .entryLine b,.app:not(.light) .catalogFood b,.app:not(.light) .profileHero b{color:#f4f3e9}
+.app:not(.light) .panel,.app:not(.light) .mealCard{background:linear-gradient(145deg,#20372b,#1a2e23);border-color:#536c5a;box-shadow:0 12px 30px #0003}
+.app:not(.light) .inputUnit,.app:not(.light) .field select,.app:not(.light) .searchBox,.app:not(.light) .waterActions input{background:#294235;border-color:#536c5a;color:#f4f3e9}
+.app:not(.light) .inputUnit input,.app:not(.light) .searchBox input{color:#f4f3e9}
+.app:not(.light) .secondary,.app:not(.light) .chip,.app:not(.light) .dayPick,.app:not(.light) .languageSwitch button{background:#294235;color:#e8f0e7;border-color:#536c5a}
+.app:not(.light) .chip.active,.app:not(.light) .dayPick.active{background:#176a59;color:white}
+.app:not(.light) .bottomNav{background:linear-gradient(135deg,rgba(49,77,59,.94),rgba(22,45,33,.91));border-color:#66816d}
+.app:not(.light) .bottomNav button{color:#c3d2c5}
+.app:not(.light) .bottomNav button.active{background:#315c42;color:#b9edc3;border-color:#62836a}
+.app:not(.light) .medicineDiary{background:linear-gradient(145deg,#234251,#1d3744)!important;border-color:#557c8b!important}
+.app:not(.light) .medicineDiary .medicineCheck,.app:not(.light) .medicineListItem{background:#294957!important;border-color:#557c8b!important}
+.app:not(.light) .targetBox{background:linear-gradient(135deg,#254a32,#1a3425);border-color:#426b4c}
+.app:not(.light) .targetBox span,.app:not(.light) .targetBox small{color:#c1d0c0}
+.app:not(.light) .targetBox>b{color:#f5f6eb}
+.app:not(.light) .profileAvatar{background:#294b43;border-color:#5c9d91;color:#c4f1df}
+.app:not(.light) .sheet{background:#1d3026;color:#f4f3e9;border-color:#536c5a}
