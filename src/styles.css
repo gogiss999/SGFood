@@ -239,10 +239,22 @@ h1{line-height:1.16;letter-spacing:-1.1px}
 }
 .app.light .medicineDiary .medicineCheck,
 .app.light .medicineListItem{background:rgba(125,185,225,.15);border-color:rgba(83,153,202,.22)}
-.topbar .brandMark{
+.brandMarkWrap{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  display:block;
+  overflow:hidden;
+  border-radius:12px;
   background:#243f30;
-  transform:scale(1.07);
-  transform-origin:center;
+}
+.topbar .brandMark{
+  width:100%;
+  height:100%;
+  border-radius:0;
+  object-fit:cover;
+  clip-path:inset(1.5% 1.5% 1.5% 1.5%);
+  transform:none;
 }
 .bottomNav{
   position:fixed !important;
