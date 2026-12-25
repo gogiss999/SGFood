@@ -8,7 +8,18 @@ self.addEventListener('activate',event=>{
 });
 self.addEventListener('fetch',event=>{
   const request=event.request;
-  if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;
+  if(request.method!=='GET')return;
+  const requestUrl=new URL(request.url);
+  if(request.destination==='image'&&requestUrl.hostname==='images.unsplash.com'){
+    event.respondWith(caches.open(CACHE).then(async cache=>{
+      const cached=await cache.match(request);
+      if(cached)return cached;
+      try{const response=await fetch(request);if(response.ok||response.type==='opaque')await cache.put(request,response.clone());return response;}
+      catch{return new Response('',{status:504});}
+    }));
+    return;
+  }
+  if(requestUrl.origin!==self.location.origin)return;
   if(request.mode==='navigate'){
     event.respondWith(fetch(request).then(response=>{
       const copy=response.clone();caches.open(CACHE).then(cache=>cache.put('/index.html',copy));return response;
