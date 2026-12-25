@@ -18,7 +18,7 @@ const foodImage=(name='')=>{
   [/греч|buckwheat/,'https://www.g21-vitality.cz/fotoalbum/magazin/raw-chleb-bez-peceni-a-bez-lepku/pohanka.jpg'],
   [/рис.*сух|dry.*rice/,'https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m3omf2zgx7veb9'],
   [/рис|rice/,'https://img1.daumcdn.net/thumb/R658x0.q70/?fname=https%3A%2F%2Ft1.daumcdn.net%2Fnews%2F202409%2F04%2Fdailywellness%2F20240904204345695ogia.jpg'],
-  [/овся|oat/,'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/oatmeal_poreige_with_water_no_butter.jpg'],
+  [/овся|oat/,'https://terrunioalmacennatural.com/wp-content/uploads/2021/03/5.jpg'],
   [/булгур|bulgur/,'https://i.blogs.es/a91b84/bulgur-cocido/1024_2000.jpg'],
   [/киноа|quinoa/,'https://assets.ichkoche.at/image/17/166156.jpg?twic=v1%2Ffocus%3D50px50p%2Fcover%3D1200x630&v=5'],
   [/пшен|millet/,'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/millet_porrige.jpg'],
