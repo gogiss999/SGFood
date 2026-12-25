@@ -1107,3 +1107,40 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
  .heroBottleLiquid{transition:none}
  .heroBottleLiquid i{animation:none}
 }
+
+
+/* Fix bottle fill visibility: render tinted water above the transparent glass asset */
+.heroBottle{position:relative;isolation:isolate;overflow:visible}
+.heroBottleLiquid{
+ position:absolute!important;
+ z-index:3!important;
+ left:29%!important;
+ width:42%!important;
+ bottom:13%!important;
+ height:var(--fill-height,0%)!important;
+ display:block!important;
+ opacity:.78;
+ overflow:hidden!important;
+ border-radius:0 0 24% 24% / 0 0 8% 8%!important;
+ background:linear-gradient(90deg,rgba(95,194,205,.34),rgba(176,238,238,.48) 35%,rgba(113,204,215,.38) 72%,rgba(76,166,183,.30))!important;
+ box-shadow:inset 1px 0 2px rgba(224,255,255,.32),inset -1px 0 3px rgba(78,174,187,.20)!important;
+ mix-blend-mode:screen;
+ transition:height 1.25s cubic-bezier(.2,.75,.25,1)!important;
+ pointer-events:none;
+}
+.heroBottleLiquid i{
+ position:absolute;
+ top:0;
+ left:-12%;
+ width:124%;
+ height:4px;
+ border-radius:50%;
+ background:linear-gradient(90deg,rgba(153,231,236,.18),rgba(224,255,255,.78) 48%,rgba(126,211,220,.28));
+ box-shadow:0 1px 3px rgba(179,246,247,.30);
+ animation:bottleWaterSurface 4.2s ease-in-out infinite alternate;
+}
+.heroBottle>img{position:relative!important;z-index:2!important;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+ .heroBottleLiquid{transition:none!important}
+ .heroBottleLiquid i{animation:none}
+}
