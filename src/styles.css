@@ -887,3 +887,31 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .heroBottle svg{width:100%;height:100%;display:block;overflow:visible}
 .heroBottle>span{display:none!important}
 .catalogThumb,.foodThumb{box-shadow:0 2px 7px rgba(0,0,0,.12)!important;border:1px solid rgba(160,190,170,.35)!important}
+
+
+/* SGFood reference render alignment: tall glass bottle, tidy hero and legible dark surfaces */
+.hello{align-items:center;gap:12px}
+.hello>div{flex:1;min-width:0}
+.hello h1{max-width:100%;overflow-wrap:normal}
+.heroFood{width:76px!important;height:164px!important;flex:0 0 76px!important;display:grid;place-items:center;align-self:center}
+.heroBottle{width:76px!important;height:164px!important;filter:none!important;animation:none!important}
+.heroBottle svg{width:100%;height:100%;preserveAspectRatio:none;display:block;overflow:visible}
+.app:not(.light) .greeting{color:#eaf4ed!important}
+.app:not(.light) .hello .eyebrow{color:#aebfb2!important}
+.app:not(.light) .hello h1{color:#f4f7f1!important}
+.app:not(.light) .hello h1 em{color:#69c7bd!important}
+.app:not(.light) .sectionTitle>span,
+.app:not(.light) .remaining,
+.app:not(.light) .waterTop small{color:#c0cec3!important}
+.app:not(.light) .waterTop b{color:#f1f7f1!important}
+.app:not(.light) .waterPercent{color:#8edbd2!important}
+.app:not(.light) .waterPanel{background:linear-gradient(145deg,#20382b,#192d23)!important;border-color:#536f5d!important}
+.foodThumb,.catalogThumb{object-fit:cover;object-position:center;flex-shrink:0}
+.diaryFoodLine,.plannedFoodLine{min-width:0}
+.diaryFoodLine>span,.plannedFoodLine>span{overflow-wrap:anywhere}
+@media(max-width:390px){
+ .heroFood{width:68px!important;height:148px!important;flex-basis:68px!important}
+ .heroBottle{width:68px!important;height:148px!important}
+ .hello{gap:8px}
+ .hello h1{font-size:clamp(27px,7.4vw,32px)}
+}
