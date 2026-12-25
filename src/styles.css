@@ -915,3 +915,136 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
  .hello{gap:8px}
  .hello h1{font-size:clamp(27px,7.4vw,32px)}
 }
+
+
+/* SGFood premium hero bottle + fluid illustrations */
+.hello{
+ position:relative;
+ min-height:205px;
+ padding:8px 8px 18px;
+ margin:4px -2px 22px;
+ isolation:isolate;
+}
+.hello::before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ inset:-24px -16px -4px;
+ background:
+  radial-gradient(ellipse at 82% 54%,rgba(83,151,119,.18),transparent 34%),
+  radial-gradient(ellipse at 48% 68%,rgba(0,0,0,.24),transparent 58%),
+  linear-gradient(90deg,rgba(8,20,15,.28),transparent 76%);
+ pointer-events:none;
+}
+.heroFood{
+ width:94px!important;
+ height:194px!important;
+ flex:0 0 94px!important;
+ border-radius:0!important;
+ align-self:center;
+ position:relative;
+ overflow:visible!important;
+}
+.heroFood::after{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ left:-18px;
+ right:-18px;
+ bottom:0;
+ height:35px;
+ background:radial-gradient(ellipse,rgba(179,235,215,.18),rgba(70,126,102,.07) 42%,transparent 72%);
+ filter:blur(5px);
+ transform:scaleX(1.35);
+ pointer-events:none;
+}
+.heroBottle{
+ width:90px!important;
+ height:188px!important;
+ position:relative;
+ filter:drop-shadow(0 12px 12px rgba(0,0,0,.28))!important;
+ animation:bottleFloat 5.5s ease-in-out infinite!important;
+}
+.heroBottle svg{overflow:visible}
+.heroBottle::after{
+ content:"";
+ position:absolute;
+ left:17%;
+ right:17%;
+ bottom:-10px;
+ height:18px;
+ background:linear-gradient(180deg,rgba(197,245,226,.17),transparent);
+ filter:blur(5px);
+ transform:scaleY(.75);
+ pointer-events:none;
+}
+.app:not(.light) .hello::before{
+ background:
+  radial-gradient(ellipse at 82% 54%,rgba(91,162,130,.20),transparent 34%),
+  radial-gradient(ellipse at 47% 72%,rgba(0,0,0,.32),transparent 60%),
+  linear-gradient(90deg,rgba(5,16,11,.34),transparent 78%);
+}
+.app.light .hello::before{
+ background:radial-gradient(ellipse at 82% 54%,rgba(92,161,146,.16),transparent 36%);
+}
+.fluidTypes{
+ gap:8px;
+ margin:17px 0 13px;
+}
+.fluidTypes button{
+ min-height:94px;
+ padding:8px 3px 7px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:3px;
+ border-radius:15px;
+ background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+}
+.fluidTypes button.active{
+ background:linear-gradient(145deg,rgba(94,187,154,.22),rgba(70,140,126,.10));
+ border-color:rgba(134,219,183,.68);
+}
+.fluidIllustration{
+ width:43px;
+ height:43px;
+ display:block;
+ overflow:visible;
+ filter:drop-shadow(0 3px 3px rgba(0,0,0,.22));
+}
+.fluidTypes button>span{
+ display:block;
+ font-size:11px;
+ line-height:1.2;
+ font-weight:600;
+}
+.fluidTypes button>small{
+ display:block;
+ color:var(--muted);
+ font-size:10px;
+ line-height:1.2;
+}
+.waterPanel{
+ scroll-margin-top:100px;
+}
+.waterPanel .waterTop{gap:13px;margin-bottom:15px}
+.waterPanel .waterTop b{font-size:23px;letter-spacing:-.4px}
+.waterPanel .waterIcon{
+ width:46px;height:46px;border-radius:16px;
+ background:linear-gradient(145deg,rgba(133,222,215,.18),rgba(44,119,122,.16));
+ border:1px solid rgba(151,224,211,.24);
+}
+.waterPanel .waterIcon svg{width:26px;height:26px;stroke-width:1.8}
+.waterPanel .progress{height:9px;background:rgba(146,190,164,.18)}
+.waterPanel .progressFill.blue{background:linear-gradient(90deg,#4d9fac,#8edbd2)}
+@media(max-width:390px){
+ .hello{min-height:180px;padding-left:4px;padding-right:2px;gap:7px}
+ .heroFood{width:82px!important;height:174px!important;flex-basis:82px!important}
+ .heroBottle{width:80px!important;height:170px!important}
+ .fluidTypes{gap:5px}
+ .fluidTypes button{min-height:88px;padding:7px 2px}
+ .fluidIllustration{width:39px;height:39px}
+ .fluidTypes button>span{font-size:10px}
+ .fluidTypes button>small{font-size:9px}
+}
