@@ -59,7 +59,7 @@ export const starterFoods = [
 const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 
 export const initialState = {
- profile:{sex:'female',age:27,height:178,weight:96,goalWeight:75,activity:1.45,goal:'loss',pace:0.5,manualCalories:null},
+ profile:{name:'Анастасия',sex:'female',age:27,height:178,weight:96,goalWeight:75,activity:1.45,goal:'loss',pace:0.5,manualCalories:null},
  foods:starterFoods, recipes:[], entries:[], plannedMeals:[], water:0, waterDate:localDate(), waterGoal:2000,
  weightLog:[{date:localDate(),weight:96}],
  medicines:[], reminders:{meals:false,water:false,medicine:false,mealTime:'09:00',waterTime:'12:00'}, theme:'dark', lastBackup:null
