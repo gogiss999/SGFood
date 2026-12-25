@@ -879,3 +879,11 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 @keyframes bottleFloat{0%,100%{transform:translateY(0) rotate(1deg)}50%{transform:translateY(-4px) rotate(-1deg)}}
 .app:not(.light) .heroBottle>span{color:#d8f6e8}
 @media(max-width:390px){.heroFood{width:72px;height:102px;flex-basis:72px}.heroBottle{width:68px;height:100px}}
+
+
+/* SGFood: clickable, unlit realistic bottle */
+.heroFood{appearance:none;-webkit-appearance:none;border:0!important;padding:0!important;margin:0;background:transparent!important;box-shadow:none!important;cursor:pointer;outline-offset:5px}
+.heroBottle{width:78px;height:112px;position:relative;filter:none!important;animation:none!important}
+.heroBottle svg{width:100%;height:100%;display:block;overflow:visible}
+.heroBottle>span{display:none!important}
+.catalogThumb,.foodThumb{box-shadow:0 2px 7px rgba(0,0,0,.12)!important;border:1px solid rgba(160,190,170,.35)!important}
