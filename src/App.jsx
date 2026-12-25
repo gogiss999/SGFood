@@ -14,13 +14,13 @@ const num=(n)=>Math.round(n||0).toLocaleString('ru-RU')
 const foodImage=(name='')=>{
  const s=String(name).toLowerCase();
  const images=[
-  [/гречк.*сух|buckwheat.*dry/,'https://images.unsplash.com/photo-1594736797933-d0c5c6e4b7f4?auto=format&fit=crop&w=480&q=88'],
+  [/гречк.*сух|buckwheat.*dry/,'https://www.g21-vitality.cz/fotoalbum/magazin/raw-chleb-bez-peceni-a-bez-lepku/pohanka.jpg'],
   [/греч|buckwheat/,'https://www.g21-vitality.cz/fotoalbum/magazin/raw-chleb-bez-peceni-a-bez-lepku/pohanka.jpg'],
   [/рис.*сух|dry.*rice/,'https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m3omf2zgx7veb9'],
   [/рис|rice/,'https://img1.daumcdn.net/thumb/R658x0.q70/?fname=https%3A%2F%2Ft1.daumcdn.net%2Fnews%2F202409%2F04%2Fdailywellness%2F20240904204345695ogia.jpg'],
   [/овся|oat/,'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/oatmeal_poreige_with_water_no_butter.jpg'],
   [/булгур|bulgur/,'https://i.blogs.es/a91b84/bulgur-cocido/1024_2000.jpg'],
-  [/киноа|quinoa/,'https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=480&q=88'],
+  [/киноа|quinoa/,'https://assets.ichkoche.at/image/17/166156.jpg?twic=v1%2Ffocus%3D50px50p%2Fcover%3D1200x630&v=5'],
   [/пшен|millet/,'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/millet_porrige.jpg'],
   [/макарон|паста|pasta/,'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=480&q=88'],
   [/картоф|potato/,'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=480&q=88'],
