@@ -306,3 +306,207 @@ h1{line-height:1.16;letter-spacing:-1.1px}
   .fluidTypes{gap:5px}
   .fluidTypes button{font-size:11px;padding:9px 3px}
 }
+
+/* ===== SGFood premium cream + teal visual system (0.5.0) ===== */
+:root{
+ color-scheme:light;
+ --bg:#f3ecdf;--card:#f8f2e7;--card2:#eee5d6;--text:#173b3d;--muted:#75817a;
+ --line:#dfd3c0;--green:#0d7374;--green2:#075b60;--cream:#f6efdf;
+ --shadow:7px 8px 18px rgba(111,91,61,.13),-6px -6px 16px rgba(255,255,255,.82);
+ font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+html,body{background:#f3ecdf;color:#173b3d}
+body{background:linear-gradient(145deg,#f5efe5,#eee5d6)}
+.app,.app.light{
+ --bg:#f3ecdf;--card:#f8f2e7;--card2:#eee5d6;--text:#173b3d;--muted:#75817a;
+ --line:#dfd3c0;--green:#0d7374;--green2:#075b60;--cream:#f6efdf;
+ color:var(--text);background:radial-gradient(ellipse at 12% 0%,#fffaf0 0,transparent 38%),linear-gradient(145deg,#f3ecdf,#eee5d6);
+ padding-bottom:calc(116px + env(safe-area-inset-bottom));
+}
+.app:not(.light){--bg:#f3ecdf;--card:#f8f2e7;--card2:#eee5d6;--text:#173b3d;--muted:#75817a;--line:#dfd3c0;--green:#0d7374;--green2:#075b60}
+.topbar{
+ height:64px;min-height:64px;padding:0 20px;position:relative;top:auto;z-index:2;
+ background:rgba(248,242,231,.78);border:0;border-bottom:1px solid rgba(198,180,151,.38);
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+.brand{gap:10px}.brand b{font:800 18px Manrope;letter-spacing:-.4px;color:#163f41}
+.brand small{font-size:8px;letter-spacing:1.55px;color:#89958a}
+.brandMarkWrap{width:39px;height:39px;flex:0 0 39px;border-radius:13px;background:#dce7dc;box-shadow:3px 4px 8px #8e9b8730,-3px -3px 8px #fff9}
+.topbar .brandMark{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.iconBtn{background:#f5eee2;border:1px solid #e3d8c6;color:#0c686b;border-radius:14px;box-shadow:3px 4px 9px #a28f7130,-3px -3px 8px #fff}
+main{max-width:620px;padding:24px 17px 36px}
+.hello{align-items:center;margin:8px 0 20px;gap:12px}
+.greeting{color:#0c7474;font:700 14px/1.35 Manrope;margin:0 0 7px}
+.eyebrow{color:#899188;font-size:9px;letter-spacing:1.4px;font-weight:800;margin-bottom:8px}
+h1,.hello h1{font:800 clamp(28px,7vw,35px)/1.12 Manrope;letter-spacing:-1.15px;color:#193e40;margin:0 0 20px}
+h1 em,.hello h1 em{color:#0b7778;font-style:normal}
+.heroFood{width:102px;height:102px;flex:0 0 102px;border-radius:28px;overflow:hidden;background:#e8dfcd;box-shadow:var(--shadow);transform:rotate(3deg)}
+.heroFood img{width:100%;height:100%;object-fit:cover}
+.leafOrb{background:#e8e0d0;color:#0c7374;box-shadow:var(--shadow)}
+.panel{
+ background:linear-gradient(145deg,rgba(255,251,243,.98),rgba(244,235,220,.96));
+ border:1px solid rgba(207,191,165,.56);border-radius:23px;padding:17px;margin-bottom:14px;
+ box-shadow:7px 8px 18px rgba(119,96,63,.12),-5px -5px 15px rgba(255,255,255,.84);
+}
+.panelHead{align-items:center}
+.panelHead h2{color:#173e40;font:800 27px Manrope;letter-spacing:-.8px}
+.panelHead h2 small{color:#7d8981;font-size:12px}
+.panelHead h3{color:#173e40}
+.ring{background:conic-gradient(#0e7779 var(--progress),#e6dccb 0);box-shadow:inset 2px 2px 5px #8d7b5b26,3px 4px 9px #a28f7130}
+.ring:before{background:#f6efe3;box-shadow:inset 2px 2px 5px #a28f7122}
+.progress{height:8px;background:#e6ddcd;box-shadow:inset 2px 2px 4px #a18c6b25}
+.progressFill{background:linear-gradient(90deg,#0b686d,#32a0a0)}
+.progressFill.blue{background:linear-gradient(90deg,#398fa8,#8bcbd0)}
+.remaining{color:#77857c}
+.macroTop{color:#879187}.macroTop b{color:#234748}
+.miniTrack{background:#e7dece}
+.sectionTitle{margin:23px 3px 11px}
+.sectionTitle h3{font:800 17px Manrope;color:#1b4445}
+.sectionTitle>span{color:#7e8a81}
+.textBtn,.addLine{color:#087274}
+.caloriePanel{background:linear-gradient(145deg,#fffaf0,#f1e7d6)}
+.platePanel{background:linear-gradient(145deg,#f8f1e5,#eee5d7)}
+.macroPlate{box-shadow:0 7px 18px rgba(104,88,60,.13)}
+.macroPlateCore{background:#f7f0e4;box-shadow:inset 0 0 0 1px #ded2bd}
+.macroPlateCore b{color:#173f40}
+.plate{box-shadow:0 0 0 5px #fff7,inset 0 0 0 2px #fff9}
+.plateInner{background:#f8f1e5;box-shadow:inset 0 2px 8px #9a866333}
+.plateInner span,.plateCopy b{color:#174548}
+.plateCopy p{color:#78867d}
+.mealCard{padding:14px 15px;background:linear-gradient(145deg,#fffaf1,#f0e7d9)}
+.mealHead b{font-size:13px;color:#214849}
+.mealHead small{color:#839087}
+.mealDot{background:#0d8580}
+.entryLine{border-top:1px solid rgba(203,189,164,.48);color:#65786f}
+.entryLine b{color:#1b4445}
+.waterPanel{background:linear-gradient(145deg,#f8f2e7,#eee6d9)}
+.waterIcon{background:#dcebed;color:#16808b;box-shadow:inset 2px 2px 5px #91b6b922,3px 4px 8px #b1a58d33}
+.waterTop b{color:#18484b}
+.waterPercent{color:#14828a}
+.waterActions input{background:#f4ecdf;border:1px solid #d9cdb9;color:#214748;box-shadow:inset 2px 2px 5px #a18b6722}
+.primary{
+ background:linear-gradient(135deg,#08777a,#07585e);color:#fff;border:1px solid rgba(255,255,255,.24);
+ border-radius:18px;padding:11px 16px;box-shadow:0 5px 11px rgba(4,78,79,.20),inset 0 1px rgba(255,255,255,.24);
+}
+.primary:active{transform:translateY(1px);box-shadow:inset 2px 2px 6px #003e43}
+.secondary{background:#f2eadc;color:#205052;border:1px solid #d9cbb5;border-radius:14px;box-shadow:3px 4px 8px #a18d6b2b,-3px -3px 8px #fff}
+.quiet{color:#829087}
+.formGrid{gap:11px}
+.formGrid label,.field{color:#74837b;font-size:11px}
+.inputUnit,.field select,select,input[type="time"],.searchBox{
+ background:#f2eadc;border:1px solid #d9cdb9;border-radius:13px;color:#21484a;
+ box-shadow:inset 2px 2px 5px rgba(139,117,82,.10),2px 3px 7px rgba(255,255,255,.65);
+}
+.inputUnit input,.searchBox input{color:#21484a}
+.inputUnit span{color:#87938a}
+.field select{padding:12px}
+.targetBox{background:linear-gradient(135deg,#e1eee5,#d5e7df);border:1px solid #c1d9cb;box-shadow:inset 1px 1px 4px #fff9,4px 5px 12px #9eac9a33}
+.targetBox span,.targetBox small{color:#61786e}
+.targetBox>b{color:#17484a}
+.targetMacros{color:#2e7472}
+.weekStrip{gap:6px}
+.dayPick{background:#f1e9dc;border:1px solid #ded2bf;border-radius:13px;color:#718077;box-shadow:3px 4px 8px #b0a0842a,-3px -3px 8px #fff}
+.dayPick b{color:#21494a}
+.dayPick.active{background:linear-gradient(145deg,#08777a,#07595e);border-color:#0a6b6d;box-shadow:0 5px 10px #0a66662b}
+.dayPick.active b{color:#fff}
+.plannedMeal{border-color:#e1d7c6}
+.plannedDetails summary{color:#087477}
+.categoryChips{gap:7px}
+.chip{background:#f0e8da;color:#718077;border:1px solid #ded2bf;box-shadow:2px 3px 7px #b0a08424}
+.chip.active{background:#0a6d70;color:#fff;border-color:#0a6d70}
+.catalogFood{border-color:#e3d8c8;gap:11px;padding:12px 0}
+.catalogFood b{color:#21484a}
+.catalogFood small{color:#819087}
+.catalogRight b{color:#164d4e}
+.recipeTotals{background:#e5eee4;border:1px solid #cfddcf}
+.recipeTotals strong,.savedRecipe strong{color:#087577}
+.savedRecipe{border-color:#e1d7c6}
+.savedRecipe b{color:#21484a}
+.emptyState{color:#7c8b82}
+.emptyState b{color:#21484a}
+.statsNumbers strong{color:#164b4d}
+.chartBox{filter:saturate(.75)}
+.aboutRow{border-color:#e3d8c8;color:#7a8980}
+.aboutRow b{color:#21484a}
+.toggleRow{border-color:#e1d7c6;color:#21484a}
+.toggleRow input{accent-color:#08777a}
+.languageSwitch button{background:#f0e8dc;color:#315657;border:1px solid #d9cdb9;box-shadow:3px 4px 8px #aa997b26,-3px -3px 8px #fff}
+.languageSwitch button.active{background:#dcebe1;color:#0c6668;border-color:#8bb6a0}
+.profileHero{display:flex;align-items:center;gap:13px;padding:4px 0 17px;border-bottom:1px solid #e3d8c8}
+.profileAvatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#d9eae0,#c6ded6);border:2px solid #8cc4b5;color:#0b686b;font:800 24px Manrope;box-shadow:3px 4px 9px #a18e6d33,-3px -3px 8px #fff}
+.profileHero>div:nth-child(2){display:flex;flex-direction:column;gap:4px;flex:1}
+.profileHero b{font:800 17px Manrope;color:#1b4445}
+.profileHero small{color:#7d8981;font-size:11px}
+.profileHero>svg{color:#0c7374}
+.profileSectionTitle{display:flex;flex-direction:column;gap:3px;margin:17px 0 4px}
+.profileSectionTitle b{font:800 14px Manrope;color:#21494a}
+.profileSectionTitle small{color:#879188;font-size:10px}
+.medicineDiary{
+ background:linear-gradient(145deg,#e8f2f5,#dcebf0)!important;
+ border-color:#c3dce4!important;
+}
+.medicineDiary .medicineCheck,.medicineListItem{
+ background:linear-gradient(145deg,#e7f2f7,#dcebf2)!important;
+ border:1px solid #c7dce5!important;border-radius:15px!important;
+ box-shadow:3px 4px 9px rgba(75,115,135,.10),-3px -3px 8px #fff;
+}
+.medicineDiary .panelHead h3,.medicineDiary .panelHead b{color:#174b59}
+.medicineDiary .panelHead small,.medicineCheckText small{color:#6e8994}
+.medicineDiary .medicineCheckText b,.medicineListItem b{color:#174b59}
+.medicineDiary .medicineCheck strong,.medicineDiary .panelHead>svg{color:#1885a0}
+.medicineDiary .medicineCheck input{accent-color:#16849a}
+.medicineListItem{margin-top:8px;padding:12px}
+.medicineCheck{border-color:#c8dce4}
+.medicineCheck.taken{opacity:.72}
+.searchBox{background:#f2eadc}
+.foodOption{border-bottom:1px solid #e2d7c7;color:#234b4d;gap:11px}
+.foodOption b{color:#234b4d}
+.foodOption small{color:#829087}
+.foodOption.chosen{color:#087477}
+.amountBox{background:#e9eee5;border:1px solid #d3ddce}
+.amountBox b{color:#21484a}
+.amountBox input{background:#f7f1e6;border:1px solid #d8cbb7;color:#21484a}
+.bottomNav{
+ position:fixed;z-index:15;left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom));
+ transform:translateX(-50%);width:calc(100% - 28px);max-width:560px;min-height:72px;
+ padding:9px 10px;display:flex;align-items:center;justify-content:space-around;gap:3px;
+ border:1px solid rgba(255,255,255,.9);border-radius:25px;
+ background:linear-gradient(135deg,rgba(255,251,243,.91),rgba(239,231,216,.86));
+ -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+ box-shadow:0 12px 30px rgba(106,88,59,.18),inset 0 1px 0 #fff;
+}
+.bottomNav::before{content:"";position:absolute;inset:1px;border-radius:23px;pointer-events:none;background:linear-gradient(120deg,#ffffff88,transparent 45%,#ffffff22)}
+.bottomNav button{position:relative;z-index:1;flex:1;min-width:0;min-height:50px;padding:5px 1px;border:1px solid transparent;border-radius:15px;background:transparent;color:#7a8981;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;line-height:1.1}
+.bottomNav button svg{width:20px;height:20px;stroke-width:1.9}
+.bottomNav button.active{color:#087174;background:linear-gradient(145deg,#dcebe0,#eef2e7);border-color:#c4d9c8;box-shadow:inset 1px 1px 4px #fff,3px 4px 8px #9eaa9638}
+.bottomNav button.active svg{filter:drop-shadow(0 1px 2px #ffffff);transform:translateY(-1px)}
+.app.light .bottomNav{background:linear-gradient(135deg,rgba(255,251,243,.92),rgba(239,231,216,.88));border-color:#fff}
+.overlay{background:rgba(34,48,42,.35);backdrop-filter:blur(6px)}
+.sheet{background:#f6efe3;border:1px solid #e0d4c2;box-shadow:0 -10px 40px #54432c22;color:#21494a}
+.sheetHead h2{color:#194748}
+.toast{background:#174f52;color:#fff;border-radius:16px;box-shadow:0 8px 22px #244b4b38}
+.loading{background:#f3ecdf;color:#17484a}
+.loading span{color:#0b7778}
+@media(max-width:390px){
+ main{padding-left:14px;padding-right:14px}
+ .panel{padding:15px;border-radius:20px}
+ .heroFood{width:84px;height:84px;flex-basis:84px}
+ .bottomNav{width:calc(100% - 20px);padding:7px 6px;min-height:67px;gap:2px}
+ .bottomNav button{font-size:8px;gap:3px}
+ .bottomNav button svg{width:19px;height:19px}
+}
+.foodThumb,.catalogThumb{
+ width:48px;height:48px;flex:0 0 48px;object-fit:cover;display:block;
+ border-radius:14px;background:#e5dece;border:1px solid #fff9;
+ box-shadow:3px 4px 9px rgba(100,82,54,.15),-2px -2px 6px #fff;
+}
+.catalogThumb{width:56px;height:56px;flex-basis:56px;border-radius:16px}
+.diaryFoodLine,.plannedFoodLine{gap:9px}
+.diaryFoodLine>span,.plannedFoodLine>span{flex:1;min-width:0}
+.diaryFoodLine .foodThumb,.plannedFoodLine .foodThumb{width:46px;height:46px;flex-basis:46px}
+.foodOption .foodThumb{width:50px;height:50px;flex-basis:50px}
+.foodOption>span:nth-child(2){flex:1;min-width:0}
+.foodOption>span:last-child{flex:0 0 auto}
+.foodOption{padding:10px 2px}
+.catalogFood>div:first-of-type{flex:1;min-width:0}
+@media(min-width:700px){.bottomNav{width:min(560px,calc(100% - 32px));border-radius:25px}}
