@@ -12,35 +12,61 @@ const weekDates=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate(
 const dateLabel=(v)=>new Date(v+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})
 const num=(n)=>Math.round(n||0).toLocaleString('ru-RU')
 const foodImage=(name='')=>{
- const s=String(name).toLowerCase();
+ const s=String(name).toLowerCase().replace(/ё/g,'е');
+ const photo=(id)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=640&q=90`;
  const images=[
-  [/гречк.*сух|buckwheat.*dry/,'https://www.g21-vitality.cz/fotoalbum/magazin/raw-chleb-bez-peceni-a-bez-lepku/pohanka.jpg'],
-  [/греч|buckwheat/,'https://www.g21-vitality.cz/fotoalbum/magazin/raw-chleb-bez-peceni-a-bez-lepku/pohanka.jpg'],
-  [/рис.*сух|dry.*rice/,'https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m3omf2zgx7veb9'],
-  [/рис|rice/,'https://img1.daumcdn.net/thumb/R658x0.q70/?fname=https%3A%2F%2Ft1.daumcdn.net%2Fnews%2F202409%2F04%2Fdailywellness%2F20240904204345695ogia.jpg'],
-  [/овся|oat/,'https://terrunioalmacennatural.com/wp-content/uploads/2021/03/5.jpg'],
-  [/булгур|bulgur/,'https://i.blogs.es/a91b84/bulgur-cocido/1024_2000.jpg'],
-  [/киноа|quinoa/,'https://assets.ichkoche.at/image/17/166156.jpg?twic=v1%2Ffocus%3D50px50p%2Fcover%3D1200x630&v=5'],
-  [/пшен|millet/,'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/millet_porrige.jpg'],
-  [/макарон|паста|pasta/,'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=480&q=88'],
-  [/картоф|potato/,'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=480&q=88'],
-  [/батат|sweet potato/,'https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=480&q=88'],
-  [/брокколи|broccoli/,'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=crop&w=480&q=88'],
-  [/яблок|apple/,'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=480&q=88'],
-  [/банан|banana/,'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=480&q=88'],
-  [/куриц|индейк|chicken|turkey/,'https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=480&q=88'],
-  [/лосос|форел|salmon|trout/,'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=480&q=88'],
-  [/салат|овощ|огур|помидор|greens/,'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=480&q=88'],
-  [/яйц|омлет|egg/,'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=480&q=88'],
-  [/авокад|avocado/,'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=480&q=88'],
-  [/ягод|черник|клубник|малин|berry/,'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=480&q=88'],
-  [/апельсин|orange/,'https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=480&q=88'],
-  [/хлеб|тост|bread/,'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=480&q=88'],
-  [/рыб|треск|cod|fish/,'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=480&q=88'],
-  [/кревет|морепродукт|shrimp/,'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=480&q=88']
+  [/греч.*сух|сух.*греч/,'https://www.g21-vitality.cz/fotoalbum/magazin/raw-chleb-bez-peceni-a-bez-lepku/pohanka.jpg'],
+  [/греч|buckwheat/,photo('photo-1596560548464-f010549b84d7')],
+  [/рис.*сух|сух.*рис|басмати|rice.*dry/,photo('photo-1586201375761-83865001e31c')],
+  [/рис|rice/,photo('photo-1516684732162-798a0062be99')],
+  [/овся|oat|porridge|каша/,photo('photo-1517673132405-a56a62b18caf')],
+  [/булгур|bulgur/, 'https://i.blogs.es/a91b84/bulgur-cocido/1024_2000.jpg'],
+  [/киноа|quinoa/, 'https://assets.ichkoche.at/image/17/166156.jpg?twic=v1%2Ffocus%3D50px50p%2Fcover%3D1200x630&v=5'],
+  [/пшен|millet/, 'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/millet_porrige.jpg'],
+  [/перлов|ячнев|barley/,photo('photo-1586201375761-83865001e31c')],
+  [/кускус|couscous/,photo('photo-1516684732162-798a0062be99')],
+  [/макарон|паста|спагет|pasta/, 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=640&q=90'],
+  [/картоф|пюре|potato/, 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=640&q=90'],
+  [/батат|sweet potato/, 'https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=640&q=90'],
+  [/брокколи|broccoli/, 'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=crop&w=640&q=90'],
+  [/кабач|цуккин|zucchini/,photo('photo-1568584711271-6c929fb49b60')],
+  [/помидор|томат|tomato/,photo('photo-1546094096-0df4bcaaa337')],
+  [/огур|cucumber/,photo('photo-1604977042946-1eecc30f269e')],
+  [/перец|pepper/,photo('photo-1563565375-f3fdfdbefa83')],
+  [/морков|carrot/,photo('photo-1445282768818-728615cc910a')],
+  [/шпинат|spinach/,photo('photo-1576045057995-568f588f82fb')],
+  [/фасоль струч|стручков.*фасол|green bean/,photo('photo-1567375698348-5d9d5ae99de0')],
+  [/шампиньон|гриб|mushroom/,photo('photo-1504545102780-26774c1bb073')],
+  [/куриц|chicken|терияки/, 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=640&q=90'],
+  [/индейк|turkey/,photo('photo-1604503468506-a8da13d82791')],
+  [/говядин|тефтел|beef|стейк/,photo('photo-1546833999-b9f581a1996d')],
+  [/свин|pork/,photo('photo-1432139555190-58524dae6a55')],
+  [/яич|яйц|омлет|шакшук|egg/, 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=640&q=90'],
+  [/лосос|форел|salmon|trout/, 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=640&q=90'],
+  [/треск|cod|рыб|тунец|tuna|fish/,photo('photo-1519708227418-c8fd9a32b7a2')],
+  [/кревет|shrimp/, 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=640&q=90'],
+  [/кальмар|squid/,photo('photo-1599487488170-d11ec9c172f0')],
+  [/чечевиц|lentil/,photo('photo-1515543904379-3d757afe72e4')],
+  [/нут|хумус|chickpea|hummus/,photo('photo-1577805947697-89e18249d767')],
+  [/фасоль красн|red bean/,photo('photo-1551462147-ff29053bfc14')],
+  [/банан|banana/, 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=640&q=90'],
+  [/яблок|apple/, 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=640&q=90'],
+  [/апельсин|orange/, 'https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=640&q=90'],
+  [/груш|pear/,photo('photo-1519996529931-28324d6a630e')],
+  [/авокад|avocado/, 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=640&q=90'],
+  [/ягод|черник|клубник|малин|berry/, 'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=640&q=90'],
+  [/орех|миндал|walnut|almond/,photo('photo-1508061253366-f7da158b6d46')],
+  [/чиа|кунжут|семен|tahini/,photo('photo-1515543904379-3d757afe72e4')],
+  [/масло|olive oil/,photo('photo-1474979266404-7eaacbcd87c5')],
+  [/соев.*напит|soy milk/,photo('photo-1563636619-e9143da7973b')],
+  [/хлеб|тост|тортиль|лаваш|bread/, 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=640&q=90'],
+  [/салат|овощ|спарж|greens|vegetable/, 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=640&q=90'],
+  [/плов|pilaf/,photo('photo-1516684732162-798a0062be99')],
+  [/котлет|meatball/,photo('photo-1604908176997-125f25cc6f3d')],
+  [/терияки|азиатск/,photo('photo-1512058564366-18510be2db19')]
  ];
  const found=images.find(([re])=>re.test(s));
- return found?.[1]||'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=480&q=88';
+ return found?.[1]||'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=640&q=90';
 }
 function calcFood(food,amount){const k=amount/100;return {kcal:food.kcal*k,p:food.p*k,f:food.f*k,c:food.c*k}}
 function normalizeState(raw={}){
@@ -111,7 +137,7 @@ function App(){
   <main>
    <AnimatePresence mode="wait">
    {tab==='home'&&<motion.div key="home" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}}>
-    <div className="hello"><div><p className="greeting">{greeting}</p><p className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Твой день,<br/><em>в твоём ритме.</em></h1></div><button type="button" className="heroFood" aria-label="Открыть баланс жидкости" onClick={()=>{setTab("food");window.setTimeout(()=>document.getElementById("fluid-balance")?.scrollIntoView({behavior:"smooth",block:"center"}),180)}}><WaterBottle value={todaysWater} goal={data.waterGoal}/></button></div>
+    <div className="hello"><div><p className="greeting">{greeting}</p><p className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Твой день,<br/><em>в твоём ритме.</em></h1></div><button type="button" className="heroFood" aria-label="Открыть баланс жидкости" onClick={()=>{window.setTimeout(()=>document.getElementById("fluid-balance")?.scrollIntoView({behavior:"smooth",block:"center"}),80)}}><WaterBottle value={todaysWater} goal={data.waterGoal}/></button></div>
     <Panel className="caloriePanel"><div className="panelHead"><div><span className="eyebrow">ДНЕВНАЯ ЦЕЛЬ</span><h2>{num(totals.kcal)} <small>/ {num(goal.kcal)} ккал</small></h2></div><div className="ring" style={{'--progress':`${pct}%`}}><div><b>{Math.round(pct)}%</b><small>дня</small></div></div></div><Progress value={totals.kcal} max={goal.kcal}/><div className="remaining">{num(Math.max(0,goal.kcal-totals.kcal))} ккал осталось</div><div className="macros">{[['Белки',totals.p,goal.protein,'#72b98a'],['Жиры',totals.f,goal.fat,'#d9b45c'],['Углеводы',totals.c,goal.carbs,'#d77d79']].map(([n,v,m,c])=><div key={n}><div className="macroTop"><span>{n}</span><b>{Math.round(v)} / {m} г</b></div><div className="miniTrack"><i style={{width:`${Math.min(100,v/m*100)}%`,background:c}}/></div></div>)}</div></Panel>
     <div className="sectionTitle"><h3>{t("Тарелка дня","Daily plate")}</h3><span>{t("распределение БЖУ","macro balance")}</span></div>
     <Panel className="platePanel">
