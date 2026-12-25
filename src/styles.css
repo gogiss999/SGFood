@@ -267,3 +267,42 @@ h1{line-height:1.16;letter-spacing:-1.1px}
 @media(min-width:700px){
   .bottomNav{transform:translateX(-50%) !important;-webkit-transform:translateX(-50%) !important}
 }
+
+
+/* SGFood fluid balance drink selector */
+.fluidTypes{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+  margin:16px 0 12px;
+}
+.fluidTypes button{
+  min-width:0;
+  padding:10px 5px;
+  border:1px solid var(--line,rgba(160,190,170,.28));
+  border-radius:12px;
+  background:rgba(255,255,255,.035);
+  color:var(--muted);
+  font:inherit;
+  font-size:12px;
+  transition:background .18s,border-color .18s,color .18s;
+}
+.fluidTypes button.active{
+  color:var(--text);
+  background:rgba(111,190,145,.17);
+  border-color:rgba(123,207,158,.62);
+  box-shadow:inset 0 0 0 1px rgba(123,207,158,.12);
+}
+.fluidBreakdown{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px 12px;
+  margin-top:12px;
+  color:var(--muted);
+  font-size:11px;
+}
+.fluidBreakdown span{white-space:nowrap}
+@media(max-width:380px){
+  .fluidTypes{gap:5px}
+  .fluidTypes button{font-size:11px;padding:9px 3px}
+}
