@@ -819,3 +819,63 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   outline-offset:2px;
   box-shadow:none!important;
 }
+
+
+/* SGFood finishing pass: calm depth, legible dark palette, clean time fields, animated water bottle */
+.bottomNav{box-shadow:inset 0 2px 5px rgba(90,75,52,.10),0 10px 24px rgba(60,55,43,.14)!important}
+.bottomNav::before{display:none!important}
+.bottomNav button,.bottomNav button.active,.bottomNav button.active:hover{background:transparent!important;border-color:transparent!important;box-shadow:none!important;filter:none!important;text-shadow:none!important;transform:none!important}
+.bottomNav button{transition:color .18s ease,opacity .18s ease}
+.bottomNav button.active{font-weight:800}
+.bottomNav button.active svg{filter:none!important;transform:none!important}
+.app:not(.light) .bottomNav{background:linear-gradient(145deg,#294437,#1b3025)!important;border:1px solid #536e5d!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.32),0 10px 26px rgba(0,0,0,.34)!important}
+.app:not(.light) .bottomNav button{color:#bdcbbf!important}
+.app:not(.light) .bottomNav button.active{color:#e0f0df!important;background:linear-gradient(145deg,#355443,#263e31)!important;border:1px solid #587362!important;box-shadow:inset 0 1px 2px rgba(255,255,255,.05),0 3px 7px rgba(0,0,0,.2)!important}
+
+/* Native iOS time controls: only one surface (the card background), no nested field */
+.inputUnit:has(input[type="time"]){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;overflow:visible!important}
+.inputUnit input[type="time"],input[type="time"]{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;color:var(--text)!important;color-scheme:light;font:inherit;min-height:44px;padding:10px 0!important;width:100%}
+.inputUnit input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
+.app:not(.light) .inputUnit:has(input[type="time"]),.app:not(.light) input[type="time"]{background:transparent!important;border:0!important;box-shadow:none!important;color:#f2f5ee!important;color-scheme:dark}
+
+/* Dark mode: remove pale/glowing artifacts and raise text contrast throughout */
+.app:not(.light){--bg:#111d17;--card:#1d3026;--card2:#293f33;--text:#f2f5ee;--muted:#bdcbbf;--line:#526e5d;--green:#a9dfb6;--green2:#39895b;color:#f2f5ee!important;background:radial-gradient(ellipse at 85% 0%,#263e30 0,transparent 36%),#111d17!important}
+.app:not(.light) .topbar{background:rgba(17,29,23,.97)!important;border-color:#435d4d!important;box-shadow:0 4px 16px rgba(0,0,0,.18)!important}
+.app:not(.light) .brandMark,.app:not(.light) .brandMarkWrap,.app:not(.light) .iconBtn,.app:not(.light) .profileAvatar,.app:not(.light) .inputUnit,.app:not(.light) .field select,.app:not(.light) .searchBox,.app:not(.light) .waterActions input,.app:not(.light) .amountBox,.app:not(.light) .secondary,.app:not(.light) .chip,.app:not(.light) .dayPick,.app:not(.light) .languageSwitch button{box-shadow:inset 0 1px 2px rgba(255,255,255,.035),0 3px 8px rgba(0,0,0,.20)!important}
+.app:not(.light) .brandMarkWrap,.app:not(.light) .iconBtn{background:#20372b!important;border-color:#4c6857!important}
+.app:not(.light) h1,.app:not(.light) h2,.app:not(.light) h3,.app:not(.light) .hello h1,.app:not(.light) .panelHead b,.app:not(.light) .mealHead b,.app:not(.light) .entryLine b,.app:not(.light) .catalogFood b,.app:not(.light) .profileHero b,.app:not(.light) .foodOption b,.app:not(.light) .amountBox b,.app:not(.light) .emptyState b{color:#f2f5ee!important}
+.app:not(.light) .brand small,.app:not(.light) .muted,.app:not(.light) .eyebrow,.app:not(.light) .panelHead small,.app:not(.light) .mealHead small,.app:not(.light) .entryLine,.app:not(.light) .catalogFood small,.app:not(.light) .profileHero small,.app:not(.light) .profileSectionTitle small,.app:not(.light) .plateCopy p,.app:not(.light) .macroTop,.app:not(.light) .statsNumbers small,.app:not(.light) .aboutRow,.app:not(.light) .emptyState,.app:not(.light) .emptyState p,.app:not(.light) .waterTop small,.app:not(.light) .waterActions span,.app:not(.light) .remaining,.app:not(.light) .sectionTitle>span,.app:not(.light) .formGrid label,.app:not(.light) .field,.app:not(.light) .quiet,.app:not(.light) .plannedDetails,.app:not(.light) .toggleRow{color:#bdcbbf!important}
+.app:not(.light) h1 em,.app:not(.light) .greeting,.app:not(.light) .textBtn,.app:not(.light) .addLine,.app:not(.light) .plannedDetails summary,.app:not(.light) .foodOption.chosen,.app:not(.light) .targetMacros,.app:not(.light) .waterPercent,.app:not(.light) .panelHead>svg{color:#a9dfc0!important}
+.app:not(.light) .panel,.app:not(.light) .mealCard,.app:not(.light) .waterPanel,.app:not(.light) .caloriePanel,.app:not(.light) .platePanel,.app:not(.light) .sheet,.app:not(.light) .medicineDiary{background:linear-gradient(145deg,#20372b,#192c22)!important;border-color:#4c6857!important;box-shadow:0 10px 25px rgba(0,0,0,.24)!important}
+.app:not(.light) .inputUnit,.app:not(.light) .field select,.app:not(.light) select,.app:not(.light) .searchBox,.app:not(.light) .waterActions input,.app:not(.light) .amountBox input{background:#293f33!important;border-color:#526e5d!important;color:#f2f5ee!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)!important}
+.app:not(.light) .inputUnit input,.app:not(.light) .searchBox input,.app:not(.light) .amountBox input{color:#f2f5ee!important;background:transparent!important}
+.app:not(.light) input::placeholder,.app:not(.light) textarea::placeholder{color:#9eafa2!important;opacity:1}
+.app:not(.light) .chip.active,.app:not(.light) .dayPick.active,.app:not(.light) .languageSwitch button.active{background:#294638!important;color:#c8edcf!important;border-color:#63836d!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.22)!important}
+.app:not(.light) .dayPick b{color:#eef4ed!important}
+.app:not(.light) .dayPick.active b{color:#c7efce!important}
+.app:not(.light) .miniTrack,.app:not(.light) .progressTrack,.app:not(.light) .progressBg{background:#40594a!important}
+.app:not(.light) .entryLine,.app:not(.light) .plannedMeal,.app:not(.light) .aboutRow,.app:not(.light) .toggleRow{border-color:#40594a!important}
+.app:not(.light) .macroPlateCore,.app:not(.light) .plateInner{background:#263e31!important;box-shadow:inset 0 0 0 1px #526e5d!important}
+.app:not(.light) .macroPlateCore b,.app:not(.light) .plateInner span{color:#f2f5ee!important}
+.app:not(.light) .medicineDiary{background:linear-gradient(145deg,#203d49,#1b303a)!important;border-color:#557c8b!important}
+.app:not(.light) .medicineDiary .medicineCheck,.app:not(.light) .medicineListItem{background:#294957!important;border:1px solid #557c8b!important;box-shadow:inset 0 1px 2px rgba(255,255,255,.04),0 3px 8px rgba(0,0,0,.18)!important}
+.app:not(.light) .medicineDiary .panelHead h3,.app:not(.light) .medicineDiary .panelHead b,.app:not(.light) .medicineDiary .medicineCheckText b,.app:not(.light) .medicineListItem b{color:#e4f2f5!important}
+.app:not(.light) .medicineDiary .panelHead small,.app:not(.light) .medicineCheckText small{color:#b4cbd2!important}
+.app:not(.light) .medicineDiary .medicineCheck strong,.app:not(.light) .medicineDiary .panelHead>svg{color:#8ed2e1!important}
+.app:not(.light) .medicineDiary .medicineCheck input{accent-color:#69b9ce}
+.app:not(.light) .overlay{background:rgba(0,0,0,.58)!important}
+.app:not(.light) .toast{background:#315b43!important;color:#f4f7ef!important;box-shadow:0 7px 18px rgba(0,0,0,.28)!important}
+.app:not(.light) .loading{background:#111d17!important;color:#f2f5ee!important}
+.app:not(.light) .loading span{color:#a9dfb6!important}
+
+/* Small animated glass water bottle in the home hero */
+.heroFood{width:82px;height:112px;flex:0 0 82px;border-radius:0;overflow:visible;background:transparent;box-shadow:none;transform:none;display:grid;place-items:center}
+.heroBottle{width:76px;height:108px;position:relative;filter:drop-shadow(0 8px 10px rgba(27,87,83,.20));animation:bottleFloat 4.5s ease-in-out infinite}
+.heroBottle svg{width:100%;height:100%;display:block;overflow:visible}
+.heroBottle>span{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#164e50;font:800 10px Manrope;letter-spacing:.3px}
+.bottleLiquid{transition:y .8s cubic-bezier(.2,.8,.2,1),height .8s cubic-bezier(.2,.8,.2,1)}
+.bottleWave{animation:bottleWave 3.2s ease-in-out infinite alternate;transform-origin:center}
+@keyframes bottleWave{from{transform:translateX(-3px)}to{transform:translateX(4px)}}
+@keyframes bottleFloat{0%,100%{transform:translateY(0) rotate(1deg)}50%{transform:translateY(-4px) rotate(-1deg)}}
+.app:not(.light) .heroBottle>span{color:#d8f6e8}
+@media(max-width:390px){.heroFood{width:72px;height:102px;flex-basis:72px}.heroBottle{width:68px;height:100px}}
