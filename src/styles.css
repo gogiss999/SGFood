@@ -194,3 +194,64 @@ h1{line-height:1.16;letter-spacing:-1.1px}
   height:42px;
   border-radius:12px;
 }
+
+
+/* SGFood profile, planned meals, medicine cards and stable iOS navigation */
+.plannedQuickAdd{
+  margin:0 0 14px;
+  padding:13px;
+  border:1px solid rgba(112,164,205,.25);
+  border-radius:15px;
+  background:rgba(91,151,194,.09);
+}
+.plannedQuickAdd>b,.plannedQuickAdd>small{display:block}
+.plannedQuickAdd>b{font-size:12px;color:var(--text)}
+.plannedQuickAdd>small{font-size:10px;color:var(--muted);margin:4px 0 7px}
+.plannedQuickAdd .foodOption{border-top:1px solid rgba(112,164,205,.18);border-bottom:0}
+.plannedQuickAdd .foodOption:last-child{padding-bottom:2px}
+.medicineDiary{
+  background:linear-gradient(145deg,rgba(74,139,184,.17),rgba(40,91,125,.10)) !important;
+  border-color:rgba(119,177,218,.35) !important;
+}
+.medicineDiary .medicineCheck{
+  margin:7px 0 0;
+  padding:12px;
+  border:1px solid rgba(119,177,218,.20);
+  border-radius:13px;
+  background:rgba(91,157,205,.10);
+}
+.medicineDiary .medicineCheck + .medicineCheck{margin-top:7px}
+.medicineDiary .medicineCheck input{accent-color:#77b7e5}
+.medicineDiary .medicineCheckText i,
+.medicineDiary .medicineCheck strong,
+.medicineDiary .panelHead>svg{color:#8bc5ee}
+.medicineListItem{
+  margin-top:7px;
+  padding:12px;
+  border:1px solid rgba(119,177,218,.22);
+  border-radius:13px;
+  background:rgba(91,157,205,.10);
+}
+.medicineListItem + .medicineListItem{margin-top:7px}
+.app.light .medicineDiary{
+  background:linear-gradient(145deg,rgba(133,194,231,.20),rgba(184,220,243,.14)) !important;
+  border-color:rgba(83,153,202,.30) !important;
+}
+.app.light .medicineDiary .medicineCheck,
+.app.light .medicineListItem{background:rgba(125,185,225,.15);border-color:rgba(83,153,202,.22)}
+.topbar .brandMark{
+  background:#243f30;
+  transform:scale(1.07);
+  transform-origin:center;
+}
+.bottomNav{
+  position:fixed !important;
+  bottom:calc(10px + env(safe-area-inset-bottom)) !important;
+  transform:translateX(-50%) !important;
+  -webkit-transform:translateX(-50%) !important;
+  will-change:auto !important;
+  transition:none !important;
+}
+@media(min-width:700px){
+  .bottomNav{transform:translateX(-50%) !important;-webkit-transform:translateX(-50%) !important}
+}
