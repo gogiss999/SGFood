@@ -62,7 +62,7 @@ export const initialState = {
  profile:{name:'Анастасия',sex:'female',age:27,height:178,weight:96,goalWeight:75,activity:1.45,goal:'loss',pace:0.5,manualCalories:null},
  foods:starterFoods, recipes:[], entries:[], plannedMeals:[], water:0, waterDate:localDate(), waterGoal:2000,
  weightLog:[{date:localDate(),weight:96}],
- medicines:[], reminders:{meals:false,water:false,medicine:false,mealTime:'09:00',waterTime:'12:00'}, theme:'dark', lastBackup:null
+ medicines:[], reminders:{meals:false,water:false,medicine:false,mealTime:'09:00',waterTime:'12:00'}, theme:'light', lastBackup:null
 }
 export function targets(profile={}){
  const weight=Number(profile.weight),height=Number(profile.height),age=Number(profile.age)
