@@ -1069,3 +1069,41 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 @media(max-width:390px){
  .heroBottle{width:82px!important;height:190px!important}
 }
+
+
+/* Animated translucent water inside the realistic hero bottle */
+.heroBottle{isolation:isolate}
+.heroBottleLiquid{
+ position:absolute;
+ z-index:1;
+ left:25%;
+ width:50%;
+ bottom:12%;
+ height:var(--fill-height,0%);
+ overflow:hidden;
+ border-radius:0 0 22% 22% / 0 0 7% 7%;
+ background:linear-gradient(90deg,rgba(117,211,219,.28),rgba(176,238,238,.43) 28%,rgba(113,204,215,.31) 72%,rgba(76,166,183,.27));
+ box-shadow:inset 1px 0 2px rgba(224,255,255,.24),inset -1px 0 3px rgba(78,174,187,.16);
+ transition:height 1.15s cubic-bezier(.2,.75,.25,1);
+ pointer-events:none;
+}
+.heroBottleLiquid i{
+ position:absolute;
+ top:0;
+ left:-12%;
+ width:124%;
+ height:5px;
+ border-radius:50%;
+ background:linear-gradient(90deg,rgba(153,231,236,.30),rgba(224,255,255,.72) 48%,rgba(126,211,220,.42));
+ box-shadow:0 1px 3px rgba(179,246,247,.22);
+ animation:bottleWaterSurface 4.2s ease-in-out infinite alternate;
+}
+.heroBottle img{position:relative;z-index:2}
+@keyframes bottleWaterSurface{
+ from{transform:translateX(-2%) scaleY(.85)}
+ to{transform:translateX(2%) scaleY(1.12)}
+}
+@media(prefers-reduced-motion:reduce){
+ .heroBottleLiquid{transition:none}
+ .heroBottleLiquid i{animation:none}
+}
