@@ -78,7 +78,8 @@ function Panel({children,className='',id}){return <section id={id} className={`p
 function Progress({value,max,color='green'}){const pct=Math.min(100,max?value/max*100:0);return <div className="progress"><div className={`progressFill ${color}`} style={{width:`${pct}%`}}/></div>}
 function WaterBottle({value=0,goal=2000}){
  const percent=Math.max(0,Math.min(100,(Number(value)||0)/Math.max(1,Number(goal)||2000)*100));
- return <div className="heroBottle" role="img" aria-label={`Баланс жидкости: ${Math.round(percent)} процентов от дневной нормы`}>
+ return <div className="heroBottle" role="img" aria-label={`Баланс жидкости: ${Math.round(percent)} процентов от дневной нормы`} style={{"--fill-height":(percent*0.54).toFixed(2)+"%"}}>
+  <div className="heroBottleLiquid" aria-hidden="true"><i/></div>
   <img src="/sgfood-water-bottle.webp" alt="" draggable="false"/>
  </div>
 }
