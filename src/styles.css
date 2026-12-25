@@ -535,3 +535,287 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .app:not(.light) .targetBox>b{color:#f5f6eb}
 .app:not(.light) .profileAvatar{background:#294b43;border-color:#5c9d91;color:#c4f1df}
 .app:not(.light) .sheet{background:#1d3026;color:#f4f3e9;border-color:#536c5a}
+
+
+/* ===== Visual polish: dark mode contrast, quiet tabs, native time fields ===== */
+
+/* Navigation: keep the active tab identifiable through shape and depth, not glow */
+.bottomNav{
+  border-color:#d8cebd!important;
+  box-shadow:inset 0 2px 5px rgba(100,82,57,.12),0 10px 24px rgba(73,61,43,.16)!important;
+}
+.bottomNav::before{display:none!important}
+.bottomNav button,
+.bottomNav button.active,
+.bottomNav button.active:hover{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  filter:none!important;
+  text-shadow:none!important;
+  transform:none!important;
+}
+.bottomNav button{transition:color .18s ease,opacity .18s ease}
+.bottomNav button.active{font-weight:800}
+.bottomNav button.active svg{filter:none!important;transform:none!important}
+.bottomNav button:active{opacity:.68}
+.app.light .bottomNav{
+  background:linear-gradient(145deg,rgba(249,244,234,.97),rgba(231,222,205,.96))!important;
+}
+.app:not(.light) .bottomNav{
+  background:linear-gradient(145deg,#294437,#1b3025)!important;
+  border:1px solid #536e5d!important;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.32),0 10px 26px rgba(0,0,0,.34)!important;
+}
+.app:not(.light) .bottomNav button{color:#bdcbbf!important}
+.app:not(.light) .bottomNav button.active{
+  color:#e0f0df!important;
+  background:linear-gradient(145deg,#355443,#263e31)!important;
+  border:1px solid #587362!important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.07),0 3px 7px rgba(0,0,0,.22)!important;
+}
+.app:not(.light) .bottomNav button.active svg{filter:none!important}
+
+/* Time inputs: remove both the wrapper's inset field and the browser's pale native fill */
+.inputUnit:has(input[type="time"]){
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+  border-radius:0!important;
+  overflow:visible!important;
+}
+.inputUnit input[type="time"]{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  display:block;
+  width:100%;
+  min-height:46px;
+  padding:10px 0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  color:var(--text)!important;
+  color-scheme:light;
+  font:inherit;
+}
+.inputUnit input[type="time"]::-webkit-date-and-time-value{
+  text-align:left;
+  min-height:1.4em;
+}
+.inputUnit input[type="time"]::-webkit-calendar-picker-indicator{
+  opacity:.65;
+  cursor:pointer;
+}
+.app:not(.light) .inputUnit:has(input[type="time"]),
+.app:not(.light) .inputUnit input[type="time"]{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:#f0f4ed!important;
+  color-scheme:dark;
+}
+
+/* Dark mode: unify surfaces and remove leftover cream/white surfaces and glows */
+.app:not(.light){
+  --bg:#111d17;
+  --card:#1d3026;
+  --card2:#294235;
+  --text:#f2f5ee;
+  --muted:#bdcbbf;
+  --line:#526e5d;
+  --green:#a9dfb6;
+  --green2:#39895b;
+  color:#f2f5ee!important;
+  background:radial-gradient(ellipse at 85% 0%,#263e30 0,transparent 36%),#111d17!important;
+}
+.app:not(.light) .topbar{
+  background:rgba(17,29,23,.96)!important;
+  border-color:#435d4d!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.16)!important;
+}
+.app:not(.light) .topbar .brand b,
+.app:not(.light) h1,
+.app:not(.light) h2,
+.app:not(.light) h3,
+.app:not(.light) .hello h1,
+.app:not(.light) .sectionTitle h3,
+.app:not(.light) .panelHead h2,
+.app:not(.light) .panelHead h3,
+.app:not(.light) .panelHead b,
+.app:not(.light) .mealHead b,
+.app:not(.light) .entryLine b,
+.app:not(.light) .catalogFood b,
+.app:not(.light) .profileHero b,
+.app:not(.light) .profileSectionTitle b,
+.app:not(.light) .plateCopy b,
+.app:not(.light) .macroTop b,
+.app:not(.light) .statsNumbers strong,
+.app:not(.light) .aboutRow b,
+.app:not(.light) .emptyState b,
+.app:not(.light) .foodOption b,
+.app:not(.light) .amountBox b{
+  color:#f2f5ee!important;
+}
+.app:not(.light) .brand small,
+.app:not(.light) .muted,
+.app:not(.light) .eyebrow,
+.app:not(.light) .panelHead small,
+.app:not(.light) .mealHead small,
+.app:not(.light) .entryLine,
+.app:not(.light) .catalogFood small,
+.app:not(.light) .profileHero small,
+.app:not(.light) .profileSectionTitle small,
+.app:not(.light) .plateCopy p,
+.app:not(.light) .macroTop,
+.app:not(.light) .statsNumbers small,
+.app:not(.light) .aboutRow,
+.app:not(.light) .emptyState,
+.app:not(.light) .emptyState p,
+.app:not(.light) .waterTop small,
+.app:not(.light) .waterActions span,
+.app:not(.light) .remaining,
+.app:not(.light) .sectionTitle>span,
+.app:not(.light) .formGrid label,
+.app:not(.light) .field,
+.app:not(.light) .quiet,
+.app:not(.light) .foodOption small,
+.app:not(.light) .plannedDetails,
+.app:not(.light) .toggleRow{
+  color:#bdcbbf!important;
+}
+.app:not(.light) .panel,
+.app:not(.light) .mealCard,
+.app:not(.light) .waterPanel,
+.app:not(.light) .caloriePanel,
+.app:not(.light) .platePanel,
+.app:not(.light) .sheet,
+.app:not(.light) .medicineDiary{
+  background:linear-gradient(145deg,#20372b,#192c22)!important;
+  border-color:#4c6857!important;
+  box-shadow:0 10px 25px rgba(0,0,0,.24)!important;
+}
+.app:not(.light) .iconBtn,
+.app:not(.light) .secondary,
+.app:not(.light) .chip,
+.app:not(.light) .dayPick,
+.app:not(.light) .languageSwitch button,
+.app:not(.light) .foodOption,
+.app:not(.light) .amountBox{
+  background:#293f33!important;
+  color:#eaf2e9!important;
+  border-color:#526e5d!important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.12)!important;
+}
+.app:not(.light) .inputUnit,
+.app:not(.light) .field select,
+.app:not(.light) select,
+.app:not(.light) .searchBox,
+.app:not(.light) .waterActions input,
+.app:not(.light) .amountBox input{
+  background:#293f33!important;
+  border-color:#526e5d!important;
+  color:#f2f5ee!important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.2)!important;
+}
+.app:not(.light) .inputUnit input,
+.app:not(.light) .searchBox input,
+.app:not(.light) .amountBox input{
+  color:#f2f5ee!important;
+  background:transparent!important;
+}
+.app:not(.light) input::placeholder,
+.app:not(.light) textarea::placeholder{color:#9eafa2!important;opacity:1}
+.app:not(.light) .inputUnit span{color:#c1cec3!important}
+.app:not(.light) .chip.active,
+.app:not(.light) .dayPick.active,
+.app:not(.light) .languageSwitch button.active{
+  background:#294638!important;
+  color:#c8edcf!important;
+  border-color:#63836d!important;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.22)!important;
+}
+.app:not(.light) .dayPick b{color:#eef4ed!important}
+.app:not(.light) .dayPick.active b{color:#c7efce!important}
+.app:not(.light) .textBtn,
+.app:not(.light) .addLine,
+.app:not(.light) .plannedDetails summary,
+.app:not(.light) .foodOption.chosen,
+.app:not(.light) .targetMacros,
+.app:not(.light) .waterPercent,
+.app:not(.light) .panelHead>svg{color:#a9dfc0!important}
+.app:not(.light) .macroTop b,
+.app:not(.light) .macroTop strong{color:#b7e3c2!important}
+.app:not(.light) .miniTrack,
+.app:not(.light) .progressTrack,
+.app:not(.light) .progressBg{background:#40594a!important}
+.app:not(.light) .macroPlateCore,
+.app:not(.light) .plateInner{
+  background:#263e31!important;
+  box-shadow:inset 0 0 0 1px #526e5d!important;
+}
+.app:not(.light) .macroPlateCore b,
+.app:not(.light) .plateInner span{color:#f2f5ee!important}
+.app:not(.light) .plate{box-shadow:0 0 0 5px rgba(255,255,255,.08),inset 0 0 0 2px rgba(255,255,255,.12)!important}
+.app:not(.light) .entryLine,
+.app:not(.light) .plannedMeal,
+.app:not(.light) .aboutRow,
+.app:not(.light) .toggleRow{border-color:#40594a!important}
+.app:not(.light) .targetBox{
+  background:linear-gradient(145deg,#244432,#1a3425)!important;
+  border-color:#426b4c!important;
+  box-shadow:inset 0 1px 3px rgba(255,255,255,.04),0 5px 14px rgba(0,0,0,.2)!important;
+}
+.app:not(.light) .targetBox span,
+.app:not(.light) .targetBox small{color:#c1d0c0!important}
+.app:not(.light) .targetBox>b{color:#f5f6eb!important}
+.app:not(.light) .profileAvatar{
+  background:#294b43!important;
+  border-color:#5c9d91!important;
+  color:#c4f1df!important;
+  box-shadow:inset 0 1px 3px rgba(255,255,255,.06),0 3px 8px rgba(0,0,0,.2)!important;
+}
+.app:not(.light) .medicineDiary{
+  background:linear-gradient(145deg,#203d49,#1b303a)!important;
+  border-color:#557c8b!important;
+}
+.app:not(.light) .medicineDiary .medicineCheck,
+.app:not(.light) .medicineListItem{
+  background:#294957!important;
+  border:1px solid #557c8b!important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.04),0 3px 8px rgba(0,0,0,.18)!important;
+}
+.app:not(.light) .medicineDiary .panelHead h3,
+.app:not(.light) .medicineDiary .panelHead b,
+.app:not(.light) .medicineDiary .medicineCheckText b,
+.app:not(.light) .medicineListItem b{color:#e4f2f5!important}
+.app:not(.light) .medicineDiary .panelHead small,
+.app:not(.light) .medicineCheckText small{color:#b4cbd2!important}
+.app:not(.light) .medicineDiary .medicineCheck strong,
+.app:not(.light) .medicineDiary .panelHead>svg{color:#8ed2e1!important}
+.app:not(.light) .medicineDiary .medicineCheck input{accent-color:#69b9ce}
+.app:not(.light) .sheet{
+  background:#1d3026!important;
+  color:#f2f5ee!important;
+  border-color:#526e5d!important;
+}
+.app:not(.light) .sheetHead h2{color:#f2f5ee!important}
+.app:not(.light) .overlay{background:rgba(0,0,0,.58)!important}
+.app:not(.light) .toast{
+  background:#315b43!important;
+  color:#f4f7ef!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.28)!important;
+}
+.app:not(.light) .loading{background:#111d17!important;color:#f2f5ee!important}
+.app:not(.light) .loading span{color:#a9dfb6!important}
+.app:not(.light) .secondary:focus-visible,
+.app:not(.light) button:focus-visible,
+.app:not(.light) input:focus-visible,
+.app:not(.light) select:focus-visible{
+  outline:2px solid #8cc9a0!important;
+  outline-offset:2px;
+  box-shadow:none!important;
+}
