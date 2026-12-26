@@ -49,8 +49,8 @@ const foodImage=(name='',id='')=>{
   squid:photo('photo-1599487488170-d11ec9c172f0'),
   lentils:photo('photo-1515543904379-3d757afe72e4'),
   beans:'https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=640&q=90',
-  chickpeas:photo('photo-1577805947697-89e18249d767'),
-  hummus:photo('photo-1577805947697-89e18249d767'),
+  chickpeas:'https://images.pexels.com/photos/12896844/pexels-photo-12896844.jpeg?auto=compress&cs=tinysrgb&w=640',
+  hummus:'https://images.pexels.com/photos/9928198/pexels-photo-9928198.jpeg?auto=compress&cs=tinysrgb&w=640',
   banana:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=640&q=90',
   apple:'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=640&q=90',
   orange:'https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=640&q=90',
@@ -64,9 +64,9 @@ const foodImage=(name='',id='')=>{
   'peanut-butter':'https://images.pexels.com/photos/32986461/pexels-photo-32986461.jpeg?auto=compress&cs=tinysrgb&w=640',
   chia:'https://images.pexels.com/photos/27468397/pexels-photo-27468397.jpeg?auto=compress&cs=tinysrgb&w=640',
   'olive-oil':'https://www.deandeluca.co.jp/img/goods/4/2000054800739_5_2000054800739_sub04.jpg',
-  tahini:photo('photo-1577805947697-89e18249d767'),
+  tahini:'https://images.pexels.com/photos/8130713/pexels-photo-8130713.jpeg?auto=compress&cs=tinysrgb&w=640',
   soy:photo('photo-1563636619-e9143da7973b'),
-  'tomato-sauce':photo('photo-1546094096-0df4bcaaa337'),
+  'tomato-sauce':'https://images.pexels.com/photos/10519486/pexels-photo-10519486.jpeg?auto=compress&cs=tinysrgb&w=640',
   'whole-bread':'https://img.koket.se/standard-mega/fullkornsbrod-av-fyra-sadesslag.jpg',
   tortilla:'https://static-content.owner.com/funnel/images/4ffe90b0-b48a-43a6-94d5-10fa9991e7c6?v=9547738628'
  };
