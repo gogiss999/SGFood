@@ -76,11 +76,9 @@ function normalizeState(raw={}){
 }
 function Panel({children,className='',id}){return <section id={id} className={`panel ${className}`}>{children}</section>}
 function Progress({value,max,color='green'}){const pct=Math.min(100,max?value/max*100:0);return <div className="progress"><div className={`progressFill ${color}`} style={{width:`${pct}%`}}/></div>}
-function WaterBottle({value=0,goal=2000}){
- const percent=Math.max(0,Math.min(100,(Number(value)||0)/Math.max(1,Number(goal)||2000)*100));
- return <div className="heroBottle" role="img" aria-label={`Баланс жидкости: ${Math.round(percent)} процентов от дневной нормы`}>
-  <div className="heroBottleWater" style={{opacity:(percent/100).toFixed(3)}} aria-hidden="true"/>
-  <img src="/sgfood-water-bottle-empty.webp" alt="" draggable="false"/>
+function WaterBottle(){
+ return <div className="heroBottle" role="img" aria-label="Бутылка воды">
+  <img src="/sgfood-water-bottle.webp" alt="" draggable="false"/>
  </div>
 }
 function FluidIllustration({type}){
