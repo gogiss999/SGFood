@@ -115,11 +115,26 @@ export default function Chat({language='ru'}){
   const confirmed=window.confirm(ru?'Удалить аккаунт SGFood без возможности восстановления? Профиль, аватарка и сообщения будут удалены.':'Permanently delete your SGFood account? Your profile, avatar and messages will be deleted.')
   if(!confirmed)return
   setBusy(true);setNotice('')
-  const {error}=await supabase.functions.invoke('delete-account',{method:'POST',body:{}})
-  if(error){say(error.message||'Не удалось удалить аккаунт.','Could not delete account.');setBusy(false);return}
-  await supabase.auth.signOut()
-  setActive(null);setMessages([]);setProfile(null);setSettingsOpen(false);setBusy(false)
-  say('Аккаунт удалён.','Account deleted.')
+  try{
+   const {data:sessionData,error:sessionError}=await supabase.auth.getSession()
+   const accessToken=sessionData?.session?.access_token
+   if(sessionError||!accessToken)throw new Error(ru?'Сессия не найдена. Выйди и войди снова.':'Session not found. Sign out and sign in again.')
+   const {data,error}=await supabase.functions.invoke('delete-account',{
+    method:'POST',
+    body:{},
+    headers:{Authorization:`Bearer ${accessToken}`}
+   })
+   if(error){
+    let detail=''
+    try{detail=await error.context?.clone?.().json().then(x=>x.error||x.message||'').catch(()=> '')}catch{}
+    throw new Error(detail||error.message||'Не удалось удалить аккаунт.')
+   }
+   if(!data?.success)throw new Error(data?.error||(ru?'Сервер не подтвердил удаление.':'Server did not confirm deletion.'))
+   await supabase.auth.signOut()
+   setActive(null);setMessages([]);setProfile(null);setSettingsOpen(false)
+   say('Аккаунт удалён.','Account deleted.')
+  }catch(err){say(err.message||'Не удалось удалить аккаунт.','Could not delete account.')}
+  finally{setBusy(false)}
  }
  async function searchUsers(value){
   setQuery(value)
