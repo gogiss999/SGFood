@@ -172,17 +172,6 @@ export default function Chat({language='ru'}){
    <div className="chatMessages">{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
    <form className="chatComposer" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>
   </>:<>
-   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label="Refresh"><RefreshCw size={17}/></button><button className="chatIconButton" onClick={signOut} aria-label={ru?'Выйти':'Sign out'}><LogOut size={17}/></button></div>
-   <div className="chatAccount">
-    <Avatar url={profile.avatar_url} size={54}/>
-    <div className="chatAccountInfo"><b>{profile.display_name||profile.username}</b><small>{ru?'Твой профиль':'Your profile'} · @{profile.username}</small></div>
-    <label className="chatIconButton chatUpload" title={ru?'Загрузить аватарку':'Upload avatar'}><Camera size={17}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={busy}/></label>
-    {profile.avatar_url&&<button className="chatIconButton" onClick={removeAvatar} disabled={busy} aria-label={ru?'Удалить аватарку':'Remove avatar'}><Trash2 size={16}/></button>}
-   </div>
-   <div className="chatAccountActions">
-    <small>{ru?'Аватарка: JPG, PNG или WebP, до 2 МБ':'Avatar: JPG, PNG or WebP, up to 2 MB'}</small>
-    <button className="chatDeleteAccount" onClick={deleteAccount} disabled={busy}><UserX size={15}/>{ru?'Удалить аккаунт':'Delete account'}</button>
-   </div>
    <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className="chatIconButton" onClick={()=>setSettingsOpen(v=>!v)} aria-label={ru?'Настройки чата':'Chat settings'} title={ru?'Настройки':'Settings'}><Settings size={18}/></button></div>
    {settingsOpen?<div className="chatSettingsView">
     <div className="chatSettingsHeading"><div><h3>{ru?'Настройки аккаунта':'Account settings'}</h3><small>{ru?'Профиль сообщества SGFood':'SGFood community profile'}</small></div><button className="chatIconButton" onClick={()=>setSettingsOpen(false)} aria-label={ru?'Закрыть настройки':'Close settings'}><X size={18}/></button></div>
