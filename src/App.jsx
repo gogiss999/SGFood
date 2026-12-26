@@ -101,6 +101,23 @@ function App(){
  useEffect(()=>{if(ready)writeState({...data,language})},[data,ready,language])
  useEffect(()=>{try{const saved=localStorage.getItem('sgfood-language');if(saved==='en'||saved==='ru')setLanguage(saved)}catch{}},[])
  useEffect(()=>{try{localStorage.setItem('sgfood-language',language);document.documentElement.lang=language}catch{}},[language])
+ useEffect(()=>{
+  const viewport=window.visualViewport
+  if(!viewport)return
+  const normalHeight=viewport.height
+  let keyboardWasOpen=false
+  const handleViewportResize=()=>{
+   const keyboardOpen=viewport.height<normalHeight-100
+   if(keyboardOpen)keyboardWasOpen=true
+   if(keyboardWasOpen&&!keyboardOpen){
+    const active=document.activeElement
+    if(active instanceof HTMLElement&&active.closest('.app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))active.blur()
+    keyboardWasOpen=false
+   }
+  }
+  viewport.addEventListener('resize',handleViewportResize)
+  return()=>viewport.removeEventListener('resize',handleViewportResize)
+ },[])
  const goal=useMemo(()=>targets(data.profile),[data.profile])
  const t=(ru,en)=>language==='ru'?ru:en
  const greetingPeriod=clock.getHours()<5?'evening':clock.getHours()<12?'morning':clock.getHours()<18?'day':'evening'
