@@ -34,7 +34,7 @@ const foodImage=(name='',id='')=>{
   spinach:photo('photo-1576045057995-568f588f82fb'),
   'green-beans':'https://www.machebuoni.it/cdn/shop/products/FAGIOLINIALL_AGRO-1_c072b592-e43c-4bb7-a8d3-298cdcd7c677.jpg?v=1757228458',
   mushroom:photo('photo-1504545102780-26774c1bb073'),
-  chicken:'https://stellaskitchenco.com/cdn/shop/files/Organic_Chicken_Breast.webp?v=1734563447&width=1445',
+  chicken:'https://yastatic.net/avatars/get-grocery-goods/2791769/7b650da5-4b1b-4e10-bd52-47b4764ec60b/500x500-orig',
   'chicken-thigh':'https://eato.health/food-images/feast/act/chicken-dark-meat-thigh-only-enhanced-cooked-roasted-5683-1.webp',
   turkey:'https://cdn.foodstorm.com/429b9c8bc2194b098b22fdaa0204b9ca/images/6ee4506964034b509c03eac5f725ce44_720w.jpg',
   beef:photo('photo-1546833999-b9f581a1996d'),
