@@ -42,10 +42,14 @@ export default function Chat({language='ru'}){
   if(!ids.length){if(alive)setConversations([]);return}
   const {data:members}=await supabase.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids)
   const others=(members||[]).filter(x=>x.user_id!==userId)
-  const otherIds=[...new Set(others.map(x=>x.user_id))]
+  // Hide orphaned direct conversations after the other participant deletes their account.
+  const validIds=ids.filter(id=>others.some(member=>member.conversation_id===id))
+  if(!validIds.length){if(alive)setConversations([]);return}
+  const validOthers=others.filter(member=>validIds.includes(member.conversation_id))
+  const otherIds=[...new Set(validOthers.map(x=>x.user_id))]
   const {data:people}=otherIds.length?await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',otherIds):{data:[]}
-  const {data:latest}=await supabase.from('messages').select('conversation_id,body,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false})
-  const next=ids.map(id=>({id,person:(people||[]).find(p=>p.id===others.find(m=>m.conversation_id===id)?.user_id),last:(latest||[]).find(m=>m.conversation_id===id)})).sort((a,b)=>(b.last?.created_at||'').localeCompare(a.last?.created_at||''))
+  const {data:latest}=await supabase.from('messages').select('conversation_id,body,created_at,sender_id').in('conversation_id',validIds).order('created_at',{ascending:false})
+  const next=validIds.map(id=>({id,person:(people||[]).find(p=>p.id===validOthers.find(m=>m.conversation_id===id)?.user_id),last:(latest||[]).find(m=>m.conversation_id===id)})).sort((a,b)=>(b.last?.created_at||'').localeCompare(a.last?.created_at||''))
   if(alive)setConversations(next)
  }
  useEffect(()=>{
