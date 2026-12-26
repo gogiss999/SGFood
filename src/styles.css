@@ -1461,16 +1461,19 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .app.light .sgSelectOption.selected{background:#e2eee3;color:#267a45}
 
 
-/* SGFood dropdowns: open upward and stay above every neighboring field */
-.sgSelectWrap.isOpen{
-  position:relative!important;
-  z-index:9999!important;
-}
+/* SGFood dropdown portal: always overlay content below its trigger */
+.sgSelectWrap.isOpen{z-index:60!important}
 .sgSelectMenu{
-  top:auto!important;
-  bottom:calc(100% + 7px)!important;
-  z-index:10000!important;
+  position:fixed!important;
+  z-index:99999!important;
+  top:auto;
+  bottom:auto;
+  left:auto;
+  right:auto;
+  margin:0!important;
 }
-.sgSelectBackdrop{
-  z-index:9998!important;
+.sgSelectOption{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sgSelectOption:focus,.sgSelectOption:focus-visible,.sgSelectOption:active{
+  outline:none!important;
+  box-shadow:none!important;
 }
