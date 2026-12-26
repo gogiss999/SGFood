@@ -68,9 +68,9 @@ grant execute on function public.start_direct_conversation(uuid) to authenticate
 
 create or replace function public.is_conversation_member(target_conversation_id uuid)
 returns boolean language sql stable security definer set search_path=public
-as $
+as $$$$
  select exists(select 1 from public.conversation_members where conversation_id=target_conversation_id and user_id=auth.uid());
-$;
+$$$$;
 revoke all on function public.is_conversation_member(uuid) from public;
 grant execute on function public.is_conversation_member(uuid) to authenticated;
 
