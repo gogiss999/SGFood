@@ -75,9 +75,9 @@ export function targets(profile={}){
  const bmr=10*safeWeight+6.25*safeHeight-5*safeAge+sex
  const tdee=bmr*activity
  const pace=Number(profile.pace)
- const deficit=profile.goal==='loss'?Math.min(500,Math.max(250,(Number.isFinite(pace)&&pace>0?pace:0.5)*7700/7)):profile.goal==='gain'?-250:0
+ const adjustment=profile.goal==='loss'?Math.min(500,Math.max(250,(Number.isFinite(pace)&&pace>0?pace:0.5)*7700/7)):profile.goal==='gain'?-Math.min(300,Math.max(100,(Number.isFinite(pace)&&pace>0?pace:0.2)*7700/7)):0
  const manual=Number(profile.manualCalories)
- const kcal=Math.round(profile.manualCalories!==null&&profile.manualCalories!==undefined&&Number.isFinite(manual)&&manual>=1200&&manual<=6000?manual:Math.max(1200,tdee-deficit))
+ const kcal=Math.round(profile.manualCalories!==null&&profile.manualCalories!==undefined&&Number.isFinite(manual)&&manual>=1200&&manual<=6000?manual:Math.max(1200,tdee-adjustment))
  const protein=Math.round((profile.goal==='loss'?1.6:1.4)*safeWeight)
  const fat=Math.round(kcal*.30/9)
  const carbs=Math.max(0,Math.round((kcal-protein*4-fat*9)/4))
