@@ -500,7 +500,7 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
  border-radius:14px;background:#e5dece;border:1px solid #fff9;
  box-shadow:3px 4px 9px rgba(100,82,54,.15),-2px -2px 6px #fff;
 }
-.catalogThumb{width:56px;height:56px;flex-basis:56px;border-radius:16px}
+.catalogThumb{width:56px;height:56px;flex-basis:56px;border-radius:50%;border:4px solid #eef0ed;background:#e4e6e3;box-shadow:inset 0 0 0 1px #c8ccc8,0 2px 7px rgba(20,30,25,.16);object-fit:cover}
 .diaryFoodLine,.plannedFoodLine{gap:9px}
 .diaryFoodLine>span,.plannedFoodLine>span{flex:1;min-width:0}
 .diaryFoodLine .foodThumb,.plannedFoodLine .foodThumb{width:46px;height:46px;flex-basis:46px}
