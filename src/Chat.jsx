@@ -14,7 +14,7 @@ export default function Chat({language='ru'}){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('')
  const [mode,setMode]=useState('login'),[query,setQuery]=useState(''),[results,setResults]=useState([])
  const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
- const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true)
+ const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false)
  const say=(r,e)=>setNotice(ru?r:e)
  useEffect(()=>{
   let alive=true
