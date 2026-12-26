@@ -1147,7 +1147,7 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 
 
 /* SGFood mobile form alignment + dark calorie ring contrast */
-.panelHead>div{
+.panelHead>div:not(.ring){
   display:flex;
   flex-direction:column;
   align-items:flex-start;
@@ -1254,4 +1254,31 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 }
 .app.light .ring small{
   color:#7f8175!important;
+}
+
+
+/* SGFood: keep the calorie progress indicator perfectly circular in both themes */
+.panelHead>.ring{
+  box-sizing:border-box!important;
+  width:68px!important;
+  height:68px!important;
+  min-width:68px!important;
+  max-width:68px!important;
+  aspect-ratio:1 / 1!important;
+  flex:0 0 68px!important;
+  border-radius:50%!important;
+  display:grid!important;
+  place-items:center!important;
+  align-self:center!important;
+  overflow:hidden!important;
+}
+.panelHead>.ring::before{
+  border-radius:50%!important;
+}
+.panelHead>.ring>div{
+  width:100%!important;
+  flex:none!important;
+  display:block!important;
+  text-align:center!important;
+  align-items:center!important;
 }
