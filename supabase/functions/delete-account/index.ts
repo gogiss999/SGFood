@@ -72,10 +72,8 @@ Deno.serve(async (req: Request) => {
     if (error) return reply({ error: "Could not remove account files" }, 500);
   }
 
-  // Explicit cleanup is required: these user_id/sender_id columns currently
-  // have no FK to auth.users. Preserve the other participant's conversation.
-  const { error: messagesError } = await admin.from("messages").delete().eq("sender_id", userId);
-  if (messagesError) return reply({ error: "Could not remove account messages" }, 500);
+  // Keep messages authored by this user: conversations belong to both participants.
+  // sender_id intentionally remains as an opaque historical identifier after profile deletion.
 
   // A conversation requires a non-null creator. Transfer ownership metadata
   // to the remaining participant before removing this user's membership.
