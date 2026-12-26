@@ -42,14 +42,16 @@ Deno.serve(async (req: Request) => {
   // The secret key is reserved for admin/database operations below.
   const userClient = createClient(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${token}` } },
   });
-  const { data: userData, error: userError } = await userClient.auth.getUser(token);
-  if (userError || !userData.user) {
-    console.error("delete-account auth validation failed:", userError?.message ?? "No user returned", userError?.status ?? "");
-    return reply({ error: "Invalid session", detail: userError?.message ?? "No user returned" }, 401);
+  // Verify JWT signature and expiry using the project's JWKS. Unlike getUser(),
+  // getClaims() does not require the Auth session row to be present.
+  const { data: claimsData, error: claimsError } = await userClient.auth.getClaims(token);
+  const claims = claimsData?.claims;
+  const userId = typeof claims?.sub === "string" ? claims.sub : "";
+  if (claimsError || !userId || claims?.role !== "authenticated") {
+    console.error("delete-account JWT validation failed:", claimsError?.message ?? "Missing subject or invalid role");
+    return reply({ error: "Invalid access token", detail: claimsError?.message ?? "Token claims are invalid" }, 401);
   }
-  const userId = userData.user.id;
 
   const admin = createClient(url, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
