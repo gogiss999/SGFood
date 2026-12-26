@@ -94,6 +94,7 @@ function FluidIllustration({type}){
 function SmartSelect({value,onChange,children,disabled=false}) {
  const [open,setOpen]=useState(false)
  const [menuStyle,setMenuStyle]=useState({})
+ const [menuTheme,setMenuTheme]=useState('dark')
  const wrapRef=useRef(null)
  const buttonRef=useRef(null)
  const menuRef=useRef(null)
@@ -101,7 +102,12 @@ function SmartSelect({value,onChange,children,disabled=false}) {
  const placeMenu=()=>{
   const rect=buttonRef.current?.getBoundingClientRect()
   if(!rect)return
-  setMenuStyle({position:'fixed',top:Math.round(rect.bottom+6),left:Math.round(rect.left),width:Math.round(rect.width),maxHeight:`min(260px, calc(100dvh - ${Math.round(rect.bottom+18)}px))`})
+  const appRoot=wrapRef.current?.closest('.app')
+  setMenuTheme(appRoot?.classList.contains('light')?'light':'dark')
+  const top=Math.round(rect.bottom+window.scrollY+6)
+  const left=Math.round(rect.left+window.scrollX)
+  const available=Math.max(120,window.innerHeight-rect.bottom-18)
+  setMenuStyle({position:'absolute',top,left,width:Math.round(rect.width),maxHeight:`min(260px, ${available}px)`})
  }
  useEffect(()=>{
   if(!open)return
@@ -109,15 +115,12 @@ function SmartSelect({value,onChange,children,disabled=false}) {
   const outside=(event)=>{
    if(!wrapRef.current?.contains(event.target)&&!menuRef.current?.contains(event.target))close()
   }
-  const reposition=()=>placeMenu()
   document.addEventListener('pointerdown',outside,true)
-  window.addEventListener('resize',reposition)
-  window.addEventListener('scroll',reposition,true)
+  window.addEventListener('resize',placeMenu)
   window.addEventListener('sgfood:close-selects',close)
   return()=>{
    document.removeEventListener('pointerdown',outside,true)
-   window.removeEventListener('resize',reposition)
-   window.removeEventListener('scroll',reposition,true)
+   window.removeEventListener('resize',placeMenu)
    window.removeEventListener('sgfood:close-selects',close)
   }
  },[open])
@@ -133,7 +136,7 @@ function SmartSelect({value,onChange,children,disabled=false}) {
    <span>{current?.label??'Выбрать'}</span><span className="sgSelectChevron" aria-hidden="true">⌄</span>
   </button>
   {open&&createPortal(
-   <div ref={menuRef} className="sgSelectMenu" role="listbox" style={menuStyle}>
+   <div ref={menuRef} className={`sgSelectMenu theme-${menuTheme}`} role="listbox" style={menuStyle}>
     {options.map(option=><button type="button" role="option" aria-selected={String(value)===option.value} key={option.key} disabled={option.disabled} className={`sgSelectOption${String(value)===option.value?' selected':''}`} onClick={()=>{onChange?.({target:{value:option.value}});close()}}>
      {option.label}
     </button>)}
