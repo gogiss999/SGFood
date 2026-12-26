@@ -1423,3 +1423,38 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   background-color:#f7f0e5!important;
   color:#1d403e!important;
 }
+
+
+/* SGFood custom dropdowns: replace the native iOS picker with themed menus */
+.sgSelectWrap{position:relative;display:block;width:100%;margin-top:6px}
+.sgSelectWrap.isOpen{z-index:51}
+.sgSelect{
+ width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:11px 13px;border:1px solid var(--line);border-radius:13px;
+ background:var(--card2);color:var(--text);font:inherit;text-align:left;
+ -webkit-appearance:none;appearance:none;box-shadow:none;outline:none;
+}
+.sgSelect>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgSelectChevron{flex:0 0 auto;font-size:23px;line-height:16px;transform:translateY(-3px);color:var(--muted)}
+.sgSelect:focus,.sgSelect:active{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent);border-color:var(--green)}
+.sgSelectBackdrop{position:fixed;inset:0;z-index:50;width:100%;height:100%;border:0;background:transparent;padding:0}
+.sgSelectMenu{
+ position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:52;
+ max-height:min(260px,42vh);overflow-y:auto;overscroll-behavior:contain;
+ padding:6px;border:1px solid var(--line);border-radius:15px;
+ background:var(--card);color:var(--text);
+ box-shadow:0 14px 34px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);
+ -webkit-overflow-scrolling:touch;
+}
+.sgSelectOption{display:block;width:100%;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;text-align:left;line-height:1.35}
+.sgSelectOption+ .sgSelectOption{margin-top:2px}
+.sgSelectOption.selected{background:color-mix(in srgb,var(--green) 17%,var(--card));color:var(--green);font-weight:700}
+.sgSelectOption:disabled{opacity:.45}
+.app:not(.light) .sgSelect{background:#294235!important;border-color:#536c5a!important;color:#f4f3e9!important}
+.app:not(.light) .sgSelectMenu{background:#20372b!important;border-color:#526e5d!important}
+.app:not(.light) .sgSelectOption{color:#eaf2e9!important}
+.app:not(.light) .sgSelectOption.selected{background:#315642!important;color:#b9e5c4!important}
+.app.light .sgSelect{background:#f2eadc;border-color:#d9cdb9;color:#21484a}
+.app.light .sgSelectMenu{background:#fffefa;border-color:#d9cdb9}
+.app.light .sgSelectOption{color:#21484a}
+.app.light .sgSelectOption.selected{background:#e2eee3;color:#267a45}
