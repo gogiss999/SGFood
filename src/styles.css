@@ -1194,3 +1194,45 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   text-shadow:0 1px 2px rgba(0,0,0,.35);
 }
 .app:not(.light) .ring small{color:#c3d6c8!important}
+
+
+/* Restore the original progress ring geometry; recolor only in dark mode */
+.app:not(.light) .ring{
+  width:68px!important;
+  height:68px!important;
+  min-width:68px!important;
+  border-radius:50%!important;
+  display:grid!important;
+  place-items:center!important;
+  position:relative!important;
+  flex:0 0 68px!important;
+  padding:0!important;
+  background:conic-gradient(#69c9bd var(--progress),#40594a 0deg)!important;
+  border:0!important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.32),0 3px 9px rgba(0,0,0,.18)!important;
+}
+.app:not(.light) .ring::before{
+  content:""!important;
+  position:absolute!important;
+  inset:6px!important;
+  border-radius:50%!important;
+  background:#20372b!important;
+  box-shadow:inset 0 0 0 1px rgba(169,223,182,.18)!important;
+}
+.app:not(.light) .ring>div{
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  text-align:center!important;
+}
+.app:not(.light) .ring b{
+  display:block!important;
+  color:#f2f5ee!important;
+  font:800 15px Manrope!important;
+  text-shadow:none!important;
+}
+.app:not(.light) .ring small{
+  display:block!important;
+  color:#bdcbbf!important;
+  font-size:9px!important;
+}
