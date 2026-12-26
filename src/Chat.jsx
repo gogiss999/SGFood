@@ -1,6 +1,12 @@
 import React,{useEffect,useState} from 'react'
 import {supabase} from './supabase'
-import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw} from 'lucide-react'
+import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX} from 'lucide-react'
+
+function Avatar({url,size=38}){
+ return <span className="chatAvatar" style={{width:size,height:size,flexBasis:size,overflow:'hidden',padding:0}}>
+  {url?<img src={url} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<UserRound size={Math.max(16,size*.48)}/>}
+ </span>
+}
 
 export default function Chat({language='ru'}){
  const ru=language==='ru'
@@ -21,7 +27,7 @@ export default function Chat({language='ru'}){
   let alive=true
   ;(async()=>{
    setLoading(true)
-   const {data:p}=await supabase.from('profiles').select('id,username,display_name').eq('id',session.user.id).maybeSingle()
+   const {data:p}=await supabase.from('profiles').select('id,username,display_name,avatar_url').eq('id',session.user.id).maybeSingle()
    if(alive)setProfile(p)
    await loadConversations(session.user.id,alive)
    if(alive)setLoading(false)
@@ -37,7 +43,7 @@ export default function Chat({language='ru'}){
   const {data:members}=await supabase.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids)
   const others=(members||[]).filter(x=>x.user_id!==userId)
   const otherIds=[...new Set(others.map(x=>x.user_id))]
-  const {data:people}=otherIds.length?await supabase.from('profiles').select('id,username,display_name').in('id',otherIds):{data:[]}
+  const {data:people}=otherIds.length?await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',otherIds):{data:[]}
   const {data:latest}=await supabase.from('messages').select('conversation_id,body,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false})
   const next=ids.map(id=>({id,person:(people||[]).find(p=>p.id===others.find(m=>m.conversation_id===id)?.user_id),last:(latest||[]).find(m=>m.conversation_id===id)})).sort((a,b)=>(b.last?.created_at||'').localeCompare(a.last?.created_at||''))
   if(alive)setConversations(next)
@@ -71,15 +77,54 @@ export default function Chat({language='ru'}){
   const clean=username.trim().toLowerCase()
   if(!/^[a-z0-9_]{3,20}$/.test(clean)){say('Никнейм: 3–20 символов, латиница, цифры и _','Username: 3–20 characters, letters, numbers and _');return}
   setSavingProfile(true);setNotice('')
-  const {data,error}=await supabase.from('profiles').update({username:clean,display_name:clean}).eq('id',session.user.id).select('id,username,display_name').single()
+  const {data,error}=await supabase.from('profiles').update({username:clean,display_name:clean}).eq('id',session.user.id).select('id,username,display_name,avatar_url').single()
   if(error)say(error.code==='23505'?'Этот никнейм уже занят. Выбери другой.':error.message,'That username is already taken or could not be saved.')
   else setProfile(data)
   setSavingProfile(false)
  }
+ async function uploadAvatar(event){
+  const file=event.target.files?.[0]
+  event.target.value=''
+  if(!file)return
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){say('Выбери JPG, PNG или WebP.','Choose a JPG, PNG or WebP image.');return}
+  if(file.size>2*1024*1024){say('Размер аватарки не должен превышать 2 МБ.','Avatar must be 2 MB or smaller.');return}
+  setBusy(true);setNotice('')
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg'
+  const path=`${session.user.id}/avatar.${ext}`
+  const {error:uploadError}=await supabase.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'})
+  if(uploadError){say(uploadError.message,'Could not upload avatar.');setBusy(false);return}
+  const {data}=supabase.storage.from('avatars').getPublicUrl(path)
+  const avatar_url=`${data.publicUrl}?v=${Date.now()}`
+  const {data:updated,error}=await supabase.from('profiles').update({avatar_url}).eq('id',session.user.id).select('id,username,display_name,avatar_url').single()
+  if(error)say(error.message,'Could not save avatar.')
+  else {setProfile(updated);say('Аватарка обновлена.','Avatar updated.')}
+  setBusy(false)
+ }
+ async function removeAvatar(){
+  if(!profile?.avatar_url)return
+  setBusy(true)
+  const files=['jpg','png','webp'].map(ext=>`${session.user.id}/avatar.${ext}`)
+  const {error}=await supabase.storage.from('avatars').remove(files)
+  if(error){say(error.message,'Could not remove avatar.');setBusy(false);return}
+  const {data,error:updateError}=await supabase.from('profiles').update({avatar_url:null}).eq('id',session.user.id).select('id,username,display_name,avatar_url').single()
+  if(updateError)say(updateError.message,'Could not update profile.')
+  else {setProfile(data);say('Аватарка удалена.','Avatar removed.')}
+  setBusy(false)
+ }
+ async function deleteAccount(){
+  const confirmed=window.confirm(ru?'Удалить аккаунт SGFood без возможности восстановления? Профиль, аватарка и сообщения будут удалены.':'Permanently delete your SGFood account? Your profile, avatar and messages will be deleted.')
+  if(!confirmed)return
+  setBusy(true);setNotice('')
+  const {error}=await supabase.functions.invoke('delete-account',{method:'POST',body:{}})
+  if(error){say(error.message||'Не удалось удалить аккаунт.','Could not delete account.');setBusy(false);return}
+  await supabase.auth.signOut()
+  setActive(null);setMessages([]);setProfile(null);setBusy(false)
+  say('Аккаунт удалён.','Account deleted.')
+ }
  async function searchUsers(value){
   setQuery(value)
   if(value.trim().length<2){setResults([]);return}
-  const {data,error}=await supabase.from('profiles').select('id,username,display_name').ilike('username',value.trim().replace(/[,%()]/g,'')+'%').neq('id',session.user.id).limit(12)
+  const {data,error}=await supabase.from('profiles').select('id,username,display_name,avatar_url').ilike('username',value.trim().replace(/[,%()]/g,'')+'%').neq('id',session.user.id).limit(12)
   if(error)say('Ошибка поиска пользователей','User search failed');else setResults(data||[])
  }
  async function startChat(person){
@@ -123,14 +168,24 @@ export default function Chat({language='ru'}){
  </section>
  return <section className="chatPanel">
   {active?<>
-   <div className="chatHeader"><button className="chatBack" onClick={()=>setActive(null)}><ArrowLeft size={18}/></button><div className="chatAvatar"><UserRound size={18}/></div><div><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>@{active.person?.username||''}</small></div></div>
+   <div className="chatHeader"><button className="chatBack" onClick={()=>setActive(null)}><ArrowLeft size={18}/></button><Avatar url={active.person?.avatar_url}/><div><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>@{active.person?.username||''}</small></div></div>
    <div className="chatMessages">{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
    <form className="chatComposer" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>
   </>:<>
-   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label="Refresh"><RefreshCw size={17}/></button><button className="chatIconButton" onClick={signOut} aria-label="Sign out"><LogOut size={17}/></button></div>
+   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label="Refresh"><RefreshCw size={17}/></button><button className="chatIconButton" onClick={signOut} aria-label={ru?'Выйти':'Sign out'}><LogOut size={17}/></button></div>
+   <div className="chatAccount">
+    <Avatar url={profile.avatar_url} size={54}/>
+    <div className="chatAccountInfo"><b>{profile.display_name||profile.username}</b><small>{ru?'Твой профиль':'Your profile'} · @{profile.username}</small></div>
+    <label className="chatIconButton chatUpload" title={ru?'Загрузить аватарку':'Upload avatar'}><Camera size={17}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={busy}/></label>
+    {profile.avatar_url&&<button className="chatIconButton" onClick={removeAvatar} disabled={busy} aria-label={ru?'Удалить аватарку':'Remove avatar'}><Trash2 size={16}/></button>}
+   </div>
+   <div className="chatAccountActions">
+    <small>{ru?'Аватарка: JPG, PNG или WebP, до 2 МБ':'Avatar: JPG, PNG or WebP, up to 2 MB'}</small>
+    <button className="chatDeleteAccount" onClick={deleteAccount} disabled={busy}><UserX size={15}/>{ru?'Удалить аккаунт':'Delete account'}</button>
+   </div>
    <div className="chatSearch"><Search size={17}/><input value={query} onChange={e=>searchUsers(e.target.value)} placeholder={ru?'Найти по никнейму…':'Find by username…'}/></div>
-   {results.length>0&&<div className="chatResults">{results.map(p=><button key={p.id} onClick={()=>startChat(p)} disabled={busy}><span className="chatAvatar"><UserRound size={17}/></span><span><b>{p.display_name||p.username}</b><small>@{p.username}</small></span><MessageCircle size={17}/></button>)}</div>}
-   <div className="chatList">{conversations.map(c=><button key={c.id} className="chatListItem" onClick={()=>setActive(c)}><span className="chatAvatar"><UserRound size={18}/></span><span><b>{c.person?.display_name||c.person?.username||'Пользователь'}</b><small>{c.last?.body|| (ru?'Нет сообщений':'No messages')}</small></span><small>{c.last?.created_at?new Date(c.last.created_at).toLocaleDateString(ru?'ru-RU':'en-GB'):' '}</small></button>)}</div>
+   {results.length>0&&<div className="chatResults">{results.map(p=><button key={p.id} onClick={()=>startChat(p)} disabled={busy}><Avatar url={p.avatar_url}/><span><b>{p.display_name||p.username}</b><small>@{p.username}</small></span><MessageCircle size={17}/></button>)}</div>}
+   <div className="chatList">{conversations.map(c=><button key={c.id} className="chatListItem" onClick={()=>setActive(c)}><Avatar url={c.person?.avatar_url}/><span><b>{c.person?.display_name||c.person?.username||'Пользователь'}</b><small>{c.last?.body|| (ru?'Нет сообщений':'No messages')}</small></span><small>{c.last?.created_at?new Date(c.last.created_at).toLocaleDateString(ru?'ru-RU':'en-GB'):' '}</small></button>)}</div>
    {!conversations.length&&!results.length&&<div className="chatEmpty"><MessageCircle size={28}/><b>{ru?'Пока нет переписок':'No conversations yet'}</b><p>{ru?'Найди пользователя по никнейму выше, чтобы начать общение.':'Search for a username above to start a conversation.'}</p></div>}
   </>}
   {notice&&<p className="chatNotice">{notice}</p>}
