@@ -1318,3 +1318,13 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 @media(prefers-reduced-motion:reduce){
  .heroBottleLiquid .heroBottleWaterSurface{animation:none!important}
 }
+
+/* Keep the water layer natural and independent from blend effects used by the legacy fill */
+.heroBottleLiquid{
+ mix-blend-mode:normal!important;
+ opacity:1!important;
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+}
