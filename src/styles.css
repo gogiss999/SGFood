@@ -1334,3 +1334,54 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .heroBottle{animation:none!important}
 .heroBottleWater,
 .heroBottleLiquid{display:none!important;animation:none!important;transition:none!important}
+
+
+/* SGFood: focus states follow the rounded input surface, not the native square outline */
+.app input:focus,
+.app input:focus-visible,
+.app textarea:focus,
+.app textarea:focus-visible,
+.app select:focus,
+.app select:focus-visible{
+  outline:none!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.app .inputUnit:focus-within,
+.app .searchBox:focus-within,
+.app .amountBox label:focus-within{
+  border-color:var(--green)!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 28%,transparent),0 0 14px color-mix(in srgb,var(--green) 12%,transparent)!important;
+  outline:none!important;
+}
+.app .field select:focus,
+.app .field select:focus-visible,
+.app .formGrid select:focus,
+.app .formGrid select:focus-visible,
+.app .waterActions input:focus,
+.app .waterActions input:focus-visible,
+.app .amountBox input:focus,
+.app .amountBox input:focus-visible{
+  border-color:var(--green)!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 28%,transparent),0 0 14px color-mix(in srgb,var(--green) 12%,transparent)!important;
+  outline:none!important;
+}
+.app:not(.light) .inputUnit:focus-within,
+.app:not(.light) .searchBox:focus-within,
+.app:not(.light) .amountBox label:focus-within,
+.app:not(.light) .field select:focus,
+.app:not(.light) .formGrid select:focus,
+.app:not(.light) .waterActions input:focus,
+.app:not(.light) .amountBox input:focus{
+  border-color:#a9dfb6!important;
+  box-shadow:0 0 0 2px rgba(169,223,182,.24),0 0 14px rgba(169,223,182,.10)!important;
+}
+.app.light .inputUnit:focus-within,
+.app.light .searchBox:focus-within,
+.app.light .amountBox label:focus-within,
+.app.light .field select:focus,
+.app.light .formGrid select:focus,
+.app.light .waterActions input:focus,
+.app.light .amountBox input:focus{
+  border-color:#267a45!important;
+  box-shadow:0 0 0 2px rgba(38,122,69,.18),0 0 12px rgba(38,122,69,.08)!important;
+}
