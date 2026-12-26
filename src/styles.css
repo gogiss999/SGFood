@@ -1579,3 +1579,11 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   color:#267a45!important;
 }
 .sgSelectMenu.theme-light .sgSelectOption:active{background:#d7e8d9!important}
+
+
+/* SGFood iPhone: keep the floating dock above page fields while scrolling.
+   The dropdown list itself is portaled to body with z-index 99999, so it remains usable. */
+.bottomNav{
+  position:fixed!important;
+  z-index:1000!important;
+}
