@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react'
 import {supabase} from './supabase'
-import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX} from 'lucide-react'
+import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX,Settings,X} from 'lucide-react'
 
 function Avatar({url,size=38}){
  return <span className="chatAvatar" style={{width:size,height:size,flexBasis:size,overflow:'hidden',padding:0}}>
@@ -19,7 +19,7 @@ export default function Chat({language='ru'}){
  useEffect(()=>{
   let alive=true
   supabase.auth.getSession().then(({data})=>{if(alive)setSession(data.session)})
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);if(!next)setActive(null)})
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);if(!next)setActive(null);setSettingsOpen(false)})
   return()=>{alive=false;subscription.unsubscribe()}
  },[])
  useEffect(()=>{
@@ -118,7 +118,7 @@ export default function Chat({language='ru'}){
   const {error}=await supabase.functions.invoke('delete-account',{method:'POST',body:{}})
   if(error){say(error.message||'Не удалось удалить аккаунт.','Could not delete account.');setBusy(false);return}
   await supabase.auth.signOut()
-  setActive(null);setMessages([]);setProfile(null);setBusy(false)
+  setActive(null);setMessages([]);setProfile(null);setSettingsOpen(false);setBusy(false)
   say('Аккаунт удалён.','Account deleted.')
  }
  async function searchUsers(value){
@@ -143,7 +143,7 @@ export default function Chat({language='ru'}){
   if(error){setDraft(body);say(error.message||'Не удалось отправить сообщение','Message could not be sent')}
   else loadConversations()
  }
- async function signOut(){await supabase.auth.signOut();setActive(null);setMessages([])}
+ async function signOut(){await supabase.auth.signOut();setActive(null);setMessages([]);setSettingsOpen(false)}
  if(loading)return <section className="chatPanel"><p>{ru?'Загрузка чата…':'Loading chat…'}</p></section>
  if(!session)return <section className="chatPanel">
   <div className="chatIntro"><div className="chatIcon"><MessageCircle/></div><h2>{ru?'Сообщество SGFood':'SGFood community'}</h2><p>{ru?'Общайся с другими пользователями приложения. Для переписки нужна регистрация.':'Chat with other app users. An account is required.'}</p></div>
@@ -183,10 +183,26 @@ export default function Chat({language='ru'}){
     <small>{ru?'Аватарка: JPG, PNG или WebP, до 2 МБ':'Avatar: JPG, PNG or WebP, up to 2 MB'}</small>
     <button className="chatDeleteAccount" onClick={deleteAccount} disabled={busy}><UserX size={15}/>{ru?'Удалить аккаунт':'Delete account'}</button>
    </div>
+   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className="chatIconButton" onClick={()=>setSettingsOpen(v=>!v)} aria-label={ru?'Настройки чата':'Chat settings'} title={ru?'Настройки':'Settings'}><Settings size={18}/></button></div>
+   {settingsOpen?<div className="chatSettingsView">
+    <div className="chatSettingsHeading"><div><h3>{ru?'Настройки аккаунта':'Account settings'}</h3><small>{ru?'Профиль сообщества SGFood':'SGFood community profile'}</small></div><button className="chatIconButton" onClick={()=>setSettingsOpen(false)} aria-label={ru?'Закрыть настройки':'Close settings'}><X size={18}/></button></div>
+    <div className="chatAccount">
+     <Avatar url={profile.avatar_url} size={58}/>
+     <div className="chatAccountInfo"><b>{profile.display_name||profile.username}</b><small>@{profile.username}</small></div>
+    </div>
+    <div className="chatSettingsActions">
+     <label className="chatSettingsButton"><Camera size={17}/>{ru?'Установить / изменить аватарку':'Set / change avatar'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={busy}/></label>
+     {profile.avatar_url&&<button className="chatSettingsButton" onClick={removeAvatar} disabled={busy}><Trash2 size={16}/>{ru?'Удалить аватарку':'Remove avatar'}</button>}
+     <small className="chatSettingsHint">{ru?'JPG, PNG или WebP · до 2 МБ':'JPG, PNG or WebP · up to 2 MB'}</small>
+     <button className="chatSettingsButton" onClick={signOut}><LogOut size={16}/>{ru?'Выйти из аккаунта':'Sign out'}</button>
+     <button className="chatSettingsButton danger" onClick={deleteAccount} disabled={busy}><UserX size={16}/>{ru?'Удалить аккаунт':'Delete account'}</button>
+    </div>
+   </div>:<>
    <div className="chatSearch"><Search size={17}/><input value={query} onChange={e=>searchUsers(e.target.value)} placeholder={ru?'Найти по никнейму…':'Find by username…'}/></div>
    {results.length>0&&<div className="chatResults">{results.map(p=><button key={p.id} onClick={()=>startChat(p)} disabled={busy}><Avatar url={p.avatar_url}/><span><b>{p.display_name||p.username}</b><small>@{p.username}</small></span><MessageCircle size={17}/></button>)}</div>}
    <div className="chatList">{conversations.map(c=><button key={c.id} className="chatListItem" onClick={()=>setActive(c)}><Avatar url={c.person?.avatar_url}/><span><b>{c.person?.display_name||c.person?.username||'Пользователь'}</b><small>{c.last?.body|| (ru?'Нет сообщений':'No messages')}</small></span><small>{c.last?.created_at?new Date(c.last.created_at).toLocaleDateString(ru?'ru-RU':'en-GB'):' '}</small></button>)}</div>
    {!conversations.length&&!results.length&&<div className="chatEmpty"><MessageCircle size={28}/><b>{ru?'Пока нет переписок':'No conversations yet'}</b><p>{ru?'Найди пользователя по никнейму выше, чтобы начать общение.':'Search for a username above to start a conversation.'}</p></div>}
+   </>}
   </>}
   {notice&&<p className="chatNotice">{notice}</p>}
  </section>
