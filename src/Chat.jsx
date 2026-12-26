@@ -13,7 +13,7 @@ export default function Chat({language='ru'}){
  useEffect(()=>{
   let alive=true
   supabase.auth.getSession().then(({data})=>{if(alive)setSession(data.session)})
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);setActive(null)})
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);if(!next)setActive(null)})
   return()=>{alive=false;subscription.unsubscribe()}
  },[])
  useEffect(()=>{
