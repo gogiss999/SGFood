@@ -1587,3 +1587,13 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   position:fixed!important;
   z-index:1000!important;
 }
+
+
+/* SGFood animated water level inside the hero bottle */
+.heroBottle .heroBottleFillRect{transition:y 1100ms cubic-bezier(.22,.75,.25,1)}
+.heroBottle .heroBottleWaterWave{animation:sgBottleRipple 3.8s ease-in-out infinite alternate;transform-origin:center}
+@keyframes sgBottleRipple{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){
+ .heroBottle .heroBottleFillRect{transition:none}
+ .heroBottle .heroBottleWaterWave{animation:none}
+}
