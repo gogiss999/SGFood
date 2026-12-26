@@ -38,15 +38,22 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Server configuration is incomplete" }, 500);
   }
 
-  const admin = createClient(url, secretKey, {
+  // Validate the user's access token with the public project key.
+  // The secret key is reserved for admin/database operations below.
+  const userClient = createClient(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
   });
-  const { data: userData, error: userError } = await admin.auth.getUser(token);
+  const { data: userData, error: userError } = await userClient.auth.getUser(token);
   if (userError || !userData.user) {
     console.error("delete-account auth validation failed:", userError?.message ?? "No user returned", userError?.status ?? "");
     return reply({ error: "Invalid session", detail: userError?.message ?? "No user returned" }, 401);
   }
   const userId = userData.user.id;
+
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   // Remove every avatar file owned by this user before deleting the Auth account.
   const { data: files, error: listError } = await admin.storage.from("avatars").list(userId, {
