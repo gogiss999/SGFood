@@ -1328,3 +1328,9 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
  border-radius:0!important;
  box-shadow:none!important;
 }
+
+
+/* SGFood: restore the original static bottle; disable all bottle-fill animation layers */
+.heroBottle{animation:none!important}
+.heroBottleWater,
+.heroBottleLiquid{display:none!important;animation:none!important;transition:none!important}
