@@ -1144,3 +1144,53 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
  .heroBottleLiquid{transition:none!important}
  .heroBottleLiquid i{animation:none}
 }
+
+
+/* SGFood mobile form alignment + dark calorie ring contrast */
+.panelHead>div{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  flex:1 1 auto;
+  gap:4px;
+}
+.panelHead>div>b,
+.panelHead>div>h2,
+.panelHead>div>h3,
+.panelHead>div>.eyebrow,
+.panelHead>div>small{
+  display:block;
+  max-width:100%;
+}
+.panelHead>div>small{
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.panelHead>div>h2{margin:4px 0 8px}
+.formGrid label select{
+  display:block;
+  width:100%;
+  min-width:0;
+  margin-top:7px;
+}
+.formGrid label .inputUnit{margin-top:7px}
+@media(max-width:390px){
+  .formGrid{column-gap:9px;row-gap:14px}
+  .formGrid label{min-width:0;line-height:1.4}
+  .formGrid label select{font-size:12px;padding:10px 8px}
+}
+.app:not(.light) .ring{
+  background:conic-gradient(#69c9bd var(--progress),#40594a 0)!important;
+  border:1px solid rgba(151,215,196,.34);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.35),0 3px 10px rgba(0,0,0,.22)!important;
+}
+.app:not(.light) .ring:before{
+  background:#20372b!important;
+  box-shadow:inset 0 0 0 1px rgba(173,211,188,.18);
+}
+.app:not(.light) .ring b{
+  color:#f4f8f1!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+.app:not(.light) .ring small{color:#c3d6c8!important}
