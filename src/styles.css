@@ -1236,3 +1236,22 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   color:#bdcbbf!important;
   font-size:9px!important;
 }
+
+
+/* Light theme calorie progress ring: restore warm ivory palette from reference */
+.app.light .ring{
+  background:conic-gradient(#6f9f83 var(--progress),#e5ddcd 0deg)!important;
+  border:1px solid rgba(176,160,130,.30)!important;
+  box-shadow:inset 0 1px 3px rgba(104,88,61,.10),0 3px 10px rgba(104,88,61,.10)!important;
+}
+.app.light .ring::before{
+  background:#f7f0e5!important;
+  box-shadow:inset 0 0 0 1px rgba(194,180,153,.22)!important;
+}
+.app.light .ring b{
+  color:#1d403e!important;
+  text-shadow:none!important;
+}
+.app.light .ring small{
+  color:#7f8175!important;
+}
