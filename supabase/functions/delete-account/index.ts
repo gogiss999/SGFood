@@ -106,26 +106,9 @@ Deno.serve(async (req: Request) => {
     .eq("user_id", userId);
   if (membersError) return reply({ error: "Could not remove account memberships" }, 500);
 
-  // Delete only conversations that have no participants left.
-  const { data: conversations, error: conversationsError } = await admin
-    .from("conversations")
-    .select("id");
-  if (conversationsError) return reply({ error: "Could not inspect remaining conversations" }, 500);
-
-  for (const conversation of conversations ?? []) {
-    const { count, error } = await admin
-      .from("conversation_members")
-      .select("user_id", { count: "exact", head: true })
-      .eq("conversation_id", conversation.id);
-    if (error) return reply({ error: "Could not verify remaining conversation members" }, 500);
-    if (count === 0) {
-      const { error: deleteConversationError } = await admin
-        .from("conversations")
-        .delete()
-        .eq("id", conversation.id);
-      if (deleteConversationError) return reply({ error: "Could not remove empty conversations" }, 500);
-    }
-  }
+  // Never delete conversations during account deletion.
+  // Even if no members remain, keep the conversation row so its messages are not
+  // cascade-deleted. Shared conversations retain the other participant's membership.
 
   const { error: profileError } = await admin.from("profiles").delete().eq("id", userId);
   if (profileError) return reply({ error: "Could not remove account profile" }, 500);
