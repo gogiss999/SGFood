@@ -56,7 +56,7 @@ export default function Chat({language='ru'}){
    if(mode==='signup'){
     const clean=username.trim().toLowerCase()
     if(!/^[a-z0-9_]{3,20}$/.test(clean)){say('Никнейм: 3–20 символов, латиница, цифры и _','Username: 3–20 characters, letters, numbers and _');return}
-    const {data,error}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:clean}}})
+    const {data,error}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:clean},emailRedirectTo:`${window.location.origin}/?tab=community`}})
     if(error)throw error
     if(data.session){const {error:pe}=await supabase.from('profiles').update({username:clean,display_name:clean}).eq('id',data.user.id);if(pe)throw pe}
     say('Регистрация создана. Если включено подтверждение почты, проверь входящие письма.','Account created. If email confirmation is enabled, check your inbox.')
