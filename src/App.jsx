@@ -78,8 +78,27 @@ function Panel({children,className='',id}){return <section id={id} className={`p
 function Progress({value,max,color='green'}){const pct=Math.min(100,max?value/max*100:0);return <div className="progress"><div className={`progressFill ${color}`} style={{width:`${pct}%`}}/></div>}
 function WaterBottle({value=0,goal=2000}){
  const percent=Math.max(0,Math.min(100,(Number(value)||0)/Math.max(1,Number(goal)||2000)*100));
- return <div className="heroBottle" role="img" aria-label={`Баланс жидкости: ${Math.round(percent)} процентов от дневной нормы`} style={{"--fill-height":(percent*0.54).toFixed(2)+"%"}}>
-  <div className="heroBottleLiquid" aria-hidden="true"><i/></div>
+ const shift=1150*(1-percent/100);
+ const bottleInterior="M421 355 C399 355 382 366 369 386 C348 407 342 438 342 476 L342 1357 Q342 1412 394 1412 L630 1412 Q682 1412 682 1357 L682 476 C682 438 676 407 655 386 C642 366 625 355 603 355 Z";
+ const waterShape="M340 355 Q380 345 420 355 T500 355 T580 355 T684 355 L684 1420 L340 1420 Z";
+ return <div className="heroBottle" role="img" aria-label={`Баланс жидкости: ${Math.round(percent)} процентов от дневной нормы`}>
+  <svg className="heroBottleLiquid" viewBox="0 0 1024 1536" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+   <defs>
+    <clipPath id="heroBottleInterior"><path d={bottleInterior}/></clipPath>
+    <linearGradient id="heroBottleWater" x1="0" x2="1" y1="0" y2="0">
+     <stop offset="0" stopColor="#79cbd5" stopOpacity=".25"/>
+     <stop offset=".24" stopColor="#b9edf0" stopOpacity=".48"/>
+     <stop offset=".52" stopColor="#d7f7f5" stopOpacity=".42"/>
+     <stop offset=".78" stopColor="#9bdae0" stopOpacity=".43"/>
+     <stop offset="1" stopColor="#5fb8c8" stopOpacity=".28"/>
+    </linearGradient>
+   </defs>
+   <g clipPath="url(#heroBottleInterior)" style={{transform:`translateY(${shift}px)`,transition:"transform 1.2s cubic-bezier(.2,.75,.25,1)"}}>
+    <path d={waterShape} fill="url(#heroBottleWater)"/>
+    <path className="heroBottleWaterSurface" d="M340 355 Q390 347 440 355 T540 355 T640 355 T684 355" fill="none" stroke="#d8fbfa" strokeOpacity=".64" strokeWidth="7"/>
+    <path d="M345 366 Q420 360 500 366 T680 366" fill="none" stroke="#75cbd5" strokeOpacity=".24" strokeWidth="5"/>
+   </g>
+  </svg>
   <img src="/sgfood-water-bottle.webp" alt="" draggable="false"/>
  </div>
 }

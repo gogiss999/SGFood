@@ -1282,3 +1282,39 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   text-align:center!important;
   align-items:center!important;
 }
+
+
+/* SGFood premium bottle: separate water layer behind the original transparent glass */
+.heroBottle{position:relative!important;isolation:isolate!important;overflow:visible!important}
+.heroBottleLiquid{
+ position:absolute!important;
+ z-index:1!important;
+ inset:5%!important;
+ width:90%!important;
+ height:90%!important;
+ overflow:visible!important;
+ display:block!important;
+ pointer-events:none!important;
+}
+.heroBottleLiquid .heroBottleWaterSurface{
+ animation:heroBottleRipple 5.2s ease-in-out infinite alternate;
+ transform-origin:center;
+}
+.heroBottle>img{
+ position:absolute!important;
+ inset:0!important;
+ z-index:2!important;
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ object-fit:contain!important;
+ object-position:center bottom!important;
+ pointer-events:none!important;
+}
+@keyframes heroBottleRipple{
+ from{transform:translateX(-2px)}
+ to{transform:translateX(2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .heroBottleLiquid .heroBottleWaterSurface{animation:none!important}
+}
