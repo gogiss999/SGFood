@@ -1459,3 +1459,18 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .app.light .sgSelectMenu{background:#fffefa;border-color:#d9cdb9}
 .app.light .sgSelectOption{color:#21484a}
 .app.light .sgSelectOption.selected{background:#e2eee3;color:#267a45}
+
+
+/* SGFood dropdowns: open upward and stay above every neighboring field */
+.sgSelectWrap.isOpen{
+  position:relative!important;
+  z-index:9999!important;
+}
+.sgSelectMenu{
+  top:auto!important;
+  bottom:calc(100% + 7px)!important;
+  z-index:10000!important;
+}
+.sgSelectBackdrop{
+  z-index:9998!important;
+}
