@@ -1437,7 +1437,8 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .sgSelect>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sgSelectChevron{flex:0 0 auto;font-size:23px;line-height:16px;transform:translateY(-3px);color:var(--muted)}
 .sgSelect:focus,.sgSelect:active{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent);border-color:var(--green)}
-.sgSelectBackdrop{position:fixed;inset:0;z-index:50;width:100%;height:100%;border:0;background:transparent;padding:0}
+.sgSelect{position:relative;z-index:53}
+.sgSelectBackdrop{position:fixed;inset:0 0 calc(92px + env(safe-area-inset-bottom));z-index:50;width:100%;height:auto;border:0;background:transparent;padding:0}
 .sgSelectMenu{
  position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:52;
  max-height:min(260px,42vh);overflow-y:auto;overscroll-behavior:contain;
