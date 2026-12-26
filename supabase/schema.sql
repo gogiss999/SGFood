@@ -101,9 +101,4 @@ create policy "Members send own messages" on public.messages for insert to authe
  sender_id=auth.uid() and exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.user_id=auth.uid())
 );
 
-do $$
-begin
- if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='messages') then
-  alter publication supabase_realtime add table public.messages;
- end if;
-end $$;
+-- Realtime will be enabled separately from the Supabase dashboard.
