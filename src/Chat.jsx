@@ -8,7 +8,7 @@ export default function Chat({language='ru'}){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('')
  const [mode,setMode]=useState('login'),[query,setQuery]=useState(''),[results,setResults]=useState([])
  const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
- const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true)
+ const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true)
  const say=(r,e)=>setNotice(ru?r:e)
  useEffect(()=>{
   let alive=true
@@ -66,6 +66,16 @@ export default function Chat({language='ru'}){
   }catch(err){say(err.message||'Ошибка авторизации','Authentication error')}
   finally{setBusy(false)}
  }
+ async function saveUsername(e){
+  e.preventDefault()
+  const clean=username.trim().toLowerCase()
+  if(!/^[a-z0-9_]{3,20}$/.test(clean)){say('Никнейм: 3–20 символов, латиница, цифры и _','Username: 3–20 characters, letters, numbers and _');return}
+  setSavingProfile(true);setNotice('')
+  const {data,error}=await supabase.from('profiles').update({username:clean,display_name:clean}).eq('id',session.user.id).select('id,username,display_name').single()
+  if(error)say(error.code==='23505'?'Этот никнейм уже занят. Выбери другой.':error.message,'That username is already taken or could not be saved.')
+  else setProfile(data)
+  setSavingProfile(false)
+ }
  async function searchUsers(value){
   setQuery(value)
   if(value.trim().length<2){setResults([]);return}
@@ -98,6 +108,16 @@ export default function Chat({language='ru'}){
    <label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required/></label>
    <label>{ru?'Пароль':'Password'}<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode==='signup'?'new-password':'current-password'} minLength="6" required/></label>
    <button className="primary full" disabled={busy}>{busy?(ru?'Подождите…':'Please wait…'):(mode==='signup'?(ru?'Создать аккаунт':'Create account'):(ru?'Войти в чат':'Open chat'))}</button>
+  </form>
+  {notice&&<p className="chatNotice">{notice}</p>}
+ </section>
+ if(!profile||profile.username?.startsWith("user_"))return <section className="chatPanel">
+  <div className="chatIntro"><div className="chatIcon"><UserRound/></div><h2>{ru?"Выбери никнейм":"Choose a username"}</h2><p>{ru?"По нему другие пользователи смогут найти тебя в SGFood.":"Other SGFood users will find you by this username."}</p></div>
+  <form className="chatForm" onSubmit={saveUsername}>
+   <label>{ru?"Никнейм":"Username"}<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="например, alex_22" autoCapitalize="none" required/></label>
+   <small>{ru?"3–20 символов: латинские буквы, цифры и нижнее подчёркивание.":"3–20 characters: letters, numbers and underscores."}</small>
+   <button className="primary full" disabled={savingProfile}>{savingProfile?(ru?"Сохраняем…":"Saving…"):(ru?"Сохранить никнейм":"Save username")}</button>
+   <button type="button" className="secondary full" onClick={signOut}>{ru?"Выйти":"Sign out"}</button>
   </form>
   {notice&&<p className="chatNotice">{notice}</p>}
  </section>
