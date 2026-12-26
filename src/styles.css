@@ -1385,3 +1385,15 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   border-color:#267a45!important;
   box-shadow:0 0 0 2px rgba(38,122,69,.18),0 0 12px rgba(38,122,69,.08)!important;
 }
+
+
+/* Remove the old square keyboard focus frame on form controls; keep rounded field highlight */
+.app:not(.light) input:focus-visible,
+.app:not(.light) select:focus-visible,
+.app:not(.light) textarea:focus-visible,
+.app.light input:focus-visible,
+.app.light select:focus-visible,
+.app.light textarea:focus-visible{
+  outline:none!important;
+  outline-offset:0!important;
+}
