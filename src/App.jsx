@@ -1,4 +1,5 @@
-import React,{useEffect,useMemo,useState} from 'react'
+import React,{useEffect,useMemo,useRef,useState} from 'react'
+import {createPortal} from 'react-dom'
 import {motion,AnimatePresence} from 'framer-motion'
 import {Activity,Apple,ArrowDown,ArrowUp,CalendarDays,ChartNoAxesCombined,Check,ChevronRight,Clock,CloudDownload, Droplets,House,Leaf,Plus, Pill, Settings,Utensils,Weight,X,Search, Moon,Sun,Download,Upload,Trash2} from 'lucide-react'
 import {Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis,BarChart,Bar} from 'recharts'
@@ -92,11 +93,34 @@ function FluidIllustration({type}){
 }
 function SmartSelect({value,onChange,children,disabled=false}) {
  const [open,setOpen]=useState(false)
+ const [menuStyle,setMenuStyle]=useState({})
+ const wrapRef=useRef(null)
+ const buttonRef=useRef(null)
+ const menuRef=useRef(null)
+ const close=()=>setOpen(false)
+ const placeMenu=()=>{
+  const rect=buttonRef.current?.getBoundingClientRect()
+  if(!rect)return
+  setMenuStyle({position:'fixed',top:Math.round(rect.bottom+6),left:Math.round(rect.left),width:Math.round(rect.width),maxHeight:`min(260px, calc(100dvh - ${Math.round(rect.bottom+18)}px))`})
+ }
  useEffect(()=>{
-  const close=()=>setOpen(false)
+  if(!open)return
+  placeMenu()
+  const outside=(event)=>{
+   if(!wrapRef.current?.contains(event.target)&&!menuRef.current?.contains(event.target))close()
+  }
+  const reposition=()=>placeMenu()
+  document.addEventListener('pointerdown',outside,true)
+  window.addEventListener('resize',reposition)
+  window.addEventListener('scroll',reposition,true)
   window.addEventListener('sgfood:close-selects',close)
-  return()=>window.removeEventListener('sgfood:close-selects',close)
- },[])
+  return()=>{
+   document.removeEventListener('pointerdown',outside,true)
+   window.removeEventListener('resize',reposition)
+   window.removeEventListener('scroll',reposition,true)
+   window.removeEventListener('sgfood:close-selects',close)
+  }
+ },[open])
  const options=React.Children.toArray(children).filter(child=>React.isValidElement(child)&&child.type==='option').map((child,index)=>({
   value:child.props.value!==undefined?String(child.props.value):String(child.props.children??''),
   label:child.props.children,
@@ -104,18 +128,18 @@ function SmartSelect({value,onChange,children,disabled=false}) {
   key:child.key??index
  }))
  const current=options.find(option=>option.value===String(value))||options[0]
- return <div className={`sgSelectWrap${open?' isOpen':''}`}>
-  <button type="button" className="sgSelect" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
+ return <div ref={wrapRef} className={`sgSelectWrap${open?' isOpen':''}`}>
+  <button ref={buttonRef} type="button" className="sgSelect" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
    <span>{current?.label??'Выбрать'}</span><span className="sgSelectChevron" aria-hidden="true">⌄</span>
   </button>
-  {open&&<>
-   <button type="button" className="sgSelectBackdrop" aria-label="Закрыть список" onClick={()=>setOpen(false)}/>
-   <div className="sgSelectMenu" role="listbox">
-    {options.map(option=><button type="button" role="option" aria-selected={String(value)===option.value} key={option.key} disabled={option.disabled} className={`sgSelectOption${String(value)===option.value?' selected':''}`} onClick={()=>{onChange?.({target:{value:option.value}});setOpen(false)}}>
+  {open&&createPortal(
+   <div ref={menuRef} className="sgSelectMenu" role="listbox" style={menuStyle}>
+    {options.map(option=><button type="button" role="option" aria-selected={String(value)===option.value} key={option.key} disabled={option.disabled} className={`sgSelectOption${String(value)===option.value?' selected':''}`} onClick={()=>{onChange?.({target:{value:option.value}});close()}}>
      {option.label}
     </button>)}
-   </div>
-  </>}
+   </div>,
+   document.body
+  )}
  </div>
 }
 
