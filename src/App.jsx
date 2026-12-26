@@ -16,6 +16,21 @@ const foodImage=(name='')=>{
  const s=String(name).toLowerCase().replace(/ё/g,'е');
  const photo=(id)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=640&q=90`;
  const images=[
+  [/овсяная каша на воде/,photo('photo-1517673132405-a56a62b18caf')],
+  [/гречка вареная/,'https://yastatic.net/avatars/get-grocery-goods/2750890/2f6a4f05-851a-429f-b67f-96704ff254ab/464x464-origin'],
+  [/рис вареный/,photo('photo-1516684732162-798a0062be99')],
+  [/пшенная каша на воде/,'https://yastatic.net/avatars/get-grocery-goods/2888787/2ccf8ecc-e1c7-458a-942e-ebe1fa1e2916/600x600?webp=true'],
+  [/куриная грудка приготовленная/,'https://stellaskitchenco.com/cdn/shop/files/Organic_Chicken_Breast.webp?v=1734563447&width=1445'],
+  [/куриное бедро без кожи/,photo('photo-1604503468506-a8da13d82791')],
+  [/индейка приготовленная/,'https://cdn.foodstorm.com/429b9c8bc2194b098b22fdaa0204b9ca/images/6ee4506964034b509c03eac5f725ce44_720w.jpg'],
+  [/свиная вырезка приготовленная/,'https://nutrimeals.ca/cdn/shop/files/Bulkporktenderloin.png?v=1775584106'],
+  [/яичный белок/,'https://popmenucloud.com/cdn-cgi/image/width%3D1920%2Cheight%3D1920%2Cformat%3Dauto%2Cfit%3Dscale-down/dcvnzyiq/e5ccef7d-ebb7-4312-8745-653eac514d5c.jpg'],
+  [/форель приготовленная/,'https://cdn.gotujznami.com.pl/images/3129/a5cbfd64432c7278c6ea8fb8dc0a6752.jpg'],
+  [/чечевица вареная/,photo('photo-1515543904379-3d757afe72e4')],
+  [/фасоль красная вареная/,'https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=640&q=90'],
+  [/нут вареный/,photo('photo-1577805947697-89e18249d767')],
+  [/груша/,'https://www.biotization.com/assets/pear.png'],
+  [/оливковое масло/,'https://www.deandeluca.co.jp/img/goods/4/2000054800739_5_2000054800739_sub04.jpg'],
   [/греч.*сух|сух.*греч/,'https://www.g21-vitality.cz/fotoalbum/magazin/raw-chleb-bez-peceni-a-bez-lepku/pohanka.jpg'],
   [/греч|buckwheat/,photo('photo-1596560548464-f010549b84d7')],
   [/рис.*сух|сух.*рис|басмати|rice.*dry/,photo('photo-1586201375761-83865001e31c')],
@@ -73,7 +88,8 @@ function calcFood(food,amount){const k=amount/100;return {kcal:food.kcal*k,p:foo
 function normalizeState(raw={}){
  const saved=raw&&typeof raw==='object'?raw:{}
  const savedFoods=Array.isArray(saved.foods)?saved.foods:[]
- return {...initialState,...saved,profile:{...initialState.profile,...(saved.profile||{})},reminders:{...initialState.reminders,...(saved.reminders||{})},foods:[...initialState.foods,...savedFoods.filter(f=>f&&(f.custom||!initialState.foods.some(seed=>seed.id===f.id)))],recipes:Array.isArray(saved.recipes)?saved.recipes:[],entries:Array.isArray(saved.entries)?saved.entries:[],plannedMeals:Array.isArray(saved.plannedMeals)?saved.plannedMeals:[],medicines:Array.isArray(saved.medicines)?saved.medicines:[],medicineLog:Array.isArray(saved.medicineLog)?saved.medicineLog:[],weightLog:Array.isArray(saved.weightLog)?saved.weightLog:initialState.weightLog,waterGoal:Number(saved.waterGoal)>0?Number(saved.waterGoal):initialState.waterGoal,theme:saved.designVersion===2?(saved.theme==='dark'?'dark':'light'):'light',designVersion:2}
+ const retiredFoodIds=new Set(['buckwheat-dry','rice-dry'])
+ return {...initialState,...saved,profile:{...initialState.profile,...(saved.profile||{})},reminders:{...initialState.reminders,...(saved.reminders||{})},foods:[...initialState.foods,...savedFoods.filter(f=>f&&!retiredFoodIds.has(f.id)&&(f.custom||!initialState.foods.some(seed=>seed.id===f.id)))],recipes:Array.isArray(saved.recipes)?saved.recipes:[],entries:Array.isArray(saved.entries)?saved.entries:[],plannedMeals:Array.isArray(saved.plannedMeals)?saved.plannedMeals:[],medicines:Array.isArray(saved.medicines)?saved.medicines:[],medicineLog:Array.isArray(saved.medicineLog)?saved.medicineLog:[],weightLog:Array.isArray(saved.weightLog)?saved.weightLog:initialState.weightLog,waterGoal:Number(saved.waterGoal)>0?Number(saved.waterGoal):initialState.waterGoal,theme:saved.designVersion===2?(saved.theme==='dark'?'dark':'light'):'light',designVersion:2}
 }
 function Panel({children,className='',id}){return <section id={id} className={`panel ${className}`}>{children}</section>}
 function Progress({value,max,color='green'}){const pct=Math.min(100,max?value/max*100:0);return <div className="progress"><div className={`progressFill ${color}`} style={{width:`${pct}%`}}/></div>}
