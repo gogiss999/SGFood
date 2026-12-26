@@ -102,3 +102,13 @@ create policy "Members send own messages" on public.messages for insert to authe
 );
 
 -- Realtime will be enabled separately from the Supabase dashboard.
+
+
+-- Explicit API privileges required in addition to RLS policies.
+-- Safe to run repeatedly; does not expose private conversations to anonymous users.
+grant usage on schema public to authenticated;
+grant select, update on table public.profiles to authenticated;
+grant select on table public.conversations to authenticated;
+grant select on table public.conversation_members to authenticated;
+grant select, insert on table public.messages to authenticated;
+grant usage, select on sequence public.messages_id_seq to authenticated;
