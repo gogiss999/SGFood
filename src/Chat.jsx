@@ -112,7 +112,7 @@ export default function Chat({language='ru'}){
   setBusy(false)
  }
  async function deleteAccount(){
-  const confirmed=window.confirm(ru?'Удалить аккаунт SGFood без возможности восстановления? Профиль, аватарка и сообщения будут удалены.':'Permanently delete your SGFood account? Your profile, avatar and messages will be deleted.')
+  const confirmed=window.confirm(ru?'Удалить аккаунт SGFood без возможности восстановления? Профиль и аватарка будут удалены, но история переписок останется у собеседников.':'Permanently delete your SGFood account? Your profile and avatar will be deleted, but conversation history will remain for other participants.')
   if(!confirmed)return
   setBusy(true);setNotice('')
   try{
