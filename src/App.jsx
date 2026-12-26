@@ -12,8 +12,65 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const weekDates=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`})}
 const dateLabel=(v)=>new Date(v+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})
 const num=(n)=>Math.round(n||0).toLocaleString('ru-RU')
-const foodImage=(name='')=>{
+const foodImage=(name='',id='')=>{
  const s=String(name).toLowerCase().replace(/ё/g,'е');
+ const photo=(id)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=640&q=90`;
+ const productImages={
+  oats:photo('photo-1517673132405-a56a62b18caf'),
+  buckwheat:'https://yastatic.net/avatars/get-grocery-goods/2750890/2f6a4f05-851a-429f-b67f-96704ff254ab/464x464-origin',
+  rice:photo('photo-1516684732162-798a0062be99'),
+  bulgur:'https://i.blogs.es/a91b84/bulgur-cocido/1024_2000.jpg',
+  quinoa:'https://assets.ichkoche.at/image/17/166156.jpg?twic=v1%2Ffocus%3D50px50p%2Fcover%3D1200x630&v=5',
+  millet:'https://yastatic.net/avatars/get-grocery-goods/2888787/2ccf8ecc-e1c7-458a-942e-ebe1fa1e2916/600x600?webp=true',
+  pasta:'https://xn--80ad0albph3i.xn--p1ai/upload/thumbs/cb7/cb7d23648887aeac6dff19fbbbd34386.jpg',
+  potato:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=640&q=90',
+  'sweet-potato':'https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=640&q=90',
+  broccoli:'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=crop&w=640&q=90',
+  zucchini:photo('photo-1568584711271-6c929fb49b60'),
+  tomato:photo('photo-1546094096-0df4bcaaa337'),
+  cucumber:photo('photo-1604977042946-1eecc30f269e'),
+  pepper:'https://spdy-flexg-main.flexgate.co.kr/data/goods/gksrud00/small/thum2/%28%EC%A0%95%29%EC%8D%B8%EB%84%A4%EC%9D%BC_01_20240502110624930_1.jpg',
+  carrot:photo('photo-1445282768818-728615cc910a'),
+  spinach:photo('photo-1576045057995-568f588f82fb'),
+  'green-beans':'https://www.machebuoni.it/cdn/shop/products/FAGIOLINIALL_AGRO-1_c072b592-e43c-4bb7-a8d3-298cdcd7c677.jpg?v=1757228458',
+  mushroom:photo('photo-1504545102780-26774c1bb073'),
+  chicken:'https://stellaskitchenco.com/cdn/shop/files/Organic_Chicken_Breast.webp?v=1734563447&width=1445',
+  'chicken-thigh':'https://eato.health/food-images/feast/act/chicken-dark-meat-thigh-only-enhanced-cooked-roasted-5683-1.webp',
+  turkey:'https://cdn.foodstorm.com/429b9c8bc2194b098b22fdaa0204b9ca/images/6ee4506964034b509c03eac5f725ce44_720w.jpg',
+  beef:photo('photo-1546833999-b9f581a1996d'),
+  pork:'https://nutrimeals.ca/cdn/shop/files/Bulkporktenderloin.png?v=1775584106',
+  egg:photo('photo-1525351484163-7529414344d8'),
+  'egg-white':'https://popmenucloud.com/cdn-cgi/image/width%3D1920%2Cheight%3D1920%2Cformat%3Dauto%2Cfit%3Dscale-down/dcvnzyiq/e5ccef7d-ebb7-4312-8745-653eac514d5c.jpg',
+  salmon:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=640&q=90',
+  trout:'https://cdn.gotujznami.com.pl/images/3129/a5cbfd64432c7278c6ea8fb8dc0a6752.jpg',
+  cod:photo('photo-1519708227418-c8fd9a32b7a2'),
+  tuna:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=640&q=90',
+  shrimp:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=640&q=90',
+  squid:photo('photo-1599487488170-d11ec9c172f0'),
+  lentils:photo('photo-1515543904379-3d757afe72e4'),
+  beans:'https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=640&q=90',
+  chickpeas:photo('photo-1577805947697-89e18249d767'),
+  hummus:photo('photo-1577805947697-89e18249d767'),
+  banana:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=640&q=90',
+  apple:'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=640&q=90',
+  orange:'https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=640&q=90',
+  pear:'https://www.biotization.com/assets/pear.png',
+  avocado:'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=640&q=90',
+  blueberry:photo('photo-1490474418585-ba9bad8fd0ea'),
+  strawberry:photo('photo-1490474418585-ba9bad8fd0ea'),
+  raspberry:photo('photo-1490474418585-ba9bad8fd0ea'),
+  walnut:photo('photo-1508061253366-f7da158b6d46'),
+  almond:photo('photo-1508061253366-f7da158b6d46'),
+  'peanut-butter':photo('photo-1515543904379-3d757afe72e4'),
+  chia:photo('photo-1515543904379-3d757afe72e4'),
+  'olive-oil':'https://www.deandeluca.co.jp/img/goods/4/2000054800739_5_2000054800739_sub04.jpg',
+  tahini:photo('photo-1577805947697-89e18249d767'),
+  soy:photo('photo-1563636619-e9143da7973b'),
+  'tomato-sauce':photo('photo-1546094096-0df4bcaaa337'),
+  'whole-bread':'https://img.koket.se/standard-mega/fullkornsbrod-av-fyra-sadesslag.jpg',
+  tortilla:'https://static-content.owner.com/funnel/images/4ffe90b0-b48a-43a6-94d5-10fa9991e7c6?v=9547738628'
+ };
+ if(productImages[id])return productImages[id];
  const photo=(id)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=640&q=90`;
  const images=[
   [/овсяная каша на воде/,photo('photo-1517673132405-a56a62b18caf')],
@@ -311,7 +368,7 @@ function App(){
     <Panel><div className="panelHead"><div><b>Каталог продуктов</b><small>{data.foods.length} позиций · значения на 100 г/мл</small></div><Apple/></div>
      <div className="searchBox"><Search size={17}/><input placeholder="Поиск продукта..." value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)}/></div>
      <div className="categoryChips">{['Все',...new Set(data.foods.map(f=>f.category))].map(c=><button key={c} className={catalogCategory===c?'chip active':'chip'} onClick={()=>setCatalogCategory(c)}>{c}</button>)}</div>
-     {data.foods.filter(f=>(catalogCategory==='Все'||f.category===catalogCategory)&&f.name.toLowerCase().includes(catalogQuery.toLowerCase())).map(f=><div className="catalogFood" key={f.id}><img className="catalogThumb" src={foodImage(f.name)} alt="" loading="lazy" onError={e=>{e.currentTarget.style.opacity="0"}}/><div><b>{f.name}</b><small>{f.category} · Б {f.p} г · Ж {f.f} г · У {f.c} г</small></div><div className="catalogRight"><b>{f.kcal}</b><small>ккал</small>{f.custom&&<button className="remove" onClick={()=>removeCustomFood(f.id)} aria-label="Удалить продукт"><Trash2 size={14}/></button>}</div></div>)}
+     {data.foods.filter(f=>(catalogCategory==='Все'||f.category===catalogCategory)&&f.name.toLowerCase().includes(catalogQuery.toLowerCase())).map(f=><div className="catalogFood" key={f.id}><img className="catalogThumb" src={foodImage(f.name,f.id)} alt="" loading="lazy" onError={e=>{e.currentTarget.style.opacity="0"}}/><div><b>{f.name}</b><small>{f.category} · Б {f.p} г · Ж {f.f} г · У {f.c} г</small></div><div className="catalogRight"><b>{f.kcal}</b><small>ккал</small>{f.custom&&<button className="remove" onClick={()=>removeCustomFood(f.id)} aria-label="Удалить продукт"><Trash2 size={14}/></button>}</div></div>)}
     </Panel>
     <Panel><b>Добавить свой продукт</b><p className="muted">Укажи пищевую ценность с упаковки на 100 г или 100 мл.</p>
      <label className="field">Название<div className="inputUnit"><input value={newFoodName} onChange={e=>setNewFoodName(e.target.value)} placeholder="Например, нут консервированный"/></div></label>
