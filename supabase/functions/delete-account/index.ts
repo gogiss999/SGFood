@@ -21,8 +21,9 @@ Deno.serve(async (req: Request) => {
   if (!token) return reply({ error: "Authentication required" }, 401);
 
   const url = Deno.env.get("SUPABASE_URL") ?? "";
-  const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const publishableKey = Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
   const secretKey =
+    Deno.env.get("SUPABASE_SECRET_KEY") ??
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
     (() => {
       try {
@@ -37,16 +38,14 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Server configuration is incomplete" }, 500);
   }
 
-  const userClient = createClient(url, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
-  const { data: userData, error: userError } = await userClient.auth.getUser(token);
-  if (userError || !userData.user) return reply({ error: "Invalid session" }, 401);
-
   const admin = createClient(url, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const { data: userData, error: userError } = await admin.auth.getUser(token);
+  if (userError || !userData.user) {
+    console.error("delete-account auth validation failed:", userError?.message ?? "No user returned", userError?.status ?? "");
+    return reply({ error: "Invalid session", detail: userError?.message ?? "No user returned" }, 401);
+  }
   const userId = userData.user.id;
 
   // Remove every avatar file owned by this user before deleting the Auth account.
