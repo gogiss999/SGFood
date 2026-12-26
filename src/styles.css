@@ -1408,3 +1408,18 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
     font-size:16px!important;
   }
 }
+
+
+/* iOS Safari: keep native select menus from flashing as a black system panel.
+   The closed field keeps its app styling; the picker follows a light native palette. */
+.app select,
+.app select:focus,
+.app select:active{
+  color-scheme:light!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.app select option,
+.app select optgroup{
+  background-color:#f7f0e5!important;
+  color:#1d403e!important;
+}
