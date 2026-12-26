@@ -193,7 +193,7 @@ function SmartSelect({value,onChange,children,disabled=false}) {
 }
 
 function App(){
- const [data,setData]=useState(initialState),[ready,setReady]=useState(false),[clock,setClock]=useState(new Date()),[tab,setTab]=useState('home'),[query,setQuery]=useState(''),[amount,setAmount]=useState('100'),[selected,setSelected]=useState(null),[meal,setMeal]=useState('Завтрак'),[showAdd,setShowAdd]=useState(false),[waterInput,setWaterInput]=useState('250'),[fluidType,setFluidType]=useState('water'),[notice,setNotice]=useState('')
+ const [data,setData]=useState(initialState),[ready,setReady]=useState(false),[clock,setClock]=useState(new Date()),[tab,setTab]=useState(()=>new URLSearchParams(window.location.search).get('tab')==='community'?'community':'home'),[query,setQuery]=useState(''),[amount,setAmount]=useState('100'),[selected,setSelected]=useState(null),[meal,setMeal]=useState('Завтрак'),[showAdd,setShowAdd]=useState(false),[waterInput,setWaterInput]=useState('250'),[fluidType,setFluidType]=useState('water'),[notice,setNotice]=useState('')
  const [planDate,setPlanDate]=useState(weekDates()[0]),[planMeal,setPlanMeal]=useState('Завтрак'),[planName,setPlanName]=useState(''),[planKcal,setPlanKcal]=useState('')
  const [medName,setMedName]=useState(''),[medDose,setMedDose]=useState(''),[medTime,setMedTime]=useState('09:00'),[medFrequency,setMedFrequency]=useState('Ежедневно')
  const [mealReminderTime,setMealReminderTime]=useState(initialState.reminders.mealTime),[waterReminderTime,setWaterReminderTime]=useState(initialState.reminders.waterTime)
