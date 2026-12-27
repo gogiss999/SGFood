@@ -2159,3 +2159,23 @@ body.sg-chat-keyboard-open .chatComposerFixed button{
   position:relative!important;
   z-index:1001!important;
 }
+
+
+/* iOS keyboard state is keyed directly to the portaled composer focus.
+   This avoids relying on a keyboard-height threshold, which Safari may report as zero. */
+body:has(.chatComposerFixed input:focus) .bottomNav{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+body:has(.chatComposerFixed input:focus) .chatComposerFixed{
+  position:fixed!important;
+  z-index:10000!important;
+  bottom:calc(var(--sg-chat-keyboard-inset,0px) + 8px + env(safe-area-inset-bottom))!important;
+}
+body:has(.chatComposerFixed input:focus) .chatComposerFixed input,
+body:has(.chatComposerFixed input:focus) .chatComposerFixed button{
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
