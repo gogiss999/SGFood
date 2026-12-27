@@ -2034,10 +2034,9 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
   box-shadow:none!important;
   background:transparent!important;
 }
+/* Prioritize messages and composer while the iOS keyboard is open. */
 body.sg-chat-keyboard-open .app.chat-tab-active .chatHeader{
-  flex:0 0 auto!important;
-  margin:0 0 8px!important;
-  padding:4px 0 8px!important;
+  display:none!important;
 }
 body.sg-chat-keyboard-open .app.chat-tab-active .chatMessages{
   flex:1 1 0!important;
