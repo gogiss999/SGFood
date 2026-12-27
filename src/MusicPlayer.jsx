@@ -154,9 +154,10 @@ export default function MusicPlayer({language='ru',user}){
    if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Math.min(target,Math.max(0,audio.duration-0.15))
    if(playbackRef.current?.is_playing)audio.play().catch(()=>setNotice(ru?'Разреши воспроизведение звука в браузере':'Allow audio playback in your browser'))
    else{
+    audio.muted=true
     const unlock=audio.play()
-    if(unlock?.then)unlock.then(()=>audio.pause()).catch(()=>{})
-    else audio.pause()
+    if(unlock?.then)unlock.then(()=>{audio.pause();audio.muted=false}).catch(()=>{audio.muted=false})
+    else{audio.pause();audio.muted=false}
    }
   }
   if(audio.readyState>=1)start()
@@ -228,7 +229,7 @@ export default function MusicPlayer({language='ru',user}){
   </div>
   <div className="sgMusicProgress"><span>{formatTime(currentTrackPosition)}</span><input type="range" min="0" max={Math.max(1,duration||1)} step="0.1" value={Math.min(currentTrackPosition,duration||0)} disabled={!track||!duration} onChange={event=>{const value=Number(event.target.value);if(audioRef.current)audioRef.current.currentTime=value;setProgress(value)}} onPointerUp={publishSeek} onTouchEnd={publishSeek}/><span>{formatTime(duration)}</span></div>
   <div className="sgMusicActions">
-   <button type="button" className={audioEnabled?'active':''} onClick={audioEnabled?disableLocalSound:enableLocalSound} disabled={!track&&!tracks.length}><span>{audioEnabled?<Volume2 size={15}/>:<VolumeX size={15}/>}</span>{audioEnabled?(ru?'Звук включён':'Sound on'):(ru?'Включить звук':'Enable sound')}</button>
+   <button type="button" className={audioEnabled?'active':''} onClick={audioEnabled?disableLocalSound:enableLocalSound} disabled={!track||!signedUrl}><span>{audioEnabled?<Volume2 size={15}/>:<VolumeX size={15}/>}</span>{audioEnabled?(ru?'Звук включён':'Sound on'):(ru?'Включить звук':'Enable sound')}</button>
    <label className="sgMusicActionButton"><Upload size={15}/>{busy?(ru?'Загрузка…':'Uploading…'):(ru?'Добавить трек':'Add track')}<input type="file" accept=".mp3,.m4a,.aac,.wav,audio/mpeg,audio/mp4,audio/aac,audio/wav" onChange={uploadTrack} disabled={busy}/></label>
    <button type="button" onClick={()=>setExpanded(value=>!value)}><ListMusic size={15}/>{ru?'Очередь':'Queue'} ({tracks.length})</button>
    <span className="sgMusicQuota">{Math.round(usedBytes/1024/1024*10)/10} / 150 {ru?'МБ':'MB'}</span>
