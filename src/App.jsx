@@ -264,7 +264,7 @@ function App(){
  const filtered=data.foods.filter(f=>f.name.toLowerCase().includes(query.toLowerCase()))
  const grouped=['Завтрак','Обед','Ужин','Перекус']
  if(!ready)return <div className="loading">SG<span>Food</span><i/></div>
- return <div className={`app ${data.theme==='light'?'light':''}`}>
+ return <div className={`app ${data.theme==='light'?'light':''} ${tab==='community'?'chat-tab-active':''}`}>
   <header className="topbar"><div className="brand"><span className="brandMarkWrap"><img className="brandMark" src="/sgfood-logo-original.png" alt="SGFood"/></span><div><b>SGFood</b><small>PERSONAL NUTRITION</small></div></div><button className="iconBtn" onClick={()=>update({theme:data.theme==='dark'?'light':'dark'})}>{data.theme==='dark'?<Sun/>:<Moon/>}</button></header>
   <main>
    <AnimatePresence mode="wait">
