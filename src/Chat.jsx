@@ -32,12 +32,14 @@ export default function Chat({language='ru'}){
   update()
   viewport.addEventListener('resize',update)
   viewport.addEventListener('scroll',update)
+  const onFocusOut=()=>window.setTimeout(update,100)
   document.addEventListener('focusin',update)
-  document.addEventListener('focusout',()=>window.setTimeout(update,100))
+  document.addEventListener('focusout',onFocusOut)
   return()=>{
    viewport.removeEventListener('resize',update)
    viewport.removeEventListener('scroll',update)
    document.removeEventListener('focusin',update)
+   document.removeEventListener('focusout',onFocusOut)
    root.style.removeProperty('--sg-chat-keyboard-inset')
    document.body.classList.remove('sg-chat-keyboard-open')
   }
