@@ -1677,3 +1677,26 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
  .communityScreen .chatPanel{padding:10px!important;border-radius:20px!important}
  .communityScreen .chatPanel:has(.chatMessages){min-height:calc(100dvh - 218px)!important;height:calc(100dvh - 218px)!important}
 }
+
+
+/* Native-feeling press interaction for chat rows on iOS and Android */
+.chatListItem{
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+ -webkit-tap-highlight-color:transparent;
+ touch-action:pan-y;
+ transform-origin:center;
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),background-color .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.chatListItem *{
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+.chatListItem.isPressing{
+ transform:scale(.975);
+ background:color-mix(in srgb,var(--green) 15%,var(--card2));
+ border-color:var(--green);
+ box-shadow:0 4px 14px color-mix(in srgb,var(--green) 12%,transparent);
+}
