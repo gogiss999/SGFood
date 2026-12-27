@@ -103,17 +103,19 @@ body:has(.app.light),
     padding: 0 !important;
   }
 
+  /* Keep the community dock on the same viewport-fixed baseline as every other tab.
+     Do not let the chat's flex column or the shrinking visual viewport move it upward. */
   .app:has(.communityScreen) > .bottomNav {
-    position: relative !important;
+    position: fixed !important;
     flex: 0 0 auto !important;
-    bottom: auto !important;
-    left: auto !important;
-    right: auto !important;
-    margin: 0 14px 0 !important;
+    bottom: 14px !important;
+    left: 14px !important;
+    right: 14px !important;
+    margin: 0 !important;
     width: auto !important;
     max-width: none !important;
     transform: none !important;
-    z-index: 10 !important;
+    z-index: 10030 !important;
     box-sizing: border-box !important;
   }
 
