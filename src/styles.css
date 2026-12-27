@@ -2240,3 +2240,18 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed button{
 .chatColorGroup input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 .chatColorGroup input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
 .chatAppearance>.chatSettingsButton{width:100%;justify-content:center}
+
+
+.chatPalettePresets{display:flex;flex-wrap:wrap;gap:7px}
+.chatPalettePresets button{
+ flex:1 1 auto;
+ min-width:82px;
+ padding:8px 10px;
+ border:1px solid var(--line);
+ border-radius:10px;
+ background:var(--card);
+ color:var(--text);
+ font:inherit;
+ font-size:12px;
+}
+.chatPalettePresets button:active{transform:scale(.98)}
