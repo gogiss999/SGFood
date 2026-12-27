@@ -2036,3 +2036,6 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
  .communityScreen .chatComposerFixed{width:calc(100% - 28px)!important}
 }
 @media(prefers-reduced-motion:reduce){.communityScreen .chatComposerFixed{transition:none!important}}
+
+/* Fixed chat composer must use the viewport, not the motion wrapper, as its containing block */
+.communityScreen{transform:none!important}
