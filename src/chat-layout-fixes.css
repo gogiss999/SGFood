@@ -10,7 +10,10 @@ body:has(.app.light),
 @supports selector(.app:has(.communityScreen)) {
   .app:has(.communityScreen) {
     position: fixed !important;
-    inset: 0 0 auto 0 !important;
+    top: var(--sg-chat-viewport-top, 0px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
     height: var(--sg-chat-viewport-height, 100dvh) !important;
     min-height: 0 !important;
     max-height: var(--sg-chat-viewport-height, 100dvh) !important;
