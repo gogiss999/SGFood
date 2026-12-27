@@ -118,11 +118,17 @@ export default function Chat({language='ru'}){
   e.preventDefault()
   const clean=username.trim().toLowerCase()
   if(!/^[a-z0-9_]{3,20}$/.test(clean)){say('Никнейм: 3–20 символов, латиница, цифры и _','Username: 3–20 characters, letters, numbers and _');return}
+  if(clean===profile?.username){say('Никнейм не изменился.','Username has not changed.');return}
   setSavingProfile(true);setNotice('')
-  const {data,error}=await supabase.from('profiles').update({username:clean,display_name:clean}).eq('id',session.user.id).select('id,username,display_name,avatar_url').single()
-  if(error)say(error.code==='23505'?'Этот никнейм уже занят. Выбери другой.':error.message,'That username is already taken or could not be saved.')
-  else setProfile(data)
-  setSavingProfile(false)
+  try{
+   const {data,error}=await supabase.from('profiles').update({username:clean,display_name:clean}).eq('id',session.user.id).select('id,username,display_name,avatar_url').single()
+   if(error)throw error
+   setProfile(data);setUsername(clean)
+   say('Никнейм успешно изменён.','Username updated successfully.')
+  }catch(error){
+   if(error.code==='23505')say('Этот никнейм уже занят. Выбери другой.','That username is already taken. Choose another.')
+   else say(error.message||'Не удалось изменить никнейм.','Could not update username.')
+  }finally{setSavingProfile(false)}
  }
  async function uploadAvatar(event){
   const file=event.target.files?.[0]
@@ -230,13 +236,18 @@ export default function Chat({language='ru'}){
    <div className="chatMessages">{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
    {createPortal(<form className="chatComposer chatComposerFixed" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>,document.body)}
   </>:<>
-   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
+   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
    {chatOptions?<div className="chatSettingsView chatConversationSettings"><div className="chatSettingsHeading"><div><h3>{ru?'Настройки переписки':'Conversation settings'}</h3><small>{chatOptions.person?.display_name||chatOptions.person?.username}</small></div><button className="chatIconButton" onClick={()=>setChatOptions(null)}><X size={18}/></button></div><button className="chatSettingsButton" onClick={()=>togglePinned(chatOptions)}><Pin size={17}/>{chatPrefs.pinned.includes(chatOptions.id)?(ru?'Открепить чат':'Unpin chat'):(ru?'Закрепить чат':'Pin chat')}</button><button className="chatSettingsButton" onClick={()=>toggleMuted(chatOptions)}>{chatPrefs.muted.includes(chatOptions.id)?<Bell size={17}/>:<BellOff size={17}/>}{chatPrefs.muted.includes(chatOptions.id)?(ru?'Включить уведомления':'Enable notifications'):(ru?'Отключить уведомления':'Mute notifications')}</button><button className="chatSettingsButton danger" onClick={()=>removeChat(chatOptions)}><Trash size={17}/>{ru?'Удалить чат и убрать из друзей':'Delete chat and remove friend'}</button><small className="chatSettingsHint">{ru?'Чат исчезнет только из твоего списка. История у собеседника сохранится.':'The chat is removed only from your list. The other participant keeps their history.'}</small></div>:settingsOpen?<div className="chatSettingsView">
     <div className="chatSettingsHeading"><div><h3>{ru?'Настройки аккаунта':'Account settings'}</h3><small>{ru?'Профиль сообщества SGFood':'SGFood community profile'}</small></div><button className="chatIconButton" onClick={()=>setSettingsOpen(false)} aria-label={ru?'Закрыть настройки':'Close settings'}><X size={18}/></button></div>
     <div className="chatAccount">
      <Avatar url={profile.avatar_url} size={58}/>
      <div className="chatAccountInfo"><b>{profile.display_name||profile.username}</b><small>@{profile.username}</small></div>
     </div>
+    <form className="chatForm chatUsernameForm" onSubmit={saveUsername}>
+     <label>{ru?'Изменить никнейм':'Change username'}<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="например, alex_22" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} required/></label>
+     <small>{ru?'3–20 символов: латинские буквы, цифры и _. Никнейм должен быть свободен.':'3–20 characters: letters, numbers and _. The username must be available.'}</small>
+     <button type="submit" className="chatSettingsButton" disabled={savingProfile||busy}>{savingProfile?(ru?'Сохраняем…':'Saving…'):(ru?'Сохранить никнейм':'Save username')}</button>
+    </form>
     <div className="chatSettingsActions">
      <button className="chatSettingsButton" onClick={enableChatNotifications}><Bell size={17}/>{ru?'Разрешить уведомления о сообщениях':'Enable message notifications'}</button>
      <label className="chatSettingsButton"><Camera size={17}/>{ru?'Установить / изменить аватарку':'Set / change avatar'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={busy}/></label>
