@@ -2527,45 +2527,65 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed{
 }
 
 
-/* Keep the application chrome and the open conversation header anchored on iPhone.
-   While a conversation is open, the document itself must not scroll: only the
-   message history scrolls. This prevents the brand bar and contact header drifting
-   when the keyboard opens, text is entered, or the history is swiped. */
-@supports selector(.app:has(.chatComposerFixed)){
-  .app:has(.chatComposerFixed){
+/* iOS chat viewport: the composer is portaled to body, so detect the chat
+   from .communityScreen (not :has(.chatComposerFixed) inside .app).
+   Lock the app viewport and keep both headers in the fixed app column. */
+@supports selector(.app:has(.communityScreen)){
+  html:has(.app .communityScreen),
+  body:has(.app .communityScreen){
+    height:100%;
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+  }
+  .app:has(.communityScreen){
+    position:fixed!important;
+    inset:0!important;
+    width:100%!important;
     height:100dvh!important;
-    min-height:100dvh!important;
+    min-height:0!important;
     max-height:100dvh!important;
     overflow:hidden!important;
     display:flex!important;
     flex-direction:column!important;
-    padding-top:env(safe-area-inset-top)!important;
+    padding:env(safe-area-inset-top) 0 0!important;
     padding-bottom:0!important;
+    overscroll-behavior:none!important;
   }
-  .app:has(.chatComposerFixed) > .topbar{
+  .app:has(.communityScreen) > .topbar{
     position:relative!important;
     top:auto!important;
     z-index:10020!important;
     flex:0 0 68px!important;
+    width:100%!important;
   }
-  .app:has(.chatComposerFixed) > main{
+  .app:has(.communityScreen) > main{
     flex:1 1 0!important;
     min-height:0!important;
     height:0!important;
     overflow:hidden!important;
     padding:0!important;
+    margin:0 auto!important;
+    width:100%!important;
   }
-  .app:has(.chatComposerFixed) > main .chatPanel:has(> .chatHeader){
+  .app:has(.communityScreen) .communityScreen{
+    height:100%!important;
+    min-height:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+  }
+  .app:has(.communityScreen) .communityScreen .chatPanel:has(> .chatHeader){
     height:100%!important;
     min-height:0!important;
     max-height:100%!important;
+    flex:1 1 0!important;
     margin:0!important;
     padding:10px 16px 0!important;
     border:0!important;
     border-radius:0!important;
     box-shadow:none!important;
   }
-  .app:has(.chatComposerFixed) .chatHeader{
+  .app:has(.communityScreen) .chatHeader{
     position:relative!important;
     z-index:5!important;
     flex:0 0 auto!important;
@@ -2574,14 +2594,15 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed{
     padding-bottom:12px!important;
     background:var(--bg)!important;
   }
-  .app:has(.chatComposerFixed) .chatMessages{
+  .app:has(.communityScreen) .chatMessages{
     flex:1 1 0!important;
     min-height:0!important;
     height:0!important;
     overflow-y:auto!important;
     overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
   }
-  .app:has(.chatComposerFixed) > .bottomNav{
+  .app:has(.communityScreen) > .bottomNav{
     flex:0 0 auto!important;
     z-index:10010!important;
   }
