@@ -1790,3 +1790,28 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .app.chat-tab-active .bottomNav{
   bottom:var(--sg-chat-dock-bottom,14px)!important;
 }
+
+
+/* Chat conversation: dock at the same 14px bottom inset as the rest of the app.
+   Keep the composer exactly 10px above the dock instead of leaving it in document flow. */
+.app.chat-tab-active{
+  --sg-chat-dock-height:72px;
+}
+.app.chat-tab-active .bottomNav{
+  bottom:calc(14px + env(safe-area-inset-bottom))!important;
+}
+.app.chat-tab-active .chatComposer{
+  position:fixed!important;
+  z-index:14!important;
+  left:14px!important;
+  right:14px!important;
+  bottom:calc(14px + env(safe-area-inset-bottom) + var(--sg-chat-dock-height) + 10px)!important;
+  margin:0!important;
+  width:auto!important;
+}
+.app.chat-tab-active .chatMessages{
+  padding-bottom:calc(var(--sg-chat-dock-height) + 80px)!important;
+}
+@media(max-width:390px){
+  .app.chat-tab-active{--sg-chat-dock-height:68px}
+}
