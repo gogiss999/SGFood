@@ -1764,3 +1764,14 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
  }
 }
+
+
+/* Extend the conversation panel toward the bottom dock on mobile.
+   The composer stays inside the panel; leave only a small visual gap above the dock. */
+@media(max-width:520px){
+ .communityScreen .chatPanel:has(.chatMessages){
+  height:calc(100dvh - 200px)!important;
+  min-height:calc(100dvh - 220px)!important;
+  margin-bottom:8px!important;
+ }
+}
