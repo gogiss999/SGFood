@@ -17,6 +17,8 @@ export default function Chat({language='ru'}){
  const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
  const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[pressingId,setPressingId]=useState(null)
  const pressTimer=useRef(null),longPressed=useRef(false)
+ const lightTheme=typeof document!=='undefined'&&document.querySelector('.app')?.classList.contains('light')
+ const defaultChatColors=lightTheme?{mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'}:{mineBg:'#a9dfb6',mineText:'#173b2a',theirsBg:'#294235',theirsText:'#f2f5ee'}
  useEffect(()=>{
   const viewport=window.visualViewport
   if(!viewport)return
@@ -45,8 +47,10 @@ export default function Chat({language='ru'}){
   }
  },[])
  const say=(r,e)=>setNotice(ru?r:e)
- useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[]})}catch{setChatPrefs({pinned:[],muted:[]})}},[session?.user?.id])
+ useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[],appearance:saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{}})}catch{setChatPrefs({pinned:[],muted:[],appearance:{}})}},[session?.user?.id])
  function saveChatPrefs(next){setChatPrefs(next);try{localStorage.setItem('sgfood-chat-prefs-'+session.user.id,JSON.stringify(next))}catch{}}
+ function updateChatColor(key,value){saveChatPrefs({...chatPrefs,appearance:{...(chatPrefs.appearance||{}),[key]:value}})}
+ function resetChatColors(){saveChatPrefs({...chatPrefs,appearance:{}});say('Цвета сообщений восстановлены.','Message colors restored.')}
  function beginLongPress(chat){longPressed.current=false;setPressingId(chat.id);pressTimer.current=window.setTimeout(()=>{longPressed.current=true;setPressingId(null);setChatOptions(chat)},600)}
  function cancelLongPress(){if(pressTimer.current)window.clearTimeout(pressTimer.current);pressTimer.current=null;setPressingId(null)}
  function openChatFromList(chat){if(longPressed.current){longPressed.current=false;return}setActive(chat);setFriendsOpen(false)}
@@ -230,7 +234,7 @@ export default function Chat({language='ru'}){
   </form>
   {notice&&<p className="chatNotice">{notice}</p>}
  </section>
- return <section className="chatPanel">
+ return <section className="chatPanel" style={{'--sg-chat-mine-bg':chatPrefs.appearance?.mineBg||undefined,'--sg-chat-mine-text':chatPrefs.appearance?.mineText||undefined,'--sg-chat-theirs-bg':chatPrefs.appearance?.theirsBg||undefined,'--sg-chat-theirs-text':chatPrefs.appearance?.theirsText||undefined}}>
   {active?<>
    <div className="chatHeader"><button className="chatBack" onClick={()=>setActive(null)}><ArrowLeft size={18}/></button><Avatar url={active.person?.avatar_url}/><div><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>@{active.person?.username||''}</small></div></div>
    <div className="chatMessages">{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
@@ -248,6 +252,20 @@ export default function Chat({language='ru'}){
      <small>{ru?'3–20 символов: латинские буквы, цифры и _. Никнейм должен быть свободен.':'3–20 characters: letters, numbers and _. The username must be available.'}</small>
      <button type="submit" className="chatSettingsButton" disabled={savingProfile||busy}>{savingProfile?(ru?'Сохраняем…':'Saving…'):(ru?'Сохранить никнейм':'Save username')}</button>
     </form>
+    <div className="chatAppearance">
+     <div className="chatAppearanceHeading"><b>{ru?'Оформление сообщений':'Message appearance'}</b><small>{ru?'Цвета применяются сразу и сохраняются для этого аккаунта.':'Changes apply instantly and are saved for this account.'}</small></div>
+     <div className="chatColorGroup">
+      <b>{ru?'Мои сообщения':'My messages'}</b>
+      <label>{ru?'Фон':'Background'}<input type="color" value={chatPrefs.appearance?.mineBg||defaultChatColors.mineBg} onChange={e=>updateChatColor('mineBg',e.target.value)}/></label>
+      <label>{ru?'Текст':'Text'}<input type="color" value={chatPrefs.appearance?.mineText||defaultChatColors.mineText} onChange={e=>updateChatColor('mineText',e.target.value)}/></label>
+     </div>
+     <div className="chatColorGroup">
+      <b>{ru?'Сообщения собеседника':"Сообщения собеседника"}</b>
+      <label>{ru?'Фон':'Background'}<input type="color" value={chatPrefs.appearance?.theirsBg||defaultChatColors.theirsBg} onChange={e=>updateChatColor('theirsBg',e.target.value)}/></label>
+      <label>{ru?'Текст':'Text'}<input type="color" value={chatPrefs.appearance?.theirsText||defaultChatColors.theirsText} onChange={e=>updateChatColor('theirsText',e.target.value)}/></label>
+     </div>
+     <button type="button" className="chatSettingsButton" onClick={resetChatColors}>{ru?'Сбросить цвета':'Reset colors'}</button>
+    </div>
     <div className="chatSettingsActions">
      <button className="chatSettingsButton" onClick={enableChatNotifications}><Bell size={17}/>{ru?'Разрешить уведомления о сообщениях':'Enable message notifications'}</button>
      <label className="chatSettingsButton"><Camera size={17}/>{ru?'Установить / изменить аватарку':'Set / change avatar'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={busy}/></label>
