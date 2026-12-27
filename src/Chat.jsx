@@ -25,8 +25,8 @@ export default function Chat({language='ru'}){
   const update=()=>{
    const focused=!!document.activeElement?.matches?.('.chatComposer input, .chatSearch input')
    const keyboardOpen=focused&&viewport.height<window.innerHeight-120
-   const keyboardInset=keyboardOpen?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0
-   root.style.setProperty('--sg-chat-keyboard-inset',keyboardInset+'px')
+   root.style.setProperty('--sg-chat-viewport-height',Math.round(viewport.height)+'px')
+   root.style.setProperty('--sg-chat-viewport-top',Math.round(viewport.offsetTop)+'px')
    document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
   }
   update()
@@ -40,7 +40,8 @@ export default function Chat({language='ru'}){
    viewport.removeEventListener('scroll',update)
    document.removeEventListener('focusin',update)
    document.removeEventListener('focusout',onFocusOut)
-   root.style.removeProperty('--sg-chat-keyboard-inset')
+   root.style.removeProperty('--sg-chat-viewport-height')
+   root.style.removeProperty('--sg-chat-viewport-top')
    document.body.classList.remove('sg-chat-keyboard-open')
   }
  },[])
