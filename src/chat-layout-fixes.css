@@ -77,24 +77,29 @@
 .app:has(.communityScreen) .chatComposer button{
   flex:0 0 52px!important;width:52px!important;height:52px!important;
 }
+
+/* One shared floating dock geometry on every tab: 14px side and safe-bottom spacing. */
+.app>.bottomNav,
 .app:has(.communityScreen)>.bottomNav{
   position:fixed!important;
-  left:14px!important;
-  right:14px!important;
-  width:auto!important;
-  max-width:none!important;
+  left:50%!important;right:auto!important;
+  width:calc(100% - 28px)!important;max-width:560px!important;
   bottom:calc(14px + env(safe-area-inset-bottom, 0px))!important;
-  z-index:10030!important;
-  margin:0!important;
-  transform:none!important;
+  z-index:10030!important;margin:0!important;
+  transform:translateX(-50%)!important;
+  -webkit-transform:translateX(-50%)!important;
 }
+
+/* The fixed chat shell ends at the visual viewport. Match the body/root canvas
+   to the active theme so iOS safe-area space cannot show as a dark stripe. */
+html,body,#root{min-height:100%;background:#f3ecdf}
+body:has(.app.light),body:has(.app.light) #root{background:#f3ecdf!important}
+body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!important}
+
 body.sg-chat-keyboard-open .app:has(.communityScreen)>.bottomNav{display:none!important}
-body.sg-chat-keyboard-open .app:has(.communityScreen) .chatPanel{
-  padding-bottom:10px!important;
-}
-body.sg-chat-keyboard-open .app:has(.communityScreen) .chatPanel:has(.chatMessages) .chatComposer{
-  margin-bottom:0!important;
-}
+body.sg-chat-keyboard-open .app:has(.communityScreen) .chatPanel{padding-bottom:10px!important}
+body.sg-chat-keyboard-open .app:has(.communityScreen) .chatPanel:has(.chatMessages) .chatComposer{margin-bottom:0!important}
+
 @media(max-width:520px){
   .app:has(.communityScreen)>main{padding-left:14px!important;padding-right:14px!important}
 }
