@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom'
 import {motion,AnimatePresence} from 'framer-motion'
 import {MessageCircle,Activity,Apple,ArrowDown,ArrowUp,CalendarDays,ChartNoAxesCombined,Check,ChevronRight,Clock,CloudDownload, Droplets,House,Leaf,Plus, Pill, Settings,Utensils,Weight,X,Search, Moon,Sun,Download,Upload,Trash2} from 'lucide-react'
 import {Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis,BarChart,Bar} from 'recharts'
-import {initialState,targets} from './data'
+import {initialState,targets,createInitialState} from './data'
 import {weeklyMenus} from './menus'
 import {readState,writeState,exportJSON,importJSON} from './db'
 import Chat from './Chat'
@@ -199,7 +199,7 @@ function App(){
  const [mealReminderTime,setMealReminderTime]=useState(initialState.reminders.mealTime),[waterReminderTime,setWaterReminderTime]=useState(initialState.reminders.waterTime)
  const [catalogQuery,setCatalogQuery]=useState(''),[catalogCategory,setCatalogCategory]=useState('Все'),[newFoodName,setNewFoodName]=useState(''),[newFoodCategory,setNewFoodCategory]=useState('Прочее'),[newFoodKcal,setNewFoodKcal]=useState(''),[newFoodP,setNewFoodP]=useState(''),[newFoodF,setNewFoodF]=useState(''),[newFoodC,setNewFoodC]=useState(''),[newFoodUnit,setNewFoodUnit]=useState('g')
  const [recipeName,setRecipeName]=useState(''),[recipeServings,setRecipeServings]=useState('1'),[recipeFoodId,setRecipeFoodId]=useState(''),[recipeAmount,setRecipeAmount]=useState('100'),[recipeItems,setRecipeItems]=useState([]),[language,setLanguage]=useState('ru'),[menuVariant,setMenuVariant]=useState('1')
- useEffect(()=>{readState(initialState).then(d=>{const migrated=normalizeState(d);setData(migrated);setMealReminderTime(migrated.reminders.mealTime||'09:00');setWaterReminderTime(migrated.reminders.waterTime||'12:00');setReady(true)}).catch(()=>{setData(normalizeState(initialState));setReady(true)})},[])
+ useEffect(()=>{const firstLaunchState=createInitialState();readState(firstLaunchState).then(d=>{const migrated=normalizeState(d);setData(migrated);setMealReminderTime(migrated.reminders.mealTime||'09:00');setWaterReminderTime(migrated.reminders.waterTime||'12:00');setReady(true)}).catch(()=>{setData(normalizeState(firstLaunchState));setReady(true)})},[])
  useEffect(()=>{if(ready)writeState({...data,language})},[data,ready,language])
  useEffect(()=>{try{const saved=localStorage.getItem('sgfood-language');if(saved==='en'||saved==='ru')setLanguage(saved)}catch{}},[])
  useEffect(()=>{try{localStorage.setItem('sgfood-language',language);document.documentElement.lang=language}catch{}},[language])
