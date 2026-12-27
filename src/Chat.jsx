@@ -27,6 +27,7 @@ export default function Chat({language='ru'}){
    const focused=!!document.activeElement?.matches?.('.chatComposer input')
    const keyboardOpen=focused&&viewport.height<baselineHeight-120
    root.style.setProperty('--sg-chat-viewport-height',viewport.height+'px')
+   root.style.setProperty('--sg-chat-viewport-top',Math.max(0,viewport.offsetTop)+'px')
    document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
   }
   update()
@@ -43,6 +44,7 @@ export default function Chat({language='ru'}){
    document.removeEventListener('focusout',onFocusOut)
    window.removeEventListener('resize',update)
    root.style.removeProperty('--sg-chat-viewport-height')
+   root.style.removeProperty('--sg-chat-viewport-top')
    document.body.classList.remove('sg-chat-keyboard-open')
   }
  },[])
