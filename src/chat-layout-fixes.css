@@ -21,3 +21,120 @@ body:has(.app.light),
   background-color: #f3ecdf !important;
   background-image: none !important;
 }
+
+
+/* Chat viewport rebuild: keep app and both headers in the visual viewport;
+   only the message history scrolls, while the composer stays in normal flex flow. */
+@supports selector(.app:has(.communityScreen)) {
+  .app:has(.communityScreen) {
+    position: fixed !important;
+    inset: var(--sg-chat-viewport-top, 0px) 0 auto 0 !important;
+    height: var(--sg-chat-viewport-height, 100dvh) !important;
+    min-height: 0 !important;
+    max-height: var(--sg-chat-viewport-height, 100dvh) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: 0 !important;
+  }
+
+  .app:has(.communityScreen) > .topbar {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 68px !important;
+    min-height: 68px !important;
+    z-index: 20 !important;
+  }
+
+  .app:has(.communityScreen) > main {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .app:has(.communityScreen) .communityScreen {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .app:has(.communityScreen) .communityScreen .chatPanel:has(> .chatHeader) {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 10px 16px max(8px, env(safe-area-inset-bottom)) !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .app:has(.communityScreen) .chatHeader {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto !important;
+    z-index: 5 !important;
+    min-height: 78px !important;
+    background: var(--bg) !important;
+  }
+
+  .app:has(.communityScreen) .chatMessages {
+    position: relative !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    padding: 14px 2px 16px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .app:has(.communityScreen) .chatComposer {
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: 6 !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    margin: 8px 0 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .app:has(.communityScreen) > .bottomNav {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    margin: 8px 14px 14px !important;
+    width: auto !important;
+    z-index: 10 !important;
+  }
+
+  body.sg-chat-keyboard-open .app:has(.communityScreen) > .bottomNav {
+    display: none !important;
+  }
+}
+
+@media (max-width: 700px) {
+  body.sg-chat-keyboard-open .app:has(.communityScreen) .communityScreen .chatPanel:has(> .chatHeader) {
+    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  }
+}
