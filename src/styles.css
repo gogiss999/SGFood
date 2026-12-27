@@ -1845,3 +1845,20 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   content:none!important;
   display:none!important;
 }
+
+
+/* Remove the dark patch specifically behind the active conversation name.
+   The header itself is already transparent; reset its text wrapper as well. */
+.app.chat-tab-active .chatPanel .chatHeader,
+.app.chat-tab-active .chatPanel .chatHeader > div:last-child{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border:0!important;
+}
+.app.chat-tab-active .chatPanel .chatHeader > div:last-child::before,
+.app.chat-tab-active .chatPanel .chatHeader > div:last-child::after{
+  content:none!important;
+  display:none!important;
+}
