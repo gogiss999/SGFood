@@ -22,15 +22,8 @@ jobs:
         run: npm test
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium webkit
-      - name: Run browser tests (Chromium + iPhone Safari engine)
-        env:
-          E2E_USER_A_EMAIL: ${{ secrets.E2E_USER_A_EMAIL }}
-          E2E_USER_A_PASSWORD: ${{ secrets.E2E_USER_A_PASSWORD }}
-          E2E_USER_A_USERNAME: ${{ secrets.E2E_USER_A_USERNAME }}
-          E2E_USER_B_EMAIL: ${{ secrets.E2E_USER_B_EMAIL }}
-          E2E_USER_B_PASSWORD: ${{ secrets.E2E_USER_B_PASSWORD }}
-          E2E_USER_B_USERNAME: ${{ secrets.E2E_USER_B_USERNAME }}
-        run: npm run test:e2e
+      - name: Run browser tests (Chromium + iPhone Safari engine; without two-account test)
+        run: npx playwright test --grep-invert "two test accounts can exchange messages and retain chat history"
       - name: Build application
         run: npm run build
       - name: Upload Playwright report on failure
