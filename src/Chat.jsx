@@ -52,7 +52,7 @@ export default function Chat({language='ru'}){
  function updateChatColor(key,value){setAppearanceDraft(current=>({...current,[key]:value}))}
  function applyChatPalette(palette){setAppearanceDraft({...palette})}
  function saveChatAppearance(){saveChatPrefs({...chatPrefs,appearance:{...appearanceDraft}});say('Оформление сообщений сохранено.','Message appearance saved.')}
- function resetChatColors(){setAppearanceDraft({...defaultChatColors});say('Выбраны стандартные цвета. Нажми «Сохранить цвета».','Default colors selected. Tap “Save colors”.')}
+ function resetChatColors(){setAppearanceDraft({});say('Выбраны стандартные цвета. Нажми «Сохранить цвета».','Default colors selected. Tap “Save colors”.')}
  function beginLongPress(chat){longPressed.current=false;setPressingId(chat.id);pressTimer.current=window.setTimeout(()=>{longPressed.current=true;setPressingId(null);setChatOptions(chat)},600)}
  function cancelLongPress(){if(pressTimer.current)window.clearTimeout(pressTimer.current);pressTimer.current=null;setPressingId(null)}
  function openChatFromList(chat){if(longPressed.current){longPressed.current=false;return}setActive(chat);setFriendsOpen(false)}
