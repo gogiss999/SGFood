@@ -72,7 +72,8 @@ export default function MusicPlayer({language='ru',user}){
  useEffect(()=>{
   let alive=true
   if(!track){setSignedUrl('');return}
-  supabase.storage.from('community-music').createSignedUrl(track.storage_path,3600).then(({data,error})=>{
+  setSignedUrl('')
+  supabase.storage.from('community-music').createSignedUrl(track.storage_path,86400).then(({data,error})=>{
    if(!alive)return
    if(error){setSignedUrl('');setNotice(ru?'Не удалось открыть аудиофайл':'Could not open audio file')}
    else setSignedUrl(data?.signedUrl||'')
@@ -82,7 +83,8 @@ export default function MusicPlayer({language='ru',user}){
 
  useEffect(()=>{
   const audio=audioRef.current
-  if(!audio||!playback?.track_id||!signedUrl)return
+  if(!audio)return
+  if(!playback?.track_id||!signedUrl){audio.pause();return}
   const target=currentPosition(playback)/1000
   const apply=()=>{
    if(Number.isFinite(audio.duration)&&audio.duration>0){
@@ -229,16 +231,17 @@ export default function MusicPlayer({language='ru',user}){
    <button type="button" className={audioEnabled?'active':''} onClick={audioEnabled?disableLocalSound:enableLocalSound} disabled={!track&&!tracks.length}><span>{audioEnabled?<Volume2 size={15}/>:<VolumeX size={15}/>}</span>{audioEnabled?(ru?'Звук включён':'Sound on'):(ru?'Включить звук':'Enable sound')}</button>
    <label className="sgMusicActionButton"><Upload size={15}/>{busy?(ru?'Загрузка…':'Uploading…'):(ru?'Добавить трек':'Add track')}<input type="file" accept=".mp3,.m4a,.aac,.wav,audio/mpeg,audio/mp4,audio/aac,audio/wav" onChange={uploadTrack} disabled={busy}/></label>
    <button type="button" onClick={()=>setExpanded(value=>!value)}><ListMusic size={15}/>{ru?'Очередь':'Queue'} ({tracks.length})</button>
-   <span className="sgMusicQuota">{Math.round(usedBytes/1024/1024*10)/10} / 150 МБ</span>
+   <span className="sgMusicQuota">{Math.round(usedBytes/1024/1024*10)/10} / 150 {ru?'МБ':'MB'}</span>
   </div>
   {expanded&&<div className="sgMusicPlaylist">
    <div className="sgMusicPlaylistHeading"><b>{ru?'Общая очередь':'Shared queue'}</b><button type="button" onClick={()=>setExpanded(false)} aria-label={ru?'Закрыть':'Close'}><X size={15}/></button></div>
    {!tracks.length&&<p>{ru?'Пока нет загруженных треков.':'No tracks uploaded yet.'}</p>}
    {tracks.map((item,index)=><div className={'sgMusicTrack '+(item.id===playback?.track_id?'current':'')} key={item.id}>
-    <button type="button" className="sgMusicTrackSelect" onClick={()=>chooseTrack(item)} disabled={busy}><span>{String(index+1).padStart(2,'0')}</span><b>{item.title}</b><small>{(item.file_size/1024/1024).toFixed(1)} МБ</small></button>
+    <button type="button" className="sgMusicTrackSelect" onClick={()=>chooseTrack(item)} disabled={busy}><span>{String(index+1).padStart(2,'0')}</span><b>{item.title}</b><small>{(item.file_size/1024/1024).toFixed(1)} {ru?'МБ':'MB'}</small></button>
     {item.owner_id===user.id&&<button type="button" className="sgMusicDelete" onClick={()=>removeTrack(item)} disabled={busy} aria-label={ru?'Удалить трек':'Remove track'}><Trash2 size={14}/></button>}
    </div>)}
   </div>}
+  <small className="sgMusicLegal">{ru?'Загружай только музыку, которую имеешь право распространять.':'Upload only music you have the right to share.'}</small>
   {notice&&<p className="sgMusicNotice" role="status">{notice}</p>}
  </div>
 }
