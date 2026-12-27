@@ -42,7 +42,8 @@ export default function Chat({language='ru'}){
    if(alive)setLoading(false)
   })()
   return()=>{alive=false}
- },[session])
+ },[session,chatPrefs.pinned])
+ useEffect(()=>{if(!session)return;const channel=supabase.channel('chat-notifications-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const message=payload.new;if(message.sender_id===session.user.id||chatPrefs.muted.includes(message.conversation_id))return;if('Notification'in window&&Notification.permission==='granted'){const chat=conversations.find(c=>c.id===message.conversation_id);const notification=new Notification(chat?.person?.display_name||chat?.person?.username||'SGFood',{body:message.body,tag:'sgfood-chat-'+message.conversation_id});notification.onclick=()=>{window.focus();notification.close()}}loadConversations()}).subscribe();return()=>{supabase.removeChannel(channel)}},[session,chatPrefs.muted,conversations]);
  async function loadConversations(userId=session?.user?.id,alive=true){
   if(!userId)return
   const {data:mine,error}=await supabase.from('conversation_members').select('conversation_id').eq('user_id',userId)
@@ -66,7 +67,7 @@ export default function Chat({language='ru'}){
   let alive=true
   const load=async()=>{const {data,error}=await supabase.from('messages').select('id,conversation_id,sender_id,body,created_at').eq('conversation_id',active.id).order('created_at',{ascending:true}).limit(200);if(alive){if(error)say('Не удалось загрузить сообщения','Could not load messages');else setMessages(data||[]) }}
   load()
-  const channel=supabase.channel('chat-'+active.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+active.id},payload=>{if(alive){setMessages(old=>old.some(m=>m.id===payload.new.id)?old:[...old,payload.new]);if(payload.new.sender_id!==session.user.id&&!chatPrefs.muted.includes(active.id)&&('Notification'in window)&&Notification.permission==='granted'){const notification=new Notification(active.person?.display_name||active.person?.username||'SGFood',{body:payload.new.body,tag:'sgfood-chat-'+active.id});notification.onclick=()=>{window.focus();notification.close()}}}}).subscribe()
+  const channel=supabase.channel('chat-'+active.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+active.id},payload=>{if(alive){setMessages(old=>old.some(m=>m.id===payload.new.id)?old:[...old,payload.new]);}}).subscribe()
   return()=>{alive=false;supabase.removeChannel(channel)}
  },[active?.id,session,chatPrefs.muted])
  async function authenticate(e){
@@ -172,6 +173,7 @@ export default function Chat({language='ru'}){
   else loadConversations()
  }
  async function signOut(){await supabase.auth.signOut();setActive(null);setMessages([]);setSettingsOpen(false)}
+ async function enableChatNotifications(){if(!('Notification'in window)){say('Браузер не поддерживает уведомления','Notifications are not supported');return}const permission=await Notification.requestPermission();say(permission==='granted'?'Уведомления о сообщениях включены':'Разрешение на уведомления не получено',permission==='granted'?'Message notifications enabled':'Notification permission was not granted')}
  if(loading)return <section className="chatPanel"><p>{ru?'Загрузка чата…':'Loading chat…'}</p></section>
  if(!session)return <section className="chatPanel">
   <div className="chatIntro"><div className="chatIcon"><MessageCircle/></div><h2>{ru?'Сообщество SGFood':'SGFood community'}</h2><p>{ru?'Общайся с другими пользователями приложения. Для переписки нужна регистрация.':'Chat with other app users. An account is required.'}</p></div>
@@ -207,7 +209,7 @@ export default function Chat({language='ru'}){
      <Avatar url={profile.avatar_url} size={58}/>
      <div className="chatAccountInfo"><b>{profile.display_name||profile.username}</b><small>@{profile.username}</small></div>
     </div>
-    <div className="chatSettingsActions">
+    <div className="chatSettingsActions">\n     <button className="chatSettingsButton" onClick={enableChatNotifications}><Bell size={17}/>{ru?'Разрешить уведомления о сообщениях':'Enable message notifications'}</button>
      <label className="chatSettingsButton"><Camera size={17}/>{ru?'Установить / изменить аватарку':'Set / change avatar'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={busy}/></label>
      {profile.avatar_url&&<button className="chatSettingsButton" onClick={removeAvatar} disabled={busy}><Trash2 size={16}/>{ru?'Удалить аватарку':'Remove avatar'}</button>}
      <small className="chatSettingsHint">{ru?'JPG, PNG или WebP · до 2 МБ':'JPG, PNG or WebP · up to 2 MB'}</small>
