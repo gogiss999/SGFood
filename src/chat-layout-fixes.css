@@ -1,30 +1,12 @@
-/* iPhone layout corrections: equal outer dock margins and matching light keyboard canvas. */
-@media (max-width: 700px) {
-  .bottomNav {
-    left: 14px !important;
-    right: 14px !important;
-    bottom: 14px !important;
-    width: auto !important;
-    max-width: none !important;
-    margin: 0 !important;
-    transform: none !important;
-    box-sizing: border-box !important;
-  }
-}
-
-/* Safari exposes the area behind the on-screen keyboard from html/body.
-   Keep it identical to SGFood's warm light-theme canvas, without a gradient. */
+/* SGFood chat layout: one continuous app canvas, fixed app chrome, scrollable history. */
 html:has(.app.light),
 body:has(.app.light),
 #root:has(.app.light) {
-  background: #f3ecdf !important;
-  background-color: #f3ecdf !important;
+  background: #f1f4ec !important;
+  background-color: #f1f4ec !important;
   background-image: none !important;
 }
 
-
-/* Chat viewport rebuild: keep app and both headers in the visual viewport;
-   only the message history scrolls, while the composer stays in normal flex flow. */
 @supports selector(.app:has(.communityScreen)) {
   .app:has(.communityScreen) {
     position: fixed !important;
@@ -66,6 +48,7 @@ body:has(.app.light),
     min-height: 0 !important;
     height: 100% !important;
     overflow: hidden !important;
+    width: 100% !important;
   }
 
   .app:has(.communityScreen) .communityScreen .chatPanel:has(> .chatHeader) {
@@ -75,9 +58,11 @@ body:has(.app.light),
     min-height: 0 !important;
     height: 100% !important;
     max-height: 100% !important;
+    width: 100% !important;
     margin: 0 !important;
-    padding: 10px 16px max(8px, env(safe-area-inset-bottom)) !important;
+    padding: 10px 14px 0 !important;
     overflow: hidden !important;
+    background: var(--bg) !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
@@ -97,7 +82,8 @@ body:has(.app.light),
     flex: 1 1 0 !important;
     min-height: 0 !important;
     height: 0 !important;
-    padding: 14px 2px 16px !important;
+    padding: 10px 2px !important;
+    margin: 0 !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     overscroll-behavior: contain !important;
@@ -113,8 +99,8 @@ body:has(.app.light),
     z-index: 6 !important;
     flex: 0 0 auto !important;
     width: 100% !important;
-    margin: 8px 0 0 !important;
-    padding-bottom: 0 !important;
+    margin: 10px 0 10px !important;
+    padding: 0 !important;
   }
 
   .app:has(.communityScreen) > .bottomNav {
@@ -123,18 +109,23 @@ body:has(.app.light),
     bottom: auto !important;
     left: auto !important;
     right: auto !important;
-    margin: 8px 14px 14px !important;
+    margin: 0 14px 0 !important;
     width: auto !important;
+    max-width: none !important;
+    transform: none !important;
     z-index: 10 !important;
+    box-sizing: border-box !important;
   }
 
   body.sg-chat-keyboard-open .app:has(.communityScreen) > .bottomNav {
     display: none !important;
   }
-}
 
-@media (max-width: 700px) {
   body.sg-chat-keyboard-open .app:has(.communityScreen) .communityScreen .chatPanel:has(> .chatHeader) {
-    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    padding-bottom: 0 !important;
+  }
+
+  body.sg-chat-keyboard-open .app:has(.communityScreen) .chatComposer {
+    margin-bottom: 10px !important;
   }
 }
