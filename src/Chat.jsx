@@ -1,0 +1,322 @@
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {supabase} from './supabase'
+import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX,Settings,X,Users,Pin,BellOff,Bell,Trash} from 'lucide-react'
+
+function Avatar({url,size=38}){
+ return <span className="chatAvatar" style={{width:size,height:size,flexBasis:size,overflow:'hidden',padding:0}}>
+  {url?<img src={url} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<UserRound size={Math.max(16,size*.48)}/>}
+ </span>
+}
+
+export default function Chat({language='ru'}){
+ const ru=language==='ru'
+ const [session,setSession]=useState(null),[profile,setProfile]=useState(null)
+ const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('')
+ const [mode,setMode]=useState('login'),[query,setQuery]=useState(''),[results,setResults]=useState([])
+ const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
+ const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[appearanceDraft,setAppearanceDraft]=useState({}),[pressingId,setPressingId]=useState(null)
+ const pressTimer=useRef(null),noticeTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null),wasAtBottomRef=useRef(true)
+ const lightTheme=typeof document!=='undefined'&&document.querySelector('.app')?.classList.contains('light')
+ const defaultChatColors=lightTheme?{mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'}:{mineBg:'#a9dfb6',mineText:'#173b2a',theirsBg:'#294235',theirsText:'#f2f5ee'}
+ useEffect(()=>{
+  const viewport=window.visualViewport
+  if(!viewport)return
+  const root=document.documentElement
+  const update=()=>{
+   const focused=!!document.activeElement?.matches?.('.chatComposer input, .chatSearch input')
+   const keyboardOpen=focused&&viewport.height<window.innerHeight-120
+   root.style.setProperty('--sg-chat-viewport-height',Math.round(viewport.height)+'px')
+   root.style.setProperty('--sg-chat-viewport-top',Math.round(viewport.offsetTop)+'px')
+   document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
+  }
+  update()
+  viewport.addEventListener('resize',update)
+  viewport.addEventListener('scroll',update)
+  const onFocusOut=()=>window.setTimeout(update,100)
+  document.addEventListener('focusin',update)
+  document.addEventListener('focusout',onFocusOut)
+  return()=>{
+   viewport.removeEventListener('resize',update)
+   viewport.removeEventListener('scroll',update)
+   document.removeEventListener('focusin',update)
+   document.removeEventListener('focusout',onFocusOut)
+   root.style.removeProperty('--sg-chat-viewport-height')
+   root.style.removeProperty('--sg-chat-viewport-top')
+   document.body.classList.remove('sg-chat-keyboard-open')
+  }
+ },[])
+ const say=(r,e)=>{if(noticeTimer.current)window.clearTimeout(noticeTimer.current);setNotice(ru?r:e);noticeTimer.current=window.setTimeout(()=>setNotice(''),2000)}
+ useEffect(()=>()=>{if(noticeTimer.current)window.clearTimeout(noticeTimer.current)},[])
+ useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[],appearance:saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{}})}catch{setChatPrefs({pinned:[],muted:[],appearance:{}})}},[session?.user?.id])
+ function saveChatPrefs(next){setChatPrefs(next);try{localStorage.setItem('sgfood-chat-prefs-'+session.user.id,JSON.stringify(next))}catch{}}
+ function updateChatColor(key,value){setAppearanceDraft(current=>({...current,[key]:value}))}
+ function applyChatPalette(palette){setAppearanceDraft({...palette})}
+ function saveChatAppearance(){saveChatPrefs({...chatPrefs,appearance:{...appearanceDraft}});say('Оформление сообщений сохранено.','Message appearance saved.')}
+ function resetChatColors(){setAppearanceDraft({});say('Выбраны стандартные цвета. Нажми «Сохранить цвета».','Default colors selected. Tap “Save colors”.')}
+ function beginLongPress(chat){longPressed.current=false;setPressingId(chat.id);pressTimer.current=window.setTimeout(()=>{longPressed.current=true;setPressingId(null);setChatOptions(chat)},600)}
+ function cancelLongPress(){if(pressTimer.current)window.clearTimeout(pressTimer.current);pressTimer.current=null;setPressingId(null)}
+ function openChatFromList(chat){if(longPressed.current){longPressed.current=false;return}setActive(chat);setFriendsOpen(false)}
+ async function removeChat(chat){const {error}=await supabase.from('conversation_members').delete().eq('conversation_id',chat.id).eq('user_id',session.user.id);if(error){say(error.message,'Could not remove chat');return}setChatOptions(null);if(active?.id===chat.id){setActive(null);setMessages([])}await loadConversations();say('Чат удалён из твоего списка. История у собеседника сохранится.','Chat removed from your list. The other participant keeps their history.')}
+ function togglePinned(chat){const pinned=chatPrefs.pinned.includes(chat.id)?chatPrefs.pinned.filter(id=>id!==chat.id):[chat.id,...chatPrefs.pinned];saveChatPrefs({...chatPrefs,pinned});setChatOptions(null)}
+ function toggleMuted(chat){const muted=chatPrefs.muted.includes(chat.id)?chatPrefs.muted.filter(id=>id!==chat.id):[...chatPrefs.muted,chat.id];saveChatPrefs({...chatPrefs,muted});setChatOptions(null)}
+ useEffect(()=>{
+  let alive=true
+  supabase.auth.getSession().then(({data})=>{if(alive)setSession(data.session)})
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);if(!next)setActive(null);setSettingsOpen(false)})
+  return()=>{alive=false;subscription.unsubscribe()}
+ },[])
+ useEffect(()=>{
+  if(!session){setProfile(null);setConversations([]);setLoading(false);return}
+  let alive=true
+  ;(async()=>{
+   setLoading(true)
+   const {data:p}=await supabase.from('profiles').select('id,username,display_name,avatar_url').eq('id',session.user.id).maybeSingle()
+   if(alive){setProfile(p);try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setAppearanceDraft(saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{})}catch{setAppearanceDraft({})}}
+   await loadConversations(session.user.id,alive)
+   if(alive)setLoading(false)
+  })()
+  return()=>{alive=false}
+ },[session])
+ useEffect(()=>{if(!session)return;const channel=supabase.channel('chat-notifications-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{const message=payload.new;if(message.sender_id===session.user.id||chatPrefs.muted.includes(message.conversation_id))return;if('Notification'in window&&Notification.permission==='granted'){const {data:sender}=await supabase.from('profiles').select('username').eq('id',message.sender_id).maybeSingle();const nickname=sender?.username||'Пользователь';const notification=new Notification('SGFood • Новое сообщение',{body:`От «${nickname}»\n${message.body}`,tag:'sgfood-chat-'+message.conversation_id});notification.onclick=()=>{window.focus();notification.close()}}loadConversations()}).subscribe();return()=>{supabase.removeChannel(channel)}},[session,chatPrefs.muted]);
+ async function loadConversations(userId=session?.user?.id,alive=true){
+  if(!userId)return
+  const {data:mine,error}=await supabase.from('conversation_members').select('conversation_id').eq('user_id',userId)
+  if(error){say('Не удалось загрузить чаты','Could not load chats');return}
+  const ids=(mine||[]).map(x=>x.conversation_id)
+  if(!ids.length){if(alive)setConversations([]);return}
+  const {data:members}=await supabase.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids)
+  const others=(members||[]).filter(x=>x.user_id!==userId)
+  const otherIds=[...new Set(others.map(x=>x.user_id))]
+  const {data:people}=otherIds.length?await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',otherIds):{data:[]}
+  const {data:latest}=await supabase.from('messages').select('conversation_id,body,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false})
+  const next=ids.map(id=>{
+   const otherMember=others.find(m=>m.conversation_id===id)
+   const person=otherMember?(people||[]).find(p=>p.id===otherMember.user_id):{id:null,username:'deleted_user',display_name:ru?'Удалённый пользователь':'Deleted user',avatar_url:null,deleted:true}
+   return {id,person,last:(latest||[]).find(m=>m.conversation_id===id)}
+  }).sort((a,b)=>{const ap=chatPrefs.pinned.includes(a.id)?1:0,bp=chatPrefs.pinned.includes(b.id)?1:0;return bp-ap||((b.last?.created_at||'').localeCompare(a.last?.created_at||''))})
+  if(alive)setConversations(next)
+ }
+ useEffect(()=>{
+  if(!active||!session)return
+  let alive=true
+  wasAtBottomRef.current=true
+  setMessages([])
+  const load=async()=>{
+   const {data,error}=await supabase.from('messages').select('id,conversation_id,sender_id,body,created_at').eq('conversation_id',active.id).order('created_at',{ascending:false}).limit(200)
+   if(alive){
+    if(error)say('Не удалось загрузить сообщения','Could not load messages')
+    else setMessages((data||[]).reverse())
+   }
+  }
+  load()
+  const channel=supabase.channel('chat-'+active.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+active.id},payload=>{if(alive){setMessages(old=>old.some(m=>m.id===payload.new.id)?old:[...old,payload.new]);}}).subscribe()
+  return()=>{alive=false;supabase.removeChannel(channel)}
+ },[active?.id,session,chatPrefs.muted])
+ useLayoutEffect(()=>{
+  if(!active||!wasAtBottomRef.current)return
+  const el=messagesRef.current
+  if(!el)return
+  let frame1=0,frame2=0
+  const scrollToLatest=()=>{
+   const node=messagesRef.current
+   if(node)node.scrollTo({top:node.scrollHeight,behavior:'auto'})
+  }
+  scrollToLatest()
+  frame1=requestAnimationFrame(()=>{
+   scrollToLatest()
+   frame2=requestAnimationFrame(scrollToLatest)
+  })
+  const settle=window.setTimeout(scrollToLatest,140)
+  return()=>{
+   cancelAnimationFrame(frame1)
+   cancelAnimationFrame(frame2)
+   window.clearTimeout(settle)
+  }
+ },[active?.id,messages.length])
+ async function authenticate(e){
+  e.preventDefault();setBusy(true);setNotice('')
+  try{
+   if(mode==='signup'){
+    const clean=username.trim().toLowerCase()
+    if(!/^[a-z0-9_]{3,20}$/.test(clean)){say('Никнейм: 3–20 символов, латиница, цифры и _','Username: 3–20 characters, letters, numbers and _');return}
+    const {data,error}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:clean},emailRedirectTo:`${window.location.origin}/?tab=community`}})
+    if(error)throw error
+    if(data.session){const {error:pe}=await supabase.from('profiles').update({username:clean,display_name:clean}).eq('id',data.user.id);if(pe)throw pe}
+    say('Регистрация создана. Если включено подтверждение почты, проверь входящие письма.','Account created. If email confirmation is enabled, check your inbox.')
+   }else{
+    const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});if(error)throw error
+   }
+  }catch(err){say(err.message||'Ошибка авторизации','Authentication error')}
+  finally{setBusy(false)}
+ }
+ async function saveUsername(e){
+  e.preventDefault()
+  const clean=username.trim().toLowerCase()
+  if(!/^[a-z0-9_]{3,20}$/.test(clean)){say('Никнейм: 3–20 символов, латиница, цифры и _','Username: 3–20 characters, letters, numbers and _');return}
+  if(clean===profile?.username){say('Никнейм не изменился.','Username has not changed.');return}
+  setSavingProfile(true);setNotice('')
+  try{
+   const {data,error}=await supabase.from('profiles').update({username:clean,display_name:clean}).eq('id',session.user.id).select('id,username,display_name,avatar_url').single()
+   if(error)throw error
+   setProfile(data);setUsername(clean)
+   say('Никнейм успешно изменён.','Username updated successfully.')
+  }catch(error){
+   if(error.code==='23505')say('Этот никнейм уже занят. Выбери другой.','That username is already taken. Choose another.')
+   else say(error.message||'Не удалось изменить никнейм.','Could not update username.')
+  }finally{setSavingProfile(false)}
+ }
+ async function uploadAvatar(event){
+  const file=event.target.files?.[0]
+  event.target.value=''
+  if(!file)return
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){say('Выбери JPG, PNG или WebP.','Choose a JPG, PNG or WebP image.');return}
+  if(file.size>2*1024*1024){say('Размер аватарки не должен превышать 2 МБ.','Avatar must be 2 MB or smaller.');return}
+  setBusy(true);setNotice('')
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg'
+  const path=`${session.user.id}/avatar.${ext}`
+  const {error:uploadError}=await supabase.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'})
+  if(uploadError){say(uploadError.message,'Could not upload avatar.');setBusy(false);return}
+  const {data}=supabase.storage.from('avatars').getPublicUrl(path)
+  const avatar_url=`${data.publicUrl}?v=${Date.now()}`
+  const {data:updated,error}=await supabase.from('profiles').update({avatar_url}).eq('id',session.user.id).select('id,username,display_name,avatar_url').single()
+  if(error)say(error.message,'Could not save avatar.')
+  else {setProfile(updated);say('Аватарка обновлена.','Avatar updated.')}
+  setBusy(false)
+ }
+ async function removeAvatar(){
+  if(!profile?.avatar_url)return
+  setBusy(true)
+  const files=['jpg','png','webp'].map(ext=>`${session.user.id}/avatar.${ext}`)
+  const {error}=await supabase.storage.from('avatars').remove(files)
+  if(error){say(error.message,'Could not remove avatar.');setBusy(false);return}
+  const {data,error:updateError}=await supabase.from('profiles').update({avatar_url:null}).eq('id',session.user.id).select('id,username,display_name,avatar_url').single()
+  if(updateError)say(updateError.message,'Could not update profile.')
+  else {setProfile(data);say('Аватарка удалена.','Avatar removed.')}
+  setBusy(false)
+ }
+ async function deleteAccount(){
+  const confirmed=window.confirm(ru?'Удалить аккаунт SGFood без возможности восстановления? Профиль и аватарка будут удалены, но история переписок останется у собеседников.':'Permanently delete your SGFood account? Your profile and avatar will be deleted, but conversation history will remain for other participants.')
+  if(!confirmed)return
+  setBusy(true);setNotice('')
+  try{
+   const {data:sessionData,error:sessionError}=await supabase.auth.getSession()
+   const accessToken=sessionData?.session?.access_token
+   if(sessionError||!accessToken)throw new Error(ru?'Сессия не найдена. Выйди и войди снова.':'Session not found. Sign out and sign in again.')
+   const {data,error}=await supabase.functions.invoke('delete-account',{
+    method:'POST',
+    body:{},
+    headers:{Authorization:`Bearer ${accessToken}`}
+   })
+   if(error){
+    let detail=''
+    try{detail=await error.context?.clone?.().json().then(x=>x.error||x.message||'').catch(()=> '')}catch{}
+    throw new Error(detail||error.message||'Не удалось удалить аккаунт.')
+   }
+   if(!data?.success)throw new Error(data?.error||(ru?'Сервер не подтвердил удаление.':'Server did not confirm deletion.'))
+   await supabase.auth.signOut()
+   setActive(null);setMessages([]);setProfile(null);setSettingsOpen(false)
+   say('Аккаунт удалён.','Account deleted.')
+  }catch(err){say(err.message||'Не удалось удалить аккаунт.','Could not delete account.')}
+  finally{setBusy(false)}
+ }
+ async function searchUsers(value){
+  setQuery(value)
+  if(value.trim().length<2){setResults([]);return}
+  const {data,error}=await supabase.from('profiles').select('id,username,display_name,avatar_url').ilike('username',value.trim().replace(/[,%()]/g,'')+'%').neq('id',session.user.id).limit(12)
+  if(error)say('Ошибка поиска пользователей','User search failed');else setResults(data||[])
+ }
+ async function startChat(person){
+  setBusy(true)
+  const {data,error}=await supabase.rpc('start_direct_conversation',{other_user_id:person.id})
+  if(error){say(error.message,'Could not start chat');setBusy(false);return}
+  await loadConversations()
+  setActive({id:data,person});setMessages([]);setResults([]);setQuery('');setBusy(false)
+ }
+ async function sendMessage(e){
+  e?.preventDefault()
+  const body=draft.trim()
+  if(!body||!active||!session)return
+  setDraft('')
+  const {error}=await supabase.from('messages').insert({conversation_id:active.id,sender_id:session.user.id,body})
+  if(error){setDraft(body);say(error.message||'Не удалось отправить сообщение','Message could not be sent')}
+  else loadConversations()
+ }
+ async function signOut(){await supabase.auth.signOut();setActive(null);setMessages([]);setSettingsOpen(false)}
+ async function enableChatNotifications(){if(!('Notification'in window)){say('Браузер не поддерживает уведомления','Notifications are not supported');return}const permission=await Notification.requestPermission();say(permission==='granted'?'Уведомления о сообщениях включены':'Разрешение на уведомления не получено',permission==='granted'?'Message notifications enabled':'Notification permission was not granted')}
+ if(loading)return <section className="chatPanel"><p>{ru?'Загрузка чата…':'Loading chat…'}</p></section>
+ if(!session)return <section className="chatPanel">
+  <div className="chatIntro"><div className="chatIcon"><MessageCircle/></div><h2>{ru?'Сообщество SGFood':'SGFood community'}</h2><p>{ru?'Общайся с другими пользователями приложения. Для переписки нужна регистрация.':'Chat with other app users. An account is required.'}</p></div>
+  <div className="chatMode"><button className={mode==='login'?'selected':''} onClick={()=>setMode('login')}>{ru?'Войти':'Sign in'}</button><button className={mode==='signup'?'selected':''} onClick={()=>setMode('signup')}>{ru?'Регистрация':'Sign up'}</button></div>
+  <form className="chatForm" onSubmit={authenticate}>
+   {mode==='signup'&&<label>{ru?'Никнейм':'Username'}<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="например, alex_22" autoCapitalize="none" required/></label>}
+   <label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required/></label>
+   <label>{ru?'Пароль':'Password'}<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode==='signup'?'new-password':'current-password'} minLength="6" required/></label>
+   <button className="primary full" disabled={busy}>{busy?(ru?'Подождите…':'Please wait…'):(mode==='signup'?(ru?'Создать аккаунт':'Create account'):(ru?'Войти в чат':'Open chat'))}</button>
+  </form>
+  {notice&&<p className="chatNotice">{notice}</p>}
+ </section>
+ if(!profile||profile.username?.startsWith("user_"))return <section className="chatPanel">
+  <div className="chatIntro"><div className="chatIcon"><UserRound/></div><h2>{ru?"Выбери никнейм":"Choose a username"}</h2><p>{ru?"По нему другие пользователи смогут найти тебя в SGFood.":"Other SGFood users will find you by this username."}</p></div>
+  <form className="chatForm" onSubmit={saveUsername}>
+   <label>{ru?"Никнейм":"Username"}<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="например, alex_22" autoCapitalize="none" required/></label>
+   <small>{ru?"3–20 символов: латинские буквы, цифры и нижнее подчёркивание.":"3–20 characters: letters, numbers and underscores."}</small>
+   <button className="primary full" disabled={savingProfile}>{savingProfile?(ru?"Сохраняем…":"Saving…"):(ru?"Сохранить никнейм":"Save username")}</button>
+   <button type="button" className="secondary full" onClick={signOut}>{ru?"Выйти":"Sign out"}</button>
+  </form>
+  {notice&&<p className="chatNotice">{notice}</p>}
+ </section>
+ return <section className="chatPanel" style={{'--sg-chat-mine-bg':chatPrefs.appearance?.mineBg||undefined,'--sg-chat-mine-text':chatPrefs.appearance?.mineText||undefined,'--sg-chat-theirs-bg':chatPrefs.appearance?.theirsBg||undefined,'--sg-chat-theirs-text':chatPrefs.appearance?.theirsText||undefined}}>
+  {active?<>
+   <div className="chatHeader"><button className="chatBack" onClick={()=>setActive(null)}><ArrowLeft size={18}/></button><Avatar url={active.person?.avatar_url}/><div><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>@{active.person?.username||''}</small></div></div>
+   <div className="chatMessages" ref={messagesRef} onScroll={e=>{const node=e.currentTarget;wasAtBottomRef.current=node.scrollHeight-node.scrollTop-node.clientHeight<80}}>{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
+   <form className="chatComposer" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>
+  </>:<>
+   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setAppearanceDraft({...defaultChatColors,...(chatPrefs.appearance||{})});setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
+   {chatOptions?<div className="chatSettingsView chatConversationSettings"><div className="chatSettingsHeading"><div><h3>{ru?'Настройки переписки':'Conversation settings'}</h3><small>{chatOptions.person?.display_name||chatOptions.person?.username}</small></div><button className="chatIconButton" onClick={()=>setChatOptions(null)}><X size={18}/></button></div><button className="chatSettingsButton" onClick={()=>togglePinned(chatOptions)}><Pin size={17}/>{chatPrefs.pinned.includes(chatOptions.id)?(ru?'Открепить чат':'Unpin chat'):(ru?'Закрепить чат':'Pin chat')}</button><button className="chatSettingsButton" onClick={()=>toggleMuted(chatOptions)}>{chatPrefs.muted.includes(chatOptions.id)?<Bell size={17}/>:<BellOff size={17}/>}{chatPrefs.muted.includes(chatOptions.id)?(ru?'Включить уведомления':'Enable notifications'):(ru?'Отключить уведомления':'Mute notifications')}</button><button className="chatSettingsButton danger" onClick={()=>removeChat(chatOptions)}><Trash size={17}/>{ru?'Удалить чат и убрать из друзей':'Delete chat and remove friend'}</button><small className="chatSettingsHint">{ru?'Чат исчезнет только из твоего списка. История у собеседника сохранится.':'The chat is removed only from your list. The other participant keeps their history.'}</small></div>:settingsOpen?<div className="chatSettingsView">
+    <div className="chatSettingsHeading"><div><h3>{ru?'Настройки аккаунта':'Account settings'}</h3><small>{ru?'Профиль сообщества SGFood':'SGFood community profile'}</small></div><button className="chatIconButton" onClick={()=>setSettingsOpen(false)} aria-label={ru?'Закрыть настройки':'Close settings'}><X size={18}/></button></div>
+    <div className="chatAccount">
+     <Avatar url={profile.avatar_url} size={58}/>
+     <div className="chatAccountInfo"><b>{profile.display_name||profile.username}</b><small>@{profile.username}</small></div>
+    </div>
+    <form className="chatForm chatUsernameForm" onSubmit={saveUsername}>
+     <label>{ru?'Изменить никнейм':'Change username'}<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="например, alex_22" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} required/></label>
+     <small>{ru?'3–20 символов: латинские буквы, цифры и _. Никнейм должен быть свободен.':'3–20 characters: letters, numbers and _. The username must be available.'}</small>
+     <button type="submit" className="chatSettingsButton" disabled={savingProfile||busy}>{savingProfile?(ru?'Сохраняем…':'Saving…'):(ru?'Сохранить никнейм':'Save username')}</button>
+    </form>
+    <div className="chatAppearance">
+     <div className="chatAppearanceHeading"><b>{ru?'Оформление сообщений':'Message appearance'}</b><small>{ru?'Выбери цвета и нажми кнопку сохранения.':'Choose your colors, then tap Save.'}</small></div>
+     <div className="chatPalettePresets">
+      <button type="button" onClick={()=>applyChatPalette(defaultChatColors)}>{ru?'Стандартная':'Default'}</button>
+      <button type="button" onClick={()=>applyChatPalette({mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'})}>{ru?'Тёплая':'Warm'}</button>
+      <button type="button" onClick={()=>applyChatPalette({mineBg:'#7561b5',mineText:'#ffffff',theirsBg:'#eee9fa',theirsText:'#30264a'})}>{ru?'Лавандовая':'Lavender'}</button>
+     </div>
+     <div className="chatColorGroup">
+      <b>{ru?'Мои сообщения':'My messages'}</b>
+      <label>{ru?'Фон':'Background'}<input type="color" value={appearanceDraft.mineBg||defaultChatColors.mineBg} onChange={e=>updateChatColor('mineBg',e.target.value)}/></label>
+      <label>{ru?'Текст':'Text'}<input type="color" value={appearanceDraft.mineText||defaultChatColors.mineText} onChange={e=>updateChatColor('mineText',e.target.value)}/></label>
+     </div>
+     <div className="chatColorGroup">
+      <b>{ru?'Сообщения собеседника':"Other person's messages"}</b>
+      <label>{ru?'Фон':'Background'}<input type="color" value={appearanceDraft.theirsBg||defaultChatColors.theirsBg} onChange={e=>updateChatColor('theirsBg',e.target.value)}/></label>
+      <label>{ru?'Текст':'Text'}<input type="color" value={appearanceDraft.theirsText||defaultChatColors.theirsText} onChange={e=>updateChatColor('theirsText',e.target.value)}/></label>
+     </div>
+     <div className="chatAppearanceActions"><button type="button" className="chatSettingsButton" onClick={resetChatColors}>{ru?'Стандартные цвета':'Default colors'}</button><button type="button" className="chatSettingsButton chatAppearanceSave" onClick={saveChatAppearance}>{ru?'Сохранить цвета':'Save colors'}</button></div>
+    </div>
+    <div className="chatSettingsActions">
+     <button className="chatSettingsButton" onClick={enableChatNotifications}><Bell size={17}/>{ru?'Разрешить уведомления о сообщениях':'Enable message notifications'}</button>
+     <label className="chatSettingsButton"><Camera size={17}/>{ru?'Установить / изменить аватарку':'Set / change avatar'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={busy}/></label>
+     {profile.avatar_url&&<button className="chatSettingsButton" onClick={removeAvatar} disabled={busy}><Trash2 size={16}/>{ru?'Удалить аватарку':'Remove avatar'}</button>}
+     <small className="chatSettingsHint">{ru?'JPG, PNG или WebP · до 2 МБ':'JPG, PNG or WebP · up to 2 MB'}</small>
+     <button className="chatSettingsButton" onClick={signOut}><LogOut size={16}/>{ru?'Выйти из аккаунта':'Sign out'}</button>
+     <button className="chatSettingsButton danger" onClick={deleteAccount} disabled={busy}><UserX size={16}/>{ru?'Удалить аккаунт':'Delete account'}</button>
+    </div>
+   </div>:<>
+   {!friendsOpen&&<div className="chatSearch"><Search size={17}/><input value={query} onChange={e=>searchUsers(e.target.value)} placeholder={ru?'Найти по никнейму…':'Find by username…'}/></div>}{friendsOpen&&<div className="chatFriendsHeading"><Users size={17}/><b>{ru?'Мои собеседники':'My friends'}</b><small>{conversations.length}</small></div>}
+   {!friendsOpen&&results.length>0&&<div className="chatResults">{results.map(p=><button key={p.id} onClick={()=>startChat(p)} disabled={busy}><Avatar url={p.avatar_url}/><span><b>{p.display_name||p.username}</b><small>@{p.username}</small></span><MessageCircle size={17}/></button>)}</div>}
+   <div className="chatList">{[...conversations].sort((a,b)=>Number(chatPrefs.pinned.includes(b.id))-Number(chatPrefs.pinned.includes(a.id))||((b.last?.created_at||'').localeCompare(a.last?.created_at||''))).map(c=><button key={c.id} className={'chatListItem '+(pressingId===c.id?'isPressing':'')} onPointerDown={e=>{if(e.pointerType==="mouse"&&e.button!==0)return;beginLongPress(c)}} onPointerUp={cancelLongPress} onPointerLeave={cancelLongPress} onPointerCancel={cancelLongPress} onSelect={e=>e.preventDefault()} onContextMenu={e=>{e.preventDefault();cancelLongPress();setChatOptions(c)}} draggable={false} onClick={()=>openChatFromList(c)}><Avatar url={c.person?.avatar_url}/><span><b>{c.person?.display_name||c.person?.username||'Пользователь'} {chatPrefs.pinned.includes(c.id)&&<Pin size={12} className="chatPinnedMark"/>}</b><small>{c.last?.body|| (ru?'Нет сообщений':'No messages')}</small></span><span className="chatItemMeta">{chatPrefs.muted.includes(c.id)&&<BellOff size={13}/>}<small>{c.last?.created_at?new Date(c.last.created_at).toLocaleDateString(ru?'ru-RU':'en-GB'):' '}</small></span></button>)}</div>
+   {!conversations.length&&(friendsOpen||!results.length)&&<div className="chatEmpty"><MessageCircle size={28}/><b>{ru?'Пока нет переписок':'No conversations yet'}</b><p>{ru?'Найди пользователя по никнейму выше, чтобы начать общение.':'Search for a username above to start a conversation.'}</p></div>}
+   </>}
+  </>}
+  {notice&&<p className="chatNotice">{notice}</p>}
+ </section>
+}

@@ -1,0 +1,43 @@
+name: SGFood chat checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/community-chat]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Check chat history protection
+        run: npm test
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: Run browser tests (Chromium + iPhone Safari engine)
+        env:
+          E2E_USER_A_EMAIL: ${{ secrets.E2E_USER_A_EMAIL }}
+          E2E_USER_A_PASSWORD: ${{ secrets.E2E_USER_A_PASSWORD }}
+          E2E_USER_A_USERNAME: ${{ secrets.E2E_USER_A_USERNAME }}
+          E2E_USER_B_EMAIL: ${{ secrets.E2E_USER_B_EMAIL }}
+          E2E_USER_B_PASSWORD: ${{ secrets.E2E_USER_B_PASSWORD }}
+          E2E_USER_B_USERNAME: ${{ secrets.E2E_USER_B_USERNAME }}
+        run: npm run test:e2e
+      - name: Build application
+        run: npm run build
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            test-results/
+          if-no-files-found: ignore
