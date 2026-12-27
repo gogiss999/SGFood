@@ -78,10 +78,15 @@
   flex:0 0 52px!important;width:52px!important;height:52px!important;
 }
 .app:has(.communityScreen)>.bottomNav{
-  position:fixed!important;left:14px!important;right:14px!important;
-  bottom:calc(12px + env(safe-area-inset-bottom))!important;
-  z-index:10030!important;width:auto!important;max-width:none!important;
-  margin:0!important;transform:none!important;
+  position:fixed!important;
+  left:14px!important;
+  right:14px!important;
+  width:auto!important;
+  max-width:none!important;
+  bottom:calc(14px + env(safe-area-inset-bottom, 0px))!important;
+  z-index:10030!important;
+  margin:0!important;
+  transform:none!important;
 }
 body.sg-chat-keyboard-open .app:has(.communityScreen)>.bottomNav{display:none!important}
 body.sg-chat-keyboard-open .app:has(.communityScreen) .chatPanel{
