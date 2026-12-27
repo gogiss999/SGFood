@@ -159,39 +159,58 @@ export default function Chat({language='ru'}){
   }
  },[active?.id,messages.length])
 
- // Keep the newest message visible whenever iOS changes the usable viewport
- // (keyboard opening/closing, browser chrome changes, or device rotation).
+ // Keep the newest message pinned to the visible bottom edge while the
+ // iOS keyboard animates and changes the chat viewport/container dimensions.
  useEffect(()=>{
   if(!active)return
   const viewport=window.visualViewport
-  let frame1=0,frame2=0,settle=0
+  let frame1=0,frame2=0,settle1=0,settle2=0
   const scrollToLatest=()=>{
    const node=messagesRef.current
-   if(node)node.scrollTo({top:node.scrollHeight,behavior:'auto'})
+   if(node)node.scrollTop=node.scrollHeight
   }
   const scheduleLatest=()=>{
    cancelAnimationFrame(frame1)
    cancelAnimationFrame(frame2)
-   window.clearTimeout(settle)
+   window.clearTimeout(settle1)
+   window.clearTimeout(settle2)
    frame1=requestAnimationFrame(()=>{
     scrollToLatest()
     frame2=requestAnimationFrame(scrollToLatest)
    })
-   settle=window.setTimeout(scrollToLatest,180)
+   // Safari may finish resizing its visual viewport after the resize event.
+   settle1=window.setTimeout(scrollToLatest,120)
+   settle2=window.setTimeout(scrollToLatest,320)
   }
+  const onFocusChange=(event)=>{
+   if(event.target?.closest?.('.chatComposer'))scheduleLatest()
+  }
+  const node=messagesRef.current
+  const composer=node?.parentElement?.querySelector?.('.chatComposer')
+  const panel=node?.closest?.('.chatPanel')
+  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(scheduleLatest):null
+  if(node)observer?.observe(node)
+  if(composer)observer?.observe(composer)
+  if(panel)observer?.observe(panel)
   viewport?.addEventListener('resize',scheduleLatest)
   viewport?.addEventListener('scroll',scheduleLatest)
   window.addEventListener('resize',scheduleLatest)
   window.addEventListener('orientationchange',scheduleLatest)
+  document.addEventListener('focusin',onFocusChange,true)
+  document.addEventListener('focusout',scheduleLatest,true)
   scheduleLatest()
   return()=>{
    cancelAnimationFrame(frame1)
    cancelAnimationFrame(frame2)
-   window.clearTimeout(settle)
+   window.clearTimeout(settle1)
+   window.clearTimeout(settle2)
+   observer?.disconnect()
    viewport?.removeEventListener('resize',scheduleLatest)
    viewport?.removeEventListener('scroll',scheduleLatest)
    window.removeEventListener('resize',scheduleLatest)
    window.removeEventListener('orientationchange',scheduleLatest)
+   document.removeEventListener('focusin',onFocusChange,true)
+   document.removeEventListener('focusout',scheduleLatest,true)
   }
  },[active?.id])
  async function authenticate(e){
