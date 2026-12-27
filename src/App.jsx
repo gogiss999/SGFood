@@ -8,7 +8,7 @@ import {weeklyMenus} from './menus'
 import {readState,writeState,exportJSON,importJSON} from './db'
 import Chat from './Chat'
 
-const tabs=[['community','Чат','Chat',MessageCircle],['home','Главная','Home',House],['food','Дневник','Diary',Utensils],['catalog','Каталог','Foods',Apple],['plan','План','Plan',CalendarDays],['stats','Статистика','Stats',ChartNoAxesCombined],['more','Ещё','More',Settings]]
+const tabs=[['home','Главная','Home',House],['food','Дневник','Diary',Utensils],['catalog','Каталог','Foods',Apple],['plan','План','Plan',CalendarDays],['stats','Статистика','Stats',ChartNoAxesCombined],['more','Ещё','More',Settings],['community','Чат','Chat',MessageCircle]]
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 const weekDates=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`})}
 const dateLabel=(v)=>new Date(v+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})
