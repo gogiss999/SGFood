@@ -2490,3 +2490,10 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed{
     gap:10px!important;
   }
 }
+
+
+/* Chat opens at the newest messages even when the conversation is shorter than the viewport.
+   The first bubble absorbs the free space; long histories remain normally scrollable. */
+.communityScreen .chatPanel:has(> .chatHeader) .chatMessages > .chatBubble:first-child{
+  margin-top:auto!important;
+}
