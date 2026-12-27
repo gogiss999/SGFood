@@ -33,7 +33,10 @@ on public.music_tracks for select to authenticated using (true);
 drop policy if exists "Users upload own community music" on public.music_tracks;
 create policy "Users upload own community music"
 on public.music_tracks for insert to authenticated
-with check (owner_id=(select auth.uid()));
+with check (
+ owner_id=(select auth.uid())
+ and (storage.foldername(storage_path))[1]=(select auth.uid())::text
+);
 
 drop policy if exists "Users delete own community music" on public.music_tracks;
 create policy "Users delete own community music"
@@ -59,8 +62,29 @@ language plpgsql
 security definer
 set search_path=public,pg_temp
 as $$
-declare used_bytes bigint;
+declare
+ used_bytes bigint;
+ object_size bigint;
+ object_mime text;
 begin
+ if new.owner_id is distinct from (select auth.uid()) then
+  raise exception using errcode='42501',message='MUSIC_UPLOAD_OWNER_MISMATCH';
+ end if;
+
+ select nullif(o.metadata->>'size','')::bigint,o.metadata->>'mimetype'
+ into object_size,object_mime
+ from storage.objects o
+ where o.bucket_id='community-music'
+  and o.name=new.storage_path
+  and (o.owner=(select auth.uid()) or o.owner_id=(select auth.uid())::text);
+
+ if not found then
+  raise exception using errcode='42501',message='MUSIC_FILE_NOT_OWNED';
+ end if;
+ if object_size is null or object_size<>new.file_size or object_mime is distinct from new.mime_type then
+  raise exception using errcode='22023',message='MUSIC_FILE_METADATA_MISMATCH';
+ end if;
+
  perform pg_advisory_xact_lock(792031);
  select coalesce(sum(file_size),0) into used_bytes from public.music_tracks;
  if used_bytes + new.file_size > 157286400 then
