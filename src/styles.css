@@ -1641,3 +1641,39 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .chatSettingsButton input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .chatSettingsButton.danger{color:#c45c50;border-color:rgba(196,92,80,.35)}
 .chatSettingsHint{color:var(--muted);font-size:11px;padding:0 3px}
+
+
+/* SGFood chat layout and conversation controls */
+@media(min-width:0px){
+ .app main:has(.communityScreen){max-width:none!important;width:100%!important;padding-left:8px!important;padding-right:8px!important}
+}
+.communityScreen{width:100%;min-width:0}
+.communityScreen .chatPanel{
+ box-sizing:border-box!important;width:100%!important;max-width:none!important;
+ margin:2px 0 18px!important;padding:12px!important;
+ min-height:calc(100dvh - 230px)!important;height:calc(100dvh - 230px)!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+}
+.communityScreen .chatPanel>.chatTitleRow,
+.communityScreen .chatPanel>.chatHeader{flex:0 0 auto}
+.communityScreen .chatPanel>.chatList,
+.communityScreen .chatPanel>.chatSettingsView,
+.communityScreen .chatPanel>.chatSearch,
+.communityScreen .chatPanel>.chatResults{flex:0 0 auto}
+.communityScreen .chatPanel>.chatList{overflow-y:auto;min-height:0;max-height:100%;padding-bottom:8px}
+.communityScreen .chatPanel:has(.chatMessages) .chatMessages{height:auto!important;min-height:0!important;flex:1 1 auto!important}
+.communityScreen .chatComposer{flex:0 0 auto;padding-top:6px}
+.chatIconButton.selected{border-color:var(--green);background:color-mix(in srgb,var(--green) 15%,var(--card2));color:var(--green)}
+.chatFriendsHeading{display:flex;align-items:center;gap:9px;padding:12px 3px;color:var(--text)}
+.chatFriendsHeading small{margin-left:auto;color:var(--muted)}
+.chatItemMeta{display:flex;align-items:center;gap:7px;color:var(--muted)}
+.chatPinnedMark{display:inline-block;vertical-align:middle;color:var(--green);margin-left:4px}
+.chatListItem{touch-action:pan-y;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.chatListItem.isPressing{transform:scale(.975);background:color-mix(in srgb,var(--green) 13%,var(--card2));border-color:var(--green)}
+.chatConversationSettings{padding-top:10px}
+.chatSettingsButton{transition:transform .16s ease,background .16s ease}
+.chatSettingsButton:active{transform:scale(.985)}
+@media(max-width:520px){
+ .communityScreen .chatPanel{padding:10px!important;border-radius:20px!important}
+ .communityScreen .chatPanel:has(.chatMessages){min-height:calc(100dvh - 218px)!important;height:calc(100dvh - 218px)!important}
+}
