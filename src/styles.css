@@ -1899,3 +1899,19 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 @media(max-width:390px){.sgMusicPlayer{padding:10px}.sgMusicActions{gap:5px}.sgMusicActions>button,.sgMusicActionButton{font-size:9px;padding:6px 7px}.sgMusicQuota{width:100%;margin-left:0}}
 
 .sgMusicLegal{font-size:9px;color:var(--muted);line-height:1.35}
+
+
+/* iOS Safari: prevent the chat tab's empty background from rubber-banding
+   sideways while preserving normal vertical page scrolling. */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+.app.chat-tab-active {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
