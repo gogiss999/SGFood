@@ -2179,3 +2179,64 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed button{
   visibility:visible!important;
   pointer-events:auto!important;
 }
+
+
+/* Per-account chat message colors, selected in Chat settings. */
+.communityScreen .chatPanel .chatBubble.mine{
+ background:var(--sg-chat-mine-bg,#a9dfb6)!important;
+ color:var(--sg-chat-mine-text,#173b2a)!important;
+ border-color:transparent!important;
+}
+.communityScreen .chatPanel .chatBubble.theirs{
+ background:var(--sg-chat-theirs-bg,#294235)!important;
+ color:var(--sg-chat-theirs-text,#f2f5ee)!important;
+ border-color:var(--line)!important;
+}
+.communityScreen .chatPanel .chatBubble.mine small,
+.communityScreen .chatPanel .chatBubble.theirs small{
+ color:inherit!important;
+}
+.chatAppearance{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ margin:14px 0 18px;
+ padding:14px;
+ border:1px solid var(--line);
+ border-radius:16px;
+ background:color-mix(in srgb,var(--card2) 58%,transparent);
+}
+.chatAppearanceHeading{display:flex;flex-direction:column;gap:4px}
+.chatAppearanceHeading b{color:var(--text);font-size:15px}
+.chatAppearanceHeading small{color:var(--muted);font-size:12px;line-height:1.4}
+.chatColorGroup{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto auto;
+ align-items:center;
+ gap:10px;
+ padding-top:10px;
+ border-top:1px solid var(--line);
+}
+.chatColorGroup>b{grid-column:1/-1;color:var(--text);font-size:13px}
+.chatColorGroup label{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ color:var(--muted);
+ font-size:12px;
+}
+.chatColorGroup input[type=color]{
+ appearance:none;
+ -webkit-appearance:none;
+ width:42px;
+ height:34px;
+ padding:3px;
+ border:1px solid var(--line);
+ border-radius:9px;
+ background:var(--card);
+ cursor:pointer;
+}
+.chatColorGroup input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.chatColorGroup input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
+.chatAppearance>.chatSettingsButton{width:100%;justify-content:center}
