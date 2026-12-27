@@ -1840,3 +1840,14 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   padding-bottom:90px!important;
  }
 }
+
+
+/* Frameless chat canvas and dock-aligned composer */
+.communityScreen .chatPanel{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;color:var(--text)}
+.communityScreen .chatPanel:has(.chatMessages){height:calc(100dvh - 166px)!important;min-height:0!important}
+.communityScreen .chatPanel .chatTitleRow,.communityScreen .chatPanel .chatHeader{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+.communityScreen .chatPanel .chatMessages{background:transparent!important;border:0!important}
+.communityScreen .chatPanel .chatComposer{position:fixed!important;left:28px!important;right:28px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;z-index:9!important;display:flex!important;align-items:center!important;gap:13px!important;width:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.communityScreen .chatPanel .chatComposer input{flex:1 1 auto!important;min-width:0!important;border:1px solid var(--line)!important;border-radius:14px!important;background:var(--card2)!important;color:var(--text)!important}
+.communityScreen .chatPanel .chatComposer button{flex:0 0 46px!important;width:46px!important;height:46px!important}
+@media(max-width:520px){.communityScreen .chatPanel:has(.chatMessages){height:calc(100dvh - 160px)!important}.communityScreen .chatPanel .chatComposer{left:28px!important;right:28px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important}.communityScreen .chatPanel:has(.chatComposer input:focus) .chatComposer{bottom:calc(8px + env(safe-area-inset-bottom))!important}.communityScreen .chatPanel .chatMessages{padding-bottom:84px!important}}
