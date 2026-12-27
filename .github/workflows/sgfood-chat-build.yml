@@ -1,4 +1,4 @@
-name: SGFood chat build
+name: SGFood chat checks
 on:
   pull_request:
     branches: [main]
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -18,5 +18,7 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Check chat history protection
+        run: npm test
       - name: Build application
         run: npm run build
