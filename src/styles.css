@@ -2426,3 +2426,19 @@ body:has(.app.light) .chatComposerFixed{
     bottom:calc(var(--sg-chat-keyboard-inset,0px) + 8px)!important;
   }
 }
+
+
+/* SGFood iPhone polish: dock has a true 14px visual bottom margin,
+   and the light keyboard canvas follows the app's warm cream palette. */
+@media(max-width:700px){
+  .bottomNav{
+    bottom:14px!important;
+  }
+}
+html:has(.app.light){
+  background:#f3ecdf!important;
+}
+body:has(.app.light){
+  background:linear-gradient(145deg,#f5efe5,#eee5d6)!important;
+  color:#173b3d!important;
+}
