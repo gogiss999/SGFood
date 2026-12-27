@@ -2497,3 +2497,31 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed{
 .communityScreen .chatPanel:has(> .chatHeader) .chatMessages > .chatBubble:first-child{
   margin-top:auto!important;
 }
+
+
+/* Final chat viewport correction: reserve a real safe area for the fixed composer
+   and bottom dock so the newest bubbles are never painted underneath either. */
+.communityScreen .chatPanel:has(> .chatHeader) .chatMessages{
+  box-sizing:border-box!important;
+  padding-top:12px!important;
+  padding-bottom:220px!important;
+  scroll-padding-bottom:220px!important;
+  overflow-y:auto!important;
+  min-height:0!important;
+}
+.communityScreen .chatPanel:has(> .chatHeader) .chatMessages > .chatBubble:first-child{
+  margin-top:auto!important;
+}
+@media(max-width:520px){
+  .communityScreen .chatPanel:has(> .chatHeader) .chatMessages{
+    padding-bottom:220px!important;
+    scroll-padding-bottom:220px!important;
+  }
+  body.sg-chat-keyboard-open .communityScreen .chatPanel:has(> .chatHeader) .chatMessages{
+    padding-bottom:88px!important;
+    scroll-padding-bottom:88px!important;
+  }
+  .communityScreen .chatComposerFixed{
+    bottom:calc(8px + var(--sg-chat-keyboard-inset,0px))!important;
+  }
+}
