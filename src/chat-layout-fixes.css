@@ -1,143 +1,95 @@
-/* Chat uses the same SGFood app shell as every other tab.
-   Only the conversation history scrolls; the global header and dock stay anchored. */
+/* SGFood chat layout: fixed app shell, independent scroll area, composer above dock. */
 .app:has(.communityScreen){
   position:fixed!important;
-  inset:0!important;
-  width:100%!important;
-  height:100dvh!important;
-  min-height:0!important;
-  max-height:100dvh!important;
-  display:flex!important;
-  flex-direction:column!important;
+  left:0!important;right:0!important;top:var(--sg-chat-viewport-top,0px)!important;
+  width:100%!important;height:var(--sg-chat-viewport-height,100dvh)!important;
+  min-height:0!important;max-height:none!important;
+  display:flex!important;flex-direction:column!important;
   overflow:hidden!important;
-  padding-top:env(safe-area-inset-top)!important;
-  padding-bottom:0!important;
+  padding:env(safe-area-inset-top) 0 0!important;
 }
 .app:has(.communityScreen)>.topbar{
-  position:relative!important;
-  top:auto!important;
-  flex:0 0 68px!important;
-  height:68px!important;
-  min-height:68px!important;
+  position:relative!important;top:auto!important;left:auto!important;
+  flex:0 0 68px!important;height:68px!important;min-height:68px!important;
 }
 .app:has(.communityScreen)>main{
-  flex:1 1 0!important;
-  min-height:0!important;
-  height:0!important;
-  width:100%!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0 8px!important;
-  overflow:hidden!important;
-  display:flex!important;
+  flex:1 1 0!important;min-height:0!important;height:0!important;
+  width:100%!important;max-width:none!important;margin:0!important;
+  padding:0 14px!important;overflow:hidden!important;display:flex!important;
 }
 .app:has(.communityScreen) .communityScreen{
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  min-height:0!important;
-  height:100%!important;
-  width:100%!important;
-  overflow:hidden!important;
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;height:100%!important;
+  width:100%!important;overflow:hidden!important;
 }
 .app:has(.communityScreen) .chatPanel{
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  min-height:0!important;
-  height:100%!important;
-  max-height:100%!important;
-  width:100%!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:10px 8px 0!important;
-  overflow:hidden!important;
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;height:100%!important;
+  max-height:100%!important;width:100%!important;max-width:none!important;
+  margin:0!important;padding:10px 0 calc(94px + env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.app:has(.communityScreen) .chatTitleRow,
+.app:has(.communityScreen) .chatHeader,
+.app:has(.communityScreen) .chatSearch,
+.app:has(.communityScreen) .chatFriendsHeading,
+.app:has(.communityScreen) .chatResults,
+.app:has(.communityScreen) .chatSettingsHeading{
+  flex:0 0 auto!important;min-height:0!important;
 }
 .app:has(.communityScreen) .chatTitleRow,
 .app:has(.communityScreen) .chatHeader{
-  position:relative!important;
-  flex:0 0 auto!important;
-  z-index:2!important;
-  background:var(--bg)!important;
+  position:relative!important;z-index:2!important;background:var(--bg)!important;
 }
-.app:has(.communityScreen) .chatSearch,
-.app:has(.communityScreen) .chatResults{
-  flex:0 0 auto!important;
-}
+.app:has(.communityScreen) .chatTitleRow{margin:0 0 10px!important}
+.app:has(.communityScreen) .chatSearch{margin:0 0 0!important}
 .app:has(.communityScreen) .chatList,
 .app:has(.communityScreen) .chatSettingsView{
-  flex:1 1 0!important;
-  min-height:0!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch!important;
+  flex:1 1 0!important;min-height:0!important;min-width:0!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  align-content:start!important;grid-auto-rows:max-content!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
 }
+.app:has(.communityScreen) .chatList{margin-top:10px!important;gap:8px!important}
+.app:has(.communityScreen) .chatListItem{
+  align-self:start!important;height:auto!important;min-height:72px!important;
+  flex:none!important;
+}
+.app:has(.communityScreen) .chatResults{margin-top:10px!important}
 .app:has(.communityScreen) .chatPanel:has(.chatMessages) .chatMessages{
-  position:relative!important;
-  flex:1 1 0!important;
-  min-height:0!important;
-  height:0!important;
-  margin:0!important;
-  padding:10px 2px 90px!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch!important;
+  position:relative!important;flex:1 1 0!important;min-height:0!important;
+  height:0!important;width:100%!important;margin:0!important;
+  padding:10px 2px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
 }
 .app:has(.communityScreen) .chatPanel:has(.chatMessages) .chatComposer{
-  position:fixed!important;
-  left:14px!important;
-  right:14px!important;
-  bottom:calc(86px + env(safe-area-inset-bottom))!important;
-  z-index:10020!important;
-  display:flex!important;
-  align-items:center!important;
-  gap:10px!important;
-  width:auto!important;
-  margin:0!important;
-  padding:0!important;
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
+  position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+  z-index:3!important;flex:0 0 auto!important;display:flex!important;
+  align-items:center!important;gap:10px!important;width:100%!important;
+  margin:10px 0 0!important;padding:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
 }
 .app:has(.communityScreen) .chatComposer input{
-  flex:1 1 0!important;
-  width:0!important;
-  min-width:0!important;
-  height:52px!important;
-  min-height:52px!important;
-  font-size:16px!important;
+  flex:1 1 0!important;width:0!important;min-width:0!important;
+  height:52px!important;min-height:52px!important;font-size:16px!important;
 }
 .app:has(.communityScreen) .chatComposer button{
-  flex:0 0 52px!important;
-  width:52px!important;
-  height:52px!important;
+  flex:0 0 52px!important;width:52px!important;height:52px!important;
 }
 .app:has(.communityScreen)>.bottomNav{
-  position:fixed!important;
-  left:14px!important;
-  right:14px!important;
-  bottom:0!important;
-  z-index:10030!important;
-  width:auto!important;
-  max-width:none!important;
-  margin:0!important;
-  transform:none!important;
+  position:fixed!important;left:14px!important;right:14px!important;
+  bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  z-index:10030!important;width:auto!important;max-width:none!important;
+  margin:0!important;transform:none!important;
 }
-body.sg-chat-keyboard-open .app:has(.communityScreen)>.bottomNav{
-  display:none!important;
+body.sg-chat-keyboard-open .app:has(.communityScreen)>.bottomNav{display:none!important}
+body.sg-chat-keyboard-open .app:has(.communityScreen) .chatPanel{
+  padding-bottom:10px!important;
 }
 body.sg-chat-keyboard-open .app:has(.communityScreen) .chatPanel:has(.chatMessages) .chatComposer{
-  bottom:calc(var(--sg-chat-keyboard-inset,0px) + 10px)!important;
-}
-body.sg-chat-keyboard-open .app:has(.communityScreen) .chatPanel:has(.chatMessages) .chatMessages{
-  padding-bottom:80px!important;
+  margin-bottom:0!important;
 }
 @media(max-width:520px){
-  .app:has(.communityScreen)>main{padding-left:0!important;padding-right:0!important}
-  .app:has(.communityScreen) .chatPanel{padding-left:14px!important;padding-right:14px!important}
+  .app:has(.communityScreen)>main{padding-left:14px!important;padding-right:14px!important}
 }
