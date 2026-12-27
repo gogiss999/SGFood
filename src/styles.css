@@ -1815,3 +1815,16 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 @media(max-width:390px){
   .app.chat-tab-active{--sg-chat-dock-height:68px}
 }
+
+
+/* Final iPhone chat layout refinement */
+.app.chat-tab-active .chatComposer{
+  /* The dock's safe-area padding was already included in its own box.
+     Anchor the composer 10px above the dock instead of adding a second
+     estimated dock height. */
+  bottom:calc(14px + env(safe-area-inset-bottom) + 10px)!important;
+}
+.app.chat-tab-active .chatHeader{
+  background:transparent!important;
+  box-shadow:none!important;
+}
