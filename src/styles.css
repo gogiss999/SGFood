@@ -1899,3 +1899,255 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 @media(max-width:390px){.sgMusicPlayer{padding:10px}.sgMusicActions{gap:5px}.sgMusicActions>button,.sgMusicActionButton{font-size:9px;padding:6px 7px}.sgMusicQuota{width:100%;margin-left:0}}
 
 .sgMusicLegal{font-size:9px;color:var(--muted);line-height:1.35}
+
+
+/* iOS Safari: prevent the chat tab's empty background from rubber-banding
+   sideways while preserving normal vertical page scrolling. */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+.app.chat-tab-active {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+
+/* Bottom navigation: make the active outline contain both icon and label. */
+.bottomNav{
+  align-items:center;
+  gap:2px;
+}
+.bottomNav button{
+  flex:1 1 0;
+  min-width:0!important;
+  min-height:58px;
+  box-sizing:border-box;
+  justify-content:center;
+  padding:7px 3px 6px;
+  border:1px solid transparent;
+  border-radius:17px;
+  gap:4px;
+  line-height:1.15;
+  white-space:nowrap;
+}
+.bottomNav button svg{
+  flex:0 0 auto;
+}
+.bottomNav button span{
+  display:block;
+  line-height:1.15;
+  text-align:center;
+}
+.bottomNav button.active{
+  border-color:color-mix(in srgb,var(--green) 48%,var(--line));
+  background:color-mix(in srgb,var(--green) 13%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.bottomNav button.active svg{
+  filter:drop-shadow(0 0 6px #79b88c55);
+}
+/* Chat is the primary community shortcut and remains visually distinct. */
+.bottomNav button[data-tab="community"]{
+  color:#a8dfc0;
+  background:color-mix(in srgb,#4caa78 13%,transparent);
+  border-color:color-mix(in srgb,#72c99a 28%,transparent);
+}
+.bottomNav button[data-tab="community"].active{
+  color:#d5f7e3;
+  background:color-mix(in srgb,#4caa78 25%,var(--card));
+  border-color:#79c99b;
+  box-shadow:0 0 0 1px rgba(121,201,155,.12),0 4px 14px rgba(55,130,88,.16);
+}
+.app.light .bottomNav button[data-tab="community"]{
+  color:#28764e;
+  background:rgba(95,174,126,.12);
+  border-color:rgba(70,139,96,.28);
+}
+.app.light .bottomNav button[data-tab="community"].active{
+  color:#1e6842;
+  background:rgba(95,174,126,.2);
+  border-color:#6eae83;
+}
+@media(max-width:390px){
+  .bottomNav button{font-size:9px;padding-left:1px;padding-right:1px}
+  .bottomNav button span{font-size:9px}
+}
+
+
+/* iOS keyboard mode: prioritize the active conversation and let the keyboard
+   occupy the space normally used by the app chrome and bottom dock. */
+body.sg-chat-keyboard-open{
+  overflow:hidden!important;
+  overscroll-behavior:none;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active{
+  position:fixed!important;
+  top:var(--sg-chat-viewport-top,0px)!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  height:var(--sg-chat-viewport-height,100dvh)!important;
+  min-height:0!important;
+  max-height:var(--sg-chat-viewport-height,100dvh)!important;
+  overflow:hidden!important;
+  padding:0!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .topbar,
+body.sg-chat-keyboard-open .app.chat-tab-active .bottomNav,
+body.sg-chat-keyboard-open .app.chat-tab-active .sgMusicPlayer{
+  display:none!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active main{
+  height:100%!important;
+  max-height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  padding:8px 12px 0!important;
+  margin:0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .communityScreen{
+  flex:1 1 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
+  flex:1 1 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  height:100%!important;
+  margin:0!important;
+  padding:8px!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+/* Prioritize messages and composer while the iOS keyboard is open. */
+body.sg-chat-keyboard-open .app.chat-tab-active .chatHeader{
+  display:none!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatMessages{
+  flex:1 1 0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:8px 2px 12px!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer{
+  position:relative!important;
+  flex:0 0 auto!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:100%!important;
+  margin:8px 0 0!important;
+  padding:0 0 max(6px,env(safe-area-inset-bottom))!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel:has(.chatComposer){
+  padding-bottom:0!important;
+}
+@media(max-height:500px){
+  body.sg-chat-keyboard-open .app.chat-tab-active .chatHeader{padding:0 0 5px!important;margin-bottom:4px!important}
+  body.sg-chat-keyboard-open .app.chat-tab-active .chatMessages{padding-top:4px!important}
+}
+
+
+/* Reliable iOS keyboard layout: the focused composer uses the visual viewport,
+   not the full page layout viewport. */
+body.sg-chat-keyboard-open .app.chat-tab-active,
+body.sg-chat-keyboard-open .app.chat-tab-active *{
+  box-sizing:border-box;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active main{
+  flex:1 1 auto!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:0!important;
+  padding:6px 10px 0!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .communityScreen{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
+  width:100%!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatMessages{
+  scroll-padding-bottom:12px;
+  -webkit-overflow-scrolling:touch;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer input{
+  min-width:0!important;
+  font-size:16px!important;
+}
+
+
+/* Keyboard layout also applies to login, registration and username forms.
+   iOS Safari's visual viewport shrinks when the software keyboard appears. */
+body.sg-chat-keyboard-open .app.chat-tab-active{
+  inset-block-start:var(--sg-chat-viewport-top,0px)!important;
+  height:var(--sg-chat-viewport-height,100dvh)!important;
+  max-height:var(--sg-chat-viewport-height,100dvh)!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
+  min-height:0!important;
+  height:100%!important;
+  flex:1 1 0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatIntro{
+  display:none!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatMode{
+  flex:0 0 auto!important;
+  margin:0 0 10px!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatForm{
+  flex:0 0 auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  padding-bottom:8px!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatForm label{
+  gap:4px!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatForm input{
+  min-height:42px!important;
+  padding:9px 11px!important;
+  font-size:16px!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel > .chatNotice{
+  flex:0 0 auto!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatSearch{
+  flex:0 0 auto!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatList,
+body.sg-chat-keyboard-open .app.chat-tab-active .chatResults,
+body.sg-chat-keyboard-open .app.chat-tab-active .chatSettingsView{
+  min-height:0!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer{
+  padding-bottom:4px!important;
+}

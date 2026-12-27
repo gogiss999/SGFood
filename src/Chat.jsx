@@ -23,24 +23,48 @@ export default function Chat({language='ru'}){
   const viewport=window.visualViewport
   if(!viewport)return
   const root=document.documentElement
+  let chatInputFocused=false
+  let raf=0
+  const isChatInput=(element)=>!!element?.matches?.('.chatPanel input, .chatPanel textarea, .chatPanel [contenteditable="true"]')
   const update=()=>{
-   const focused=!!document.activeElement?.matches?.('.chatComposer input, .chatSearch input')
-   const keyboardOpen=focused&&viewport.height<window.innerHeight-120
-   root.style.setProperty('--sg-chat-viewport-height',Math.round(viewport.height)+'px')
-   root.style.setProperty('--sg-chat-viewport-top',Math.round(viewport.offsetTop)+'px')
-   document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
+   cancelAnimationFrame(raf)
+   raf=requestAnimationFrame(()=>{
+    const activeIsChatInput=isChatInput(document.activeElement)
+    if(activeIsChatInput)chatInputFocused=true
+    // iOS Safari's screen.height and layout viewport are unreliable
+    // keyboard signals. Focus identifies the active chat field; VisualViewport
+    // provides the actual remaining visible area.
+    const keyboardOpen=chatInputFocused
+    root.style.setProperty('--sg-chat-viewport-height',Math.round(viewport.height)+'px')
+    root.style.setProperty('--sg-chat-viewport-top',Math.round(viewport.offsetTop)+'px')
+    document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
+   })
+  }
+  const onFocusIn=(event)=>{
+   if(isChatInput(event.target)){
+    chatInputFocused=true
+    update()
+   }
+  }
+  const onFocusOut=()=>{
+   window.setTimeout(()=>{
+    chatInputFocused=isChatInput(document.activeElement)
+    update()
+   },180)
   }
   update()
   viewport.addEventListener('resize',update)
   viewport.addEventListener('scroll',update)
-  const onFocusOut=()=>window.setTimeout(update,100)
-  document.addEventListener('focusin',update)
-  document.addEventListener('focusout',onFocusOut)
+  document.addEventListener('focusin',onFocusIn,true)
+  document.addEventListener('focusout',onFocusOut,true)
+  window.addEventListener('orientationchange',update)
   return()=>{
+   cancelAnimationFrame(raf)
    viewport.removeEventListener('resize',update)
    viewport.removeEventListener('scroll',update)
-   document.removeEventListener('focusin',update)
-   document.removeEventListener('focusout',onFocusOut)
+   document.removeEventListener('focusin',onFocusIn,true)
+   document.removeEventListener('focusout',onFocusOut,true)
+   window.removeEventListener('orientationchange',update)
    root.style.removeProperty('--sg-chat-viewport-height')
    root.style.removeProperty('--sg-chat-viewport-top')
    document.body.classList.remove('sg-chat-keyboard-open')
