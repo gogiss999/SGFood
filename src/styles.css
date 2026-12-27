@@ -2098,3 +2098,57 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer input{
   min-width:0!important;
   font-size:16px!important;
 }
+
+
+/* Keyboard layout also applies to login, registration and username forms.
+   iOS Safari's visual viewport shrinks when the software keyboard appears. */
+body.sg-chat-keyboard-open .app.chat-tab-active{
+  inset-block-start:var(--sg-chat-viewport-top,0px)!important;
+  height:var(--sg-chat-viewport-height,100dvh)!important;
+  max-height:var(--sg-chat-viewport-height,100dvh)!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
+  min-height:0!important;
+  height:100%!important;
+  flex:1 1 0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatIntro{
+  display:none!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatMode{
+  flex:0 0 auto!important;
+  margin:0 0 10px!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatForm{
+  flex:0 0 auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  padding-bottom:8px!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatForm label{
+  gap:4px!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatForm input{
+  min-height:42px!important;
+  padding:9px 11px!important;
+  font-size:16px!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel > .chatNotice{
+  flex:0 0 auto!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatSearch{
+  flex:0 0 auto!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatList,
+body.sg-chat-keyboard-open .app.chat-tab-active .chatResults,
+body.sg-chat-keyboard-open .app.chat-tab-active .chatSettingsView{
+  min-height:0!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer{
+  padding-bottom:4px!important;
+}
