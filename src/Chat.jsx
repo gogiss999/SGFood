@@ -50,6 +50,7 @@ export default function Chat({language='ru'}){
  useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[],appearance:saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{}})}catch{setChatPrefs({pinned:[],muted:[],appearance:{}})}},[session?.user?.id])
  function saveChatPrefs(next){setChatPrefs(next);try{localStorage.setItem('sgfood-chat-prefs-'+session.user.id,JSON.stringify(next))}catch{}}
  function updateChatColor(key,value){saveChatPrefs({...chatPrefs,appearance:{...(chatPrefs.appearance||{}),[key]:value}})}
+ function applyChatPalette(palette){saveChatPrefs({...chatPrefs,appearance:{...palette}})}
  function resetChatColors(){saveChatPrefs({...chatPrefs,appearance:{}});say('Цвета сообщений восстановлены.','Message colors restored.')}
  function beginLongPress(chat){longPressed.current=false;setPressingId(chat.id);pressTimer.current=window.setTimeout(()=>{longPressed.current=true;setPressingId(null);setChatOptions(chat)},600)}
  function cancelLongPress(){if(pressTimer.current)window.clearTimeout(pressTimer.current);pressTimer.current=null;setPressingId(null)}
@@ -254,6 +255,11 @@ export default function Chat({language='ru'}){
     </form>
     <div className="chatAppearance">
      <div className="chatAppearanceHeading"><b>{ru?'Оформление сообщений':'Message appearance'}</b><small>{ru?'Цвета применяются сразу и сохраняются для этого аккаунта.':'Changes apply instantly and are saved for this account.'}</small></div>
+     <div className="chatPalettePresets">
+      <button type="button" onClick={()=>applyChatPalette(defaultChatColors)}>{ru?'Стандартная':'Default'}</button>
+      <button type="button" onClick={()=>applyChatPalette({mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'})}>{ru?'Тёплая':'Warm'}</button>
+      <button type="button" onClick={()=>applyChatPalette({mineBg:'#7561b5',mineText:'#ffffff',theirsBg:'#eee9fa',theirsText:'#30264a'})}>{ru?'Лавандовая':'Lavender'}</button>
+     </div>
      <div className="chatColorGroup">
       <b>{ru?'Мои сообщения':'My messages'}</b>
       <label>{ru?'Фон':'Background'}<input type="color" value={chatPrefs.appearance?.mineBg||defaultChatColors.mineBg} onChange={e=>updateChatColor('mineBg',e.target.value)}/></label>
