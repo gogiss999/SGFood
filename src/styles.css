@@ -2065,3 +2065,36 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel:has(.chatComposer){
   body.sg-chat-keyboard-open .app.chat-tab-active .chatHeader{padding:0 0 5px!important;margin-bottom:4px!important}
   body.sg-chat-keyboard-open .app.chat-tab-active .chatMessages{padding-top:4px!important}
 }
+
+
+/* Reliable iOS keyboard layout: the focused composer uses the visual viewport,
+   not the full page layout viewport. */
+body.sg-chat-keyboard-open .app.chat-tab-active,
+body.sg-chat-keyboard-open .app.chat-tab-active *{
+  box-sizing:border-box;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active main{
+  flex:1 1 auto!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:0!important;
+  padding:6px 10px 0!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .communityScreen{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
+  width:100%!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatMessages{
+  scroll-padding-bottom:12px;
+  -webkit-overflow-scrolling:touch;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer input{
+  min-width:0!important;
+  font-size:16px!important;
+}
