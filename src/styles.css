@@ -2155,3 +2155,37 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatSettingsView{
 body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer{
   padding-bottom:4px!important;
 }
+
+
+/* Bottom dock: no outline around the whole tab; highlight only its selected icon. */
+.bottomNav button,
+.bottomNav button.active,
+.bottomNav button[data-tab="community"],
+.bottomNav button[data-tab="community"].active,
+.app.light .bottomNav button[data-tab="community"],
+.app.light .bottomNav button[data-tab="community"].active{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+.bottomNav button.active{
+  color:var(--green)!important;
+  font-weight:800;
+}
+.bottomNav button.active svg{
+  width:34px!important;
+  height:34px!important;
+  padding:7px!important;
+  box-sizing:border-box!important;
+  border-radius:12px!important;
+  background:color-mix(in srgb,var(--green) 16%,transparent)!important;
+  color:var(--green)!important;
+  filter:none!important;
+  transform:none!important;
+}
+.bottomNav button[data-tab="community"]{
+  color:var(--muted)!important;
+}
+.bottomNav button[data-tab="community"].active{
+  color:var(--green)!important;
+}
