@@ -1951,3 +1951,88 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 /* Outgoing bubble text follows the contrasting surface in each theme. */
 .app.light .communityScreen .chatPanel .chatBubble.mine{color:#fff!important}
 .app:not(.light) .communityScreen .chatPanel .chatBubble.mine{color:#153323!important}
+
+
+/* SGFood chat: borderless full-screen conversation and dock-aligned fixed composer */
+.communityScreen .chatPanel{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:12px 0 0!important;
+  margin:2px 0 0!important;
+  overflow:visible!important;
+  min-height:calc(100dvh - 205px)!important;
+  height:calc(100dvh - 205px)!important;
+}
+.communityScreen .chatPanel:has(.chatMessages){
+  height:calc(100dvh - 150px)!important;
+  min-height:calc(100dvh - 150px)!important;
+  padding-bottom:0!important;
+}
+.communityScreen .chatPanel:has(.chatMessages) .chatMessages{
+  padding-bottom:100px!important;
+  overflow-y:auto!important;
+  scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
+}
+.communityScreen .chatHeader{background:transparent!important}
+.communityScreen .chatComposerFixed{
+  position:fixed!important;
+  z-index:999!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:calc(108px + env(safe-area-inset-bottom) + var(--sg-chat-keyboard-inset,0px))!important;
+  transform:translateX(-50%)!important;
+  width:calc(100% - 28px)!important;
+  max-width:560px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  transition:bottom .18s ease!important;
+}
+.communityScreen .chatComposerFixed input{
+  height:37px!important;
+  min-height:37px!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  padding:7px 13px!important;
+  border:1px solid var(--line)!important;
+  border-radius:15px!important;
+  background:var(--card2)!important;
+  color:var(--text)!important;
+  font-size:16px!important;
+  line-height:21px!important;
+  box-shadow:none!important;
+}
+.communityScreen .chatComposerFixed button{
+  width:37px!important;
+  height:37px!important;
+  min-width:37px!important;
+  min-height:37px!important;
+  flex:0 0 37px!important;
+  padding:0!important;
+  border-radius:13px!important;
+}
+.communityScreen .chatComposerFixed button svg{width:17px!important;height:17px!important}
+.app.light .communityScreen .chatComposerFixed input{background:#f0e7d8!important;color:#21484a!important;border-color:#d8cbb7!important}
+.app.light .communityScreen .chatBubble.mine{background:#087477!important;color:#fff!important}
+.app.light .communityScreen .chatBubble.theirs{background:#eee5d7!important;color:#21484a!important;border-color:#d8cbb7!important}
+.app:not(.light) .communityScreen .chatComposerFixed input{background:#294235!important;color:#f2f5ee!important;border-color:#587362!important}
+.app:not(.light) .communityScreen .chatBubble.mine{background:#a9dfb6!important;color:#173b2a!important}
+.app:not(.light) .communityScreen .chatBubble.theirs{background:#294235!important;color:#f2f5ee!important;border-color:#587362!important}
+.communityScreen .chatBubble small{color:inherit!important;opacity:.72!important}
+.communityScreen .chatHeader b,.communityScreen .chatTitleRow h2,.communityScreen .chatListItem b{color:var(--text)!important}
+.communityScreen .chatHeader small,.communityScreen .chatTitleRow small,.communityScreen .chatListItem small{color:var(--muted)!important}
+@media(max-width:520px){
+ .communityScreen .chatPanel{padding-left:0!important;padding-right:0!important}
+ .communityScreen .chatPanel:has(.chatMessages){height:calc(100dvh - 140px)!important;min-height:calc(100dvh - 140px)!important}
+ .communityScreen .chatComposerFixed{width:calc(100% - 28px)!important}
+}
+@media(prefers-reduced-motion:reduce){.communityScreen .chatComposerFixed{transition:none!important}}
