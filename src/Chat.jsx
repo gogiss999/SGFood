@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {supabase} from './supabase'
 import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX,Settings,X,Users,Pin,BellOff,Bell,Trash} from 'lucide-react'
@@ -111,13 +111,26 @@ export default function Chat({language='ru'}){
   const channel=supabase.channel('chat-'+active.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+active.id},payload=>{if(alive){setMessages(old=>old.some(m=>m.id===payload.new.id)?old:[...old,payload.new]);}}).subscribe()
   return()=>{alive=false;supabase.removeChannel(channel)}
  },[active?.id,session,chatPrefs.muted])
- useEffect(()=>{
+ useLayoutEffect(()=>{
   if(!active)return
-  const frame=requestAnimationFrame(()=>{
-   const el=messagesRef.current
-   if(el)el.scrollTop=el.scrollHeight
+  const el=messagesRef.current
+  if(!el)return
+  let frame1=0,frame2=0
+  const scrollToLatest=()=>{
+   const node=messagesRef.current
+   if(node)node.scrollTo({top:node.scrollHeight,behavior:'auto'})
+  }
+  scrollToLatest()
+  frame1=requestAnimationFrame(()=>{
+   scrollToLatest()
+   frame2=requestAnimationFrame(scrollToLatest)
   })
-  return()=>cancelAnimationFrame(frame)
+  const settle=window.setTimeout(scrollToLatest,140)
+  return()=>{
+   cancelAnimationFrame(frame1)
+   cancelAnimationFrame(frame2)
+   window.clearTimeout(settle)
+  }
  },[active?.id,messages.length])
  async function authenticate(e){
   e.preventDefault();setBusy(true);setNotice('')
