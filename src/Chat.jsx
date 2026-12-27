@@ -31,12 +31,10 @@ export default function Chat({language='ru'}){
    raf=requestAnimationFrame(()=>{
     const activeIsChatInput=isChatInput(document.activeElement)
     if(activeIsChatInput)chatInputFocused=true
-    const visibleBottom=viewport.height+viewport.offsetTop
-    const keyboardGap=Math.max(
-     window.innerHeight-visibleBottom,
-     window.screen.height-visibleBottom
-    )
-    const keyboardOpen=chatInputFocused&&keyboardGap>120
+    // iOS Safari's screen.height and layout viewport are unreliable
+    // keyboard signals. Focus identifies the active chat field; VisualViewport
+    // provides the actual remaining visible area.
+    const keyboardOpen=chatInputFocused
     root.style.setProperty('--sg-chat-viewport-height',Math.round(viewport.height)+'px')
     root.style.setProperty('--sg-chat-viewport-top',Math.round(viewport.offsetTop)+'px')
     document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
