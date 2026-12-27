@@ -1784,3 +1784,9 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
     flex-basis:34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;
   }
 }
+
+
+/* Chat-only dock placement: align to the visible iPhone viewport, not Safari's taller layout viewport. */
+.app.chat-tab-active .bottomNav{
+  bottom:var(--sg-chat-dock-bottom,14px)!important;
+}
