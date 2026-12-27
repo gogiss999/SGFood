@@ -1,5 +1,4 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {createPortal} from 'react-dom'
 import {supabase} from './supabase'
 import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX,Settings,X,Users,Pin,BellOff,Bell,Trash} from 'lucide-react'
 
@@ -23,11 +22,13 @@ export default function Chat({language='ru'}){
   const viewport=window.visualViewport
   if(!viewport)return
   const root=document.documentElement
+  const baselineHeight=Math.max(window.innerHeight,viewport.height)
   const update=()=>{
-   const focused=!!document.activeElement?.matches?.('.chatComposerFixed input')
-   const inset=Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)
-   root.style.setProperty('--sg-chat-keyboard-inset',focused?inset+'px':'0px')
-   document.body.classList.toggle('sg-chat-keyboard-open',focused)
+   const focused=!!document.activeElement?.matches?.('.chatComposer input')
+   const keyboardOpen=focused&&viewport.height<baselineHeight-120
+   root.style.setProperty('--sg-chat-viewport-height',viewport.height+'px')
+   root.style.setProperty('--sg-chat-viewport-top',viewport.offsetTop+'px')
+   document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
   }
   update()
   viewport.addEventListener('resize',update)
@@ -42,7 +43,8 @@ export default function Chat({language='ru'}){
    document.removeEventListener('focusin',update)
    document.removeEventListener('focusout',onFocusOut)
    window.removeEventListener('resize',update)
-   root.style.removeProperty('--sg-chat-keyboard-inset')
+   root.style.removeProperty('--sg-chat-viewport-height')
+   root.style.removeProperty('--sg-chat-viewport-top')
    document.body.classList.remove('sg-chat-keyboard-open')
   }
  },[])
@@ -268,7 +270,7 @@ export default function Chat({language='ru'}){
   {active?<>
    <div className="chatHeader"><button className="chatBack" onClick={()=>setActive(null)}><ArrowLeft size={18}/></button><Avatar url={active.person?.avatar_url}/><div><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>@{active.person?.username||''}</small></div></div>
    <div className="chatMessages" ref={messagesRef}>{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
-   {createPortal(<form className="chatComposer chatComposerFixed" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>,document.body)}
+   <form className="chatComposer" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>
   </>:<>
    <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setAppearanceDraft({...defaultChatColors,...(chatPrefs.appearance||{})});setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
    {chatOptions?<div className="chatSettingsView chatConversationSettings"><div className="chatSettingsHeading"><div><h3>{ru?'Настройки переписки':'Conversation settings'}</h3><small>{chatOptions.person?.display_name||chatOptions.person?.username}</small></div><button className="chatIconButton" onClick={()=>setChatOptions(null)}><X size={18}/></button></div><button className="chatSettingsButton" onClick={()=>togglePinned(chatOptions)}><Pin size={17}/>{chatPrefs.pinned.includes(chatOptions.id)?(ru?'Открепить чат':'Unpin chat'):(ru?'Закрепить чат':'Pin chat')}</button><button className="chatSettingsButton" onClick={()=>toggleMuted(chatOptions)}>{chatPrefs.muted.includes(chatOptions.id)?<Bell size={17}/>:<BellOff size={17}/>}{chatPrefs.muted.includes(chatOptions.id)?(ru?'Включить уведомления':'Enable notifications'):(ru?'Отключить уведомления':'Mute notifications')}</button><button className="chatSettingsButton danger" onClick={()=>removeChat(chatOptions)}><Trash size={17}/>{ru?'Удалить чат и убрать из друзей':'Delete chat and remove friend'}</button><small className="chatSettingsHint">{ru?'Чат исчезнет только из твоего списка. История у собеседника сохранится.':'The chat is removed only from your list. The other participant keeps their history.'}</small></div>:settingsOpen?<div className="chatSettingsView">
