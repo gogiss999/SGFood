@@ -1851,3 +1851,99 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .communityScreen .chatPanel .chatComposer input{flex:1 1 auto!important;min-width:0!important;border:1px solid var(--line)!important;border-radius:14px!important;background:var(--card2)!important;color:var(--text)!important}
 .communityScreen .chatPanel .chatComposer button{flex:0 0 46px!important;width:46px!important;height:46px!important}
 @media(max-width:520px){.communityScreen .chatPanel:has(.chatMessages){height:calc(100dvh - 160px)!important}.communityScreen .chatPanel .chatComposer{left:28px!important;right:28px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important}.communityScreen .chatPanel:has(.chatComposer input:focus) .chatComposer{bottom:calc(8px + env(safe-area-inset-bottom))!important}.communityScreen .chatPanel .chatMessages{padding-bottom:84px!important}}
+
+
+/* Final mobile chat composer refinement: no wrapper frame, dock-aligned width,
+   and a larger clear gap above the navigation dock. */
+@media(max-width:520px){
+ .communityScreen .chatPanel:has(.chatMessages) .chatComposer,
+ .communityScreen .chatPanel:has(.chatMessages) form.chatComposer{
+  position:fixed!important;
+  left:28px!important;
+  right:28px!important;
+  bottom:calc(102px + env(safe-area-inset-bottom))!important;
+  width:auto!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:13px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+ }
+ .communityScreen .chatPanel:has(.chatMessages) .chatComposer::before,
+ .communityScreen .chatPanel:has(.chatMessages) .chatComposer::after{
+  content:none!important;
+  display:none!important;
+ }
+ .communityScreen .chatPanel:has(.chatMessages) .chatComposer input{
+  flex:1 1 auto!important;
+  width:0!important;
+  min-width:0!important;
+  height:54px!important;
+  box-sizing:border-box!important;
+  color:var(--text)!important;
+  background:var(--card2)!important;
+  border:1px solid var(--line)!important;
+  border-radius:16px!important;
+  opacity:1!important;
+ }
+ .communityScreen .chatPanel:has(.chatMessages) .chatComposer input::placeholder{
+  color:var(--muted)!important;
+  opacity:1!important;
+ }
+ .communityScreen .chatPanel:has(.chatMessages) .chatComposer button{
+  flex:0 0 54px!important;
+  width:54px!important;
+  height:54px!important;
+  color:#fff!important;
+  border:1px solid var(--line)!important;
+  border-radius:16px!important;
+ }
+ .communityScreen .chatPanel:has(.chatMessages) .chatMessages{
+  padding-bottom:180px!important;
+ }
+ .communityScreen .chatPanel:has(.chatComposer input:focus) .chatComposer{
+  bottom:calc(8px + env(safe-area-inset-bottom))!important;
+ }
+ .communityScreen .chatPanel:has(.chatComposer input:focus) .chatMessages{
+  padding-bottom:90px!important;
+ }
+}
+/* Keep message contrast predictable in both color schemes. */
+.communityScreen .chatPanel .chatBubble{
+ color:var(--text);
+}
+.communityScreen .chatPanel .chatBubble.mine{
+ background:var(--green)!important;
+ color:#153323!important;
+ border:0!important;
+}
+.communityScreen .chatPanel .chatBubble.theirs{
+ background:var(--card2)!important;
+ color:var(--text)!important;
+ border:1px solid var(--line)!important;
+}
+.communityScreen .chatPanel .chatBubble small{
+ color:inherit!important;
+ opacity:.82!important;
+}
+.communityScreen .chatPanel .chatHeader,
+.communityScreen .chatPanel .chatHeader b,
+.communityScreen .chatPanel .chatHeader small{
+ color:var(--text)!important;
+}
+.communityScreen .chatPanel .chatHeader small{
+ color:var(--muted)!important;
+}
+.communityScreen .chatPanel .chatComposer input{
+ color:var(--text)!important;
+ caret-color:var(--green)!important;
+}
