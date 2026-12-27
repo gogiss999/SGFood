@@ -2607,3 +2607,126 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed{
     z-index:10010!important;
   }
 }
+
+
+/* Definitive community-chat bottom layout.
+   Anchor the dock to the full app shell (not the shrinking Safari viewport),
+   keep the canvas continuous below it, and place the composer immediately above. */
+@supports selector(.app:has(.communityScreen)){
+  html:has(.app .communityScreen),
+  body:has(.app .communityScreen){
+    min-height:100%;
+    background:#f3ecdf!important;
+  }
+  body:has(.app:not(.light) .communityScreen){
+    background:#0d1712!important;
+  }
+  .app:has(.communityScreen){
+    position:fixed!important;
+    inset:0!important;
+    width:100%!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:hidden!important;
+    display:flex!important;
+    flex-direction:column!important;
+    padding:env(safe-area-inset-top) 0 0!important;
+    margin:0!important;
+    background:var(--bg)!important;
+  }
+  .app:has(.communityScreen) > main{
+    flex:1 1 0!important;
+    min-height:0!important;
+    height:0!important;
+    padding:0!important;
+    margin:0!important;
+    overflow:hidden!important;
+  }
+  .app:has(.communityScreen) .communityScreen{
+    height:100%!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  .app:has(.communityScreen) .chatPanel:has(> .chatHeader){
+    position:relative!important;
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:10px 14px 0!important;
+    overflow:hidden!important;
+    background:transparent!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+  .app:has(.communityScreen) .chatHeader{
+    flex:0 0 auto!important;
+    position:relative!important;
+    z-index:2!important;
+  }
+  .app:has(.communityScreen) .chatMessages{
+    flex:1 1 0!important;
+    min-height:0!important;
+    height:0!important;
+    padding:12px 2px 156px!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  .app:has(.communityScreen) .chatComposer{
+    position:absolute!important;
+    z-index:20!important;
+    left:14px!important;
+    right:14px!important;
+    bottom:88px!important;
+    display:flex!important;
+    align-items:center!important;
+    gap:10px!important;
+    width:auto!important;
+    margin:0!important;
+    padding:0!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  .app:has(.communityScreen) .chatComposer input{
+    flex:1 1 0!important;
+    width:0!important;
+    min-width:0!important;
+    height:52px!important;
+    min-height:52px!important;
+    font-size:16px!important;
+  }
+  .app:has(.communityScreen) .chatComposer button{
+    flex:0 0 52px!important;
+    width:52px!important;
+    height:52px!important;
+  }
+  .app:has(.communityScreen) > .bottomNav{
+    position:absolute!important;
+    z-index:30!important;
+    left:14px!important;
+    right:14px!important;
+    bottom:10px!important;
+    width:auto!important;
+    max-width:none!important;
+    min-height:72px!important;
+    margin:0!important;
+    transform:none!important;
+  }
+}
+@media(max-width:700px){
+  .app:has(.communityScreen) > .bottomNav{
+    left:14px!important;
+    right:14px!important;
+    bottom:10px!important;
+  }
+}
+body:has(.app.light .communityScreen){
+  background:#f3ecdf!important;
+}
