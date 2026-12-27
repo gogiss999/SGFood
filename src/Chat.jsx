@@ -260,7 +260,7 @@ export default function Chat({language='ru'}){
       <label>{ru?'Текст':'Text'}<input type="color" value={chatPrefs.appearance?.mineText||defaultChatColors.mineText} onChange={e=>updateChatColor('mineText',e.target.value)}/></label>
      </div>
      <div className="chatColorGroup">
-      <b>{ru?'Сообщения собеседника':"Сообщения собеседника"}</b>
+      <b>{ru?'Сообщения собеседника':"Other person's messages"}</b>
       <label>{ru?'Фон':'Background'}<input type="color" value={chatPrefs.appearance?.theirsBg||defaultChatColors.theirsBg} onChange={e=>updateChatColor('theirsBg',e.target.value)}/></label>
       <label>{ru?'Текст':'Text'}<input type="color" value={chatPrefs.appearance?.theirsText||defaultChatColors.theirsText} onChange={e=>updateChatColor('theirsText',e.target.value)}/></label>
      </div>
