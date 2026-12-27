@@ -25,17 +25,18 @@ export default function Chat({language='ru'}){
   const root=document.documentElement
   let chatInputFocused=false
   let raf=0
-  const isChatInput=(element)=>!!element?.matches?.('.chatComposer input, .chatSearch input')
+  const isChatInput=(element)=>!!element?.matches?.('.chatPanel input, .chatPanel textarea, .chatPanel [contenteditable="true"]')
   const update=()=>{
    cancelAnimationFrame(raf)
    raf=requestAnimationFrame(()=>{
     const activeIsChatInput=isChatInput(document.activeElement)
     if(activeIsChatInput)chatInputFocused=true
+    const visibleBottom=viewport.height+viewport.offsetTop
     const keyboardGap=Math.max(
-     window.innerHeight-viewport.height,
-     window.screen.height-viewport.height-viewport.offsetTop
+     window.innerHeight-visibleBottom,
+     window.screen.height-visibleBottom
     )
-    const keyboardOpen=chatInputFocused&&keyboardGap>170
+    const keyboardOpen=chatInputFocused&&keyboardGap>120
     root.style.setProperty('--sg-chat-viewport-height',Math.round(viewport.height)+'px')
     root.style.setProperty('--sg-chat-viewport-top',Math.round(viewport.offsetTop)+'px')
     document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
