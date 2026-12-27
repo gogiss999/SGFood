@@ -2442,3 +2442,51 @@ body:has(.app.light){
   background:linear-gradient(145deg,#f5efe5,#eee5d6)!important;
   color:#173b3d!important;
 }
+
+
+/* Final iPhone chat layout: keep the message list as the only scrolling region,
+   always land on the newest message, and dock the composer just above navigation. */
+.communityScreen .chatPanel:has(> .chatHeader){
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+.communityScreen .chatPanel:has(> .chatHeader) .chatMessages{
+  display:flex!important;
+  flex:1 1 0%!important;
+  min-height:0!important;
+  height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  justify-content:flex-start!important;
+  scroll-behavior:auto!important;
+  overflow-anchor:none!important;
+  padding:14px 2px 18px!important;
+}
+.communityScreen .chatPanel:has(> .chatHeader) .chatBubble{
+  flex:0 0 auto!important;
+}
+.chatComposerFixed{
+  bottom:96px!important;
+  z-index:10000!important;
+}
+body:has(.chatComposerFixed input:focus) .chatComposerFixed{
+  bottom:calc(var(--sg-chat-keyboard-inset,0px) + 8px)!important;
+}
+@media(max-width:700px){
+  .communityScreen .chatPanel:has(> .chatHeader){
+    height:calc(100dvh - 140px)!important;
+    max-height:calc(100dvh - 140px)!important;
+    padding-bottom:0!important;
+  }
+  .chatComposerFixed{
+    left:14px!important;
+    right:14px!important;
+    bottom:96px!important;
+    gap:10px!important;
+  }
+}
