@@ -22,29 +22,23 @@ export default function Chat({language='ru'}){
   const viewport=window.visualViewport
   if(!viewport)return
   const root=document.documentElement
-  const baselineHeight=Math.max(window.innerHeight,viewport.height)
   const update=()=>{
-   const focused=!!document.activeElement?.matches?.('.chatComposer input')
-   const keyboardOpen=focused&&viewport.height<baselineHeight-120
-   root.style.setProperty('--sg-chat-viewport-height',viewport.height+'px')
-   root.style.setProperty('--sg-chat-viewport-top',Math.max(0,viewport.offsetTop)+'px')
+   const focused=!!document.activeElement?.matches?.('.chatComposer input, .chatSearch input')
+   const keyboardOpen=focused&&viewport.height<window.innerHeight-120
+   const keyboardInset=keyboardOpen?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0
+   root.style.setProperty('--sg-chat-keyboard-inset',keyboardInset+'px')
    document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
   }
   update()
   viewport.addEventListener('resize',update)
   viewport.addEventListener('scroll',update)
-  const onFocusOut=()=>window.setTimeout(update,80)
   document.addEventListener('focusin',update)
-  document.addEventListener('focusout',onFocusOut)
-  window.addEventListener('resize',update)
+  document.addEventListener('focusout',()=>window.setTimeout(update,100))
   return()=>{
    viewport.removeEventListener('resize',update)
    viewport.removeEventListener('scroll',update)
    document.removeEventListener('focusin',update)
-   document.removeEventListener('focusout',onFocusOut)
-   window.removeEventListener('resize',update)
-   root.style.removeProperty('--sg-chat-viewport-height')
-   root.style.removeProperty('--sg-chat-viewport-top')
+   root.style.removeProperty('--sg-chat-keyboard-inset')
    document.body.classList.remove('sg-chat-keyboard-open')
   }
  },[])
