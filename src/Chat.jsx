@@ -22,11 +22,10 @@ export default function Chat({language='ru'}){
   if(!viewport)return
   const root=document.documentElement
   const update=()=>{
-   const focused=document.activeElement?.matches?.('.chatComposer input')
+   const focused=!!document.activeElement?.matches?.('.chatComposerFixed input')
    const inset=Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)
-   const keyboardOpen=focused&&inset>120
-   root.style.setProperty('--sg-chat-keyboard-inset',keyboardOpen?inset+'px':'0px')
-   document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
+   root.style.setProperty('--sg-chat-keyboard-inset',focused?inset+'px':'0px')
+   document.body.classList.toggle('sg-chat-keyboard-open',focused)
   }
   update()
   viewport.addEventListener('resize',update)
