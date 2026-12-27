@@ -2327,3 +2327,47 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed button{
     padding:14px 12px calc(105px + env(safe-area-inset-bottom))!important;
   }
 }
+
+
+/* Clean chat account settings: remove the pale glow and decorative effects. */
+.communityScreen .chatPanel:has(>.chatSettingsView),
+.communityScreen .chatPanel:has(>.chatSettingsView)::before,
+.communityScreen .chatPanel:has(>.chatSettingsView)::after,
+.communityScreen .chatSettingsView,
+.communityScreen .chatSettingsView::before,
+.communityScreen .chatSettingsView::after{
+  box-shadow:none!important;
+  filter:none!important;
+  text-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.communityScreen .chatPanel:has(>.chatSettingsView)::before,
+.communityScreen .chatPanel:has(>.chatSettingsView)::after,
+.communityScreen .chatSettingsView::before,
+.communityScreen .chatSettingsView::after{
+  content:none!important;
+  display:none!important;
+}
+.communityScreen .chatPanel:has(>.chatSettingsView){
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  padding-top:4px!important;
+  margin-top:0!important;
+}
+.communityScreen .chatPanel>.chatSettingsView{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  border-radius:20px!important;
+  outline:0!important;
+  filter:none!important;
+}
+.app.light .communityScreen .chatPanel>.chatSettingsView{
+  background:#f3eadc!important;
+  border-color:#dfd2bf!important;
+}
+.app:not(.light) .communityScreen .chatPanel>.chatSettingsView{
+  background:#1b3025!important;
+  border-color:#536e5d!important;
+}
