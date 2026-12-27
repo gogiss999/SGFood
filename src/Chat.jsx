@@ -19,7 +19,7 @@ export default function Chat({language='ru'}){
  const say=(r,e)=>setNotice(ru?r:e)
  useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[]})}catch{setChatPrefs({pinned:[],muted:[]})}},[session?.user?.id])
  function saveChatPrefs(next){setChatPrefs(next);try{localStorage.setItem('sgfood-chat-prefs-'+session.user.id,JSON.stringify(next))}catch{}}
- function beginLongPress(chat){longPressed.current=false;setPressingId(chat.id);pressTimer.current=window.setTimeout(()=>{longPressed.current=true;setPressingId(null);setChatOptions(chat)},2500)}
+ function beginLongPress(chat){longPressed.current=false;setPressingId(chat.id);pressTimer.current=window.setTimeout(()=>{longPressed.current=true;setPressingId(null);setChatOptions(chat)},1000)}
  function cancelLongPress(){if(pressTimer.current)window.clearTimeout(pressTimer.current);pressTimer.current=null;setPressingId(null)}
  function openChatFromList(chat){if(longPressed.current){longPressed.current=false;return}setActive(chat);setFriendsOpen(false)}
  async function removeChat(chat){const {error}=await supabase.from('conversation_members').delete().eq('conversation_id',chat.id).eq('user_id',session.user.id);if(error){say(error.message,'Could not remove chat');return}setChatOptions(null);if(active?.id===chat.id){setActive(null);setMessages([])}await loadConversations();say('Чат удалён из твоего списка. История у собеседника сохранится.','Chat removed from your list. The other participant keeps their history.')}
@@ -43,7 +43,7 @@ export default function Chat({language='ru'}){
   })()
   return()=>{alive=false}
  },[session])
- useEffect(()=>{if(!session)return;const channel=supabase.channel('chat-notifications-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const message=payload.new;if(message.sender_id===session.user.id||chatPrefs.muted.includes(message.conversation_id))return;if('Notification'in window&&Notification.permission==='granted'){const notification=new Notification('SGFood · Новое сообщение',{body:message.body,tag:'sgfood-chat-'+message.conversation_id});notification.onclick=()=>{window.focus();notification.close()}}loadConversations()}).subscribe();return()=>{supabase.removeChannel(channel)}},[session,chatPrefs.muted]);
+ useEffect(()=>{if(!session)return;const channel=supabase.channel('chat-notifications-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{const message=payload.new;if(message.sender_id===session.user.id||chatPrefs.muted.includes(message.conversation_id))return;if('Notification'in window&&Notification.permission==='granted'){const {data:sender}=await supabase.from('profiles').select('username').eq('id',message.sender_id).maybeSingle();const nickname=sender?.username||'Пользователь';const notification=new Notification('SGFood • Новое сообщение',{body:`От «${nickname}»\n${message.body}`,tag:'sgfood-chat-'+message.conversation_id});notification.onclick=()=>{window.focus();notification.close()}}loadConversations()}).subscribe();return()=>{supabase.removeChannel(channel)}},[session,chatPrefs.muted]);
  async function loadConversations(userId=session?.user?.id,alive=true){
   if(!userId)return
   const {data:mine,error}=await supabase.from('conversation_members').select('conversation_id').eq('user_id',userId)
