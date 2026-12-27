@@ -92,7 +92,7 @@ export default function MusicPlayer({language='ru',user}){
     setDuration(audio.duration)
     setProgress(audio.currentTime)
    }
-   if(audioEnabled&&playback.is_playing)audio.play().catch(()=>setNotice(ru?'Нажми «Включить звук» на этом устройстве':'Tap “Enable sound” on this device'))
+   if(audioEnabled&&playback.is_playing)audio.play().catch(()=>{setAudioEnabled(false);setNotice(ru?'Нажми «Включить звук» на этом устройстве':'Tap “Enable sound” on this device')})
    else audio.pause()
   }
   if(audio.src!==signedUrl){audio.src=signedUrl;audio.load()}
@@ -152,7 +152,7 @@ export default function MusicPlayer({language='ru',user}){
   const target=currentPosition(playbackRef.current)/1000
   const start=()=>{
    if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Math.min(target,Math.max(0,audio.duration-0.15))
-   if(playbackRef.current?.is_playing)audio.play().catch(()=>setNotice(ru?'Разреши воспроизведение звука в браузере':'Allow audio playback in your browser'))
+   if(playbackRef.current?.is_playing)audio.play().catch(()=>{setAudioEnabled(false);setNotice(ru?'Разреши воспроизведение звука в браузере':'Allow audio playback in your browser')})
    else{
     audio.muted=true
     const unlock=audio.play()
