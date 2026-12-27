@@ -15,7 +15,7 @@ export default function Chat({language='ru'}){
  const [mode,setMode]=useState('login'),[query,setQuery]=useState(''),[results,setResults]=useState([])
  const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
  const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[appearanceDraft,setAppearanceDraft]=useState({}),[pressingId,setPressingId]=useState(null)
- const pressTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null),wasAtBottomRef=useRef(true)
+ const pressTimer=useRef(null),noticeTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null),wasAtBottomRef=useRef(true)
  const lightTheme=typeof document!=='undefined'&&document.querySelector('.app')?.classList.contains('light')
  const defaultChatColors=lightTheme?{mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'}:{mineBg:'#a9dfb6',mineText:'#173b2a',theirsBg:'#294235',theirsText:'#f2f5ee'}
  useEffect(()=>{
@@ -45,7 +45,8 @@ export default function Chat({language='ru'}){
    document.body.classList.remove('sg-chat-keyboard-open')
   }
  },[])
- const say=(r,e)=>setNotice(ru?r:e)
+ const say=(r,e)=>{if(noticeTimer.current)window.clearTimeout(noticeTimer.current);setNotice(ru?r:e);noticeTimer.current=window.setTimeout(()=>setNotice(''),2000)}
+ useEffect(()=>()=>{if(noticeTimer.current)window.clearTimeout(noticeTimer.current)},[])
  useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[],appearance:saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{}})}catch{setChatPrefs({pinned:[],muted:[],appearance:{}})}},[session?.user?.id])
  function saveChatPrefs(next){setChatPrefs(next);try{localStorage.setItem('sgfood-chat-prefs-'+session.user.id,JSON.stringify(next))}catch{}}
  function updateChatColor(key,value){setAppearanceDraft(current=>({...current,[key]:value}))}
