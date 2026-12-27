@@ -15,7 +15,7 @@ export default function Chat({language='ru'}){
  const [mode,setMode]=useState('login'),[query,setQuery]=useState(''),[results,setResults]=useState([])
  const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
  const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[appearanceDraft,setAppearanceDraft]=useState({}),[pressingId,setPressingId]=useState(null)
- const pressTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null)
+ const pressTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null),wasAtBottomRef=useRef(true)
  const lightTheme=typeof document!=='undefined'&&document.querySelector('.app')?.classList.contains('light')
  const defaultChatColors=lightTheme?{mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'}:{mineBg:'#a9dfb6',mineText:'#173b2a',theirsBg:'#294235',theirsText:'#f2f5ee'}
  useEffect(()=>{
@@ -101,6 +101,7 @@ export default function Chat({language='ru'}){
  useEffect(()=>{
   if(!active||!session)return
   let alive=true
+  wasAtBottomRef.current=true
   setMessages([])
   const load=async()=>{
    const {data,error}=await supabase.from('messages').select('id,conversation_id,sender_id,body,created_at').eq('conversation_id',active.id).order('created_at',{ascending:false}).limit(200)
@@ -114,7 +115,7 @@ export default function Chat({language='ru'}){
   return()=>{alive=false;supabase.removeChannel(channel)}
  },[active?.id,session,chatPrefs.muted])
  useLayoutEffect(()=>{
-  if(!active)return
+  if(!active||!wasAtBottomRef.current)return
   const el=messagesRef.current
   if(!el)return
   let frame1=0,frame2=0
@@ -269,7 +270,7 @@ export default function Chat({language='ru'}){
  return <section className="chatPanel" style={{'--sg-chat-mine-bg':chatPrefs.appearance?.mineBg||undefined,'--sg-chat-mine-text':chatPrefs.appearance?.mineText||undefined,'--sg-chat-theirs-bg':chatPrefs.appearance?.theirsBg||undefined,'--sg-chat-theirs-text':chatPrefs.appearance?.theirsText||undefined}}>
   {active?<>
    <div className="chatHeader"><button className="chatBack" onClick={()=>setActive(null)}><ArrowLeft size={18}/></button><Avatar url={active.person?.avatar_url}/><div><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>@{active.person?.username||''}</small></div></div>
-   <div className="chatMessages" ref={messagesRef}>{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
+   <div className="chatMessages" ref={messagesRef} onScroll={e=>{const node=e.currentTarget;wasAtBottomRef.current=node.scrollHeight-node.scrollTop-node.clientHeight<80}}>{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
    <form className="chatComposer" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>
   </>:<>
    <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setAppearanceDraft({...defaultChatColors,...(chatPrefs.appearance||{})});setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
