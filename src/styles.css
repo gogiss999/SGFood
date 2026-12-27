@@ -2389,3 +2389,22 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed button{
     padding-right:12px!important;
   }
 }
+
+
+/* User-selected chat colors must override the light/dark theme defaults. */
+.app.light .communityScreen .chatPanel .chatBubble.mine,
+.app:not(.light) .communityScreen .chatPanel .chatBubble.mine{
+  background:var(--sg-chat-mine-bg)!important;
+  color:var(--sg-chat-mine-text)!important;
+}
+.app.light .communityScreen .chatPanel .chatBubble.theirs,
+.app:not(.light) .communityScreen .chatPanel .chatBubble.theirs{
+  background:var(--sg-chat-theirs-bg)!important;
+  color:var(--sg-chat-theirs-text)!important;
+}
+.app.light .communityScreen .chatPanel .chatBubble.mine *,
+.app.light .communityScreen .chatPanel .chatBubble.theirs *,
+.app:not(.light) .communityScreen .chatPanel .chatBubble.mine *,
+.app:not(.light) .communityScreen .chatPanel .chatBubble.theirs *{
+  color:inherit!important;
+}
