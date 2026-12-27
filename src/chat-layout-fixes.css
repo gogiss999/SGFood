@@ -1,0 +1,23 @@
+/* iPhone layout corrections: equal outer dock margins and matching light keyboard canvas. */
+@media (max-width: 700px) {
+  .bottomNav {
+    left: 14px !important;
+    right: 14px !important;
+    bottom: 14px !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Safari exposes the area behind the on-screen keyboard from html/body.
+   Keep it identical to SGFood's warm light-theme canvas, without a gradient. */
+html:has(.app.light),
+body:has(.app.light),
+#root:has(.app.light) {
+  background: #f3ecdf !important;
+  background-color: #f3ecdf !important;
+  background-image: none !important;
+}
