@@ -64,13 +64,13 @@
   z-index:2!important;
   background:var(--bg)!important;
 }
-.app:has(.communityScreen) .chatList,
-.app:has(.communityScreen) .chatSettingsView,
 .app:has(.communityScreen) .chatSearch,
 .app:has(.communityScreen) .chatResults{
   flex:0 0 auto!important;
 }
-.app:has(.communityScreen) .chatList{
+.app:has(.communityScreen) .chatList,
+.app:has(.communityScreen) .chatSettingsView{
+  flex:1 1 0!important;
   min-height:0!important;
   overflow-y:auto!important;
   overscroll-behavior:contain!important;
@@ -121,7 +121,7 @@
   position:fixed!important;
   left:14px!important;
   right:14px!important;
-  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  bottom:0!important;
   z-index:10030!important;
   width:auto!important;
   max-width:none!important;
