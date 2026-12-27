@@ -158,6 +158,42 @@ export default function Chat({language='ru'}){
    window.clearTimeout(settle)
   }
  },[active?.id,messages.length])
+
+ // Keep the newest message visible whenever iOS changes the usable viewport
+ // (keyboard opening/closing, browser chrome changes, or device rotation).
+ useEffect(()=>{
+  if(!active)return
+  const viewport=window.visualViewport
+  let frame1=0,frame2=0,settle=0
+  const scrollToLatest=()=>{
+   const node=messagesRef.current
+   if(node)node.scrollTo({top:node.scrollHeight,behavior:'auto'})
+  }
+  const scheduleLatest=()=>{
+   cancelAnimationFrame(frame1)
+   cancelAnimationFrame(frame2)
+   window.clearTimeout(settle)
+   frame1=requestAnimationFrame(()=>{
+    scrollToLatest()
+    frame2=requestAnimationFrame(scrollToLatest)
+   })
+   settle=window.setTimeout(scrollToLatest,180)
+  }
+  viewport?.addEventListener('resize',scheduleLatest)
+  viewport?.addEventListener('scroll',scheduleLatest)
+  window.addEventListener('resize',scheduleLatest)
+  window.addEventListener('orientationchange',scheduleLatest)
+  scheduleLatest()
+  return()=>{
+   cancelAnimationFrame(frame1)
+   cancelAnimationFrame(frame2)
+   window.clearTimeout(settle)
+   viewport?.removeEventListener('resize',scheduleLatest)
+   viewport?.removeEventListener('scroll',scheduleLatest)
+   window.removeEventListener('resize',scheduleLatest)
+   window.removeEventListener('orientationchange',scheduleLatest)
+  }
+ },[active?.id])
  async function authenticate(e){
   e.preventDefault();setBusy(true);setNotice('')
   try{
