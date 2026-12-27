@@ -2140,3 +2140,22 @@ body:has(.app:not(.light)) .chatComposerFixed input{
   border-color:#587362!important;
 }
 @media(prefers-reduced-motion:reduce){.chatComposerFixed{transition:none!important}}
+
+
+/* iOS chat keyboard mode: hide the dock and anchor the composer to the keyboard edge.
+   The composer is portaled to body, so keyboard state is exposed as a body class. */
+body.sg-chat-keyboard-open .bottomNav{
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  transform:translateY(12px)!important;
+}
+body.sg-chat-keyboard-open .chatComposerFixed{
+  bottom:calc(var(--sg-chat-keyboard-inset,0px) + 8px)!important;
+  transition:bottom .12s ease-out!important;
+}
+body.sg-chat-keyboard-open .chatComposerFixed input,
+body.sg-chat-keyboard-open .chatComposerFixed button{
+  position:relative!important;
+  z-index:1001!important;
+}
