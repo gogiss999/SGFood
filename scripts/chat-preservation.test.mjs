@@ -15,8 +15,8 @@ const chat = await readFile(
   'utf8'
 )
 
-const compactMigration = migration.replace(/\\s+/g, ' ')
-const compactDeleteAccount = deleteAccount.replace(/\\s+/g, '')
+const compactMigration = migration.replace(/\s+/g, ' ')
+const compactDeleteAccount = deleteAccount.replace(/\s+/g, '')
 
 test('message authors are preserved as historical sender IDs', () => {
   assert.ok(compactMigration.includes('ALTER TABLE public.messages DROP CONSTRAINT IF EXISTS messages_sender_id_fkey'))
