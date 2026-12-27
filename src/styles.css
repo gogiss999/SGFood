@@ -1862,3 +1862,40 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   content:none!important;
   display:none!important;
 }
+
+
+/* SGFood shared community music player */
+.sgMusicPlayer{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card2);display:grid;gap:10px;min-width:0}
+.sgMusicMain{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.sgMusicIdentity{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.sgMusicIcon{width:36px;height:36px;flex:0 0 36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--green) 15%,var(--card));color:var(--green)}
+.sgMusicIdentity>div{display:grid;gap:2px;min-width:0}
+.sgMusicIdentity small{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--green)}
+.sgMusicIdentity b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgMusicIdentity span:last-child{font-size:10px;color:var(--muted)}
+.sgMusicControls{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.sgMusicControls button,.sgMusicPlaylistHeading button,.sgMusicDelete{width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--text);display:grid;place-items:center;padding:0}
+.sgMusicControls button:disabled{opacity:.35}
+.sgMusicControls .sgMusicPlay{width:38px;height:38px;background:var(--green);color:#fff;border-radius:13px}
+.sgMusicProgress{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sgMusicProgress input{flex:1;min-width:0;height:4px;accent-color:var(--green)}
+.sgMusicActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sgMusicActions>button,.sgMusicActionButton{min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:10px;font-weight:650;cursor:pointer;position:relative}
+.sgMusicActions>button.active{border-color:var(--green);color:var(--green)}
+.sgMusicActions button:disabled,.sgMusicActionButton:has(input:disabled){opacity:.5}
+.sgMusicActionButton input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sgMusicQuota{margin-left:auto;font-size:9px;color:var(--muted);white-space:nowrap}
+.sgMusicPlaylist{display:grid;gap:5px;padding-top:8px;border-top:1px solid var(--line)}
+.sgMusicPlaylistHeading{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.sgMusicPlaylist>p{margin:4px 0;color:var(--muted);font-size:11px}
+.sgMusicTrack{display:flex;align-items:center;gap:4px;min-width:0;border-radius:10px;background:var(--card);padding:3px 5px}
+.sgMusicTrack.current{outline:1px solid color-mix(in srgb,var(--green) 55%,transparent)}
+.sgMusicTrackSelect{display:flex;align-items:center;gap:8px;min-width:0;flex:1;border:0;background:transparent;color:var(--text);text-align:left;padding:6px 4px;font:inherit}
+.sgMusicTrackSelect span{font-size:10px;color:var(--muted)}
+.sgMusicTrackSelect b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.sgMusicTrackSelect small{font-size:9px;color:var(--muted);white-space:nowrap}
+.sgMusicDelete{color:#c45c50;flex:0 0 30px}
+.sgMusicNotice{margin:0;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--green) 10%,var(--card));font-size:10px;color:var(--text);overflow-wrap:anywhere}
+@media(max-width:390px){.sgMusicPlayer{padding:10px}.sgMusicActions{gap:5px}.sgMusicActions>button,.sgMusicActionButton{font-size:9px;padding:6px 7px}.sgMusicQuota{width:100%;margin-left:0}}
+
+.sgMusicLegal{font-size:9px;color:var(--muted);line-height:1.35}

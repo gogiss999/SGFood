@@ -1,5 +1,6 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {supabase} from './supabase'
+import MusicPlayer from './MusicPlayer'
 import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX,Settings,X,Users,Pin,BellOff,Bell,Trash} from 'lucide-react'
 
 function Avatar({url,size=38}){
@@ -266,6 +267,7 @@ export default function Chat({language='ru'}){
   {notice&&<p className="chatNotice">{notice}</p>}
  </section>
  return <section className="chatPanel" style={{'--sg-chat-mine-bg':chatPrefs.appearance?.mineBg||undefined,'--sg-chat-mine-text':chatPrefs.appearance?.mineText||undefined,'--sg-chat-theirs-bg':chatPrefs.appearance?.theirsBg||undefined,'--sg-chat-theirs-text':chatPrefs.appearance?.theirsText||undefined}}>
+  <MusicPlayer language={language} user={session.user}/>
   {active?<>
    <div className="chatHeader"><button className="chatBack" onClick={()=>setActive(null)}><ArrowLeft size={18}/></button><Avatar url={active.person?.avatar_url}/><div><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>@{active.person?.username||''}</small></div></div>
    <div className="chatMessages" ref={messagesRef} onScroll={e=>{const node=e.currentTarget;wasAtBottomRef.current=node.scrollHeight-node.scrollTop-node.clientHeight<80}}>{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
