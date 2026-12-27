@@ -2408,3 +2408,21 @@ body:has(.chatComposerFixed input:focus) .chatComposerFixed button{
 .app:not(.light) .communityScreen .chatPanel .chatBubble.theirs *{
   color:inherit!important;
 }
+
+
+/* iOS keyboard alignment + correct light-theme canvas behind the keyboard. */
+html:has(.app.light),
+body:has(.app.light){
+  background:#f1f4ec!important;
+  color:#172b20!important;
+}
+body:has(.app.light) .chatComposerFixed{
+  color:#21484a!important;
+}
+@media(max-width:520px){
+  /* The visual viewport inset already accounts for the keyboard. Do not add
+     the iPhone home-indicator safe area a second time while the keyboard is open. */
+  body:has(.chatComposerFixed input:focus) .chatComposerFixed{
+    bottom:calc(var(--sg-chat-keyboard-inset,0px) + 8px)!important;
+  }
+}
