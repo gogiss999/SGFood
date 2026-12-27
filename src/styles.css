@@ -1897,3 +1897,5 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
 .sgMusicDelete{color:#c45c50;flex:0 0 30px}
 .sgMusicNotice{margin:0;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--green) 10%,var(--card));font-size:10px;color:var(--text);overflow-wrap:anywhere}
 @media(max-width:390px){.sgMusicPlayer{padding:10px}.sgMusicActions{gap:5px}.sgMusicActions>button,.sgMusicActionButton{font-size:9px;padding:6px 7px}.sgMusicQuota{width:100%;margin-left:0}}
+
+.sgMusicLegal{font-size:9px;color:var(--muted);line-height:1.35}
