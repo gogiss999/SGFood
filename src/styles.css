@@ -1828,3 +1828,20 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   background:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* Community chat: keep the messages heading on the app's normal surface.
+   Some global panel/header treatments were leaking a dark rectangle behind this row. */
+.app.chat-tab-active .chatPanel > .chatTitleRow{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  isolation:isolate;
+}
+.app.chat-tab-active .chatPanel > .chatTitleRow::before,
+.app.chat-tab-active .chatPanel > .chatTitleRow::after{
+  content:none!important;
+  display:none!important;
+}
