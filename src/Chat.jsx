@@ -15,7 +15,7 @@ export default function Chat({language='ru'}){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('')
  const [mode,setMode]=useState('login'),[query,setQuery]=useState(''),[results,setResults]=useState([])
  const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
- const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[pressingId,setPressingId]=useState(null)
+ const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[appearanceDraft,setAppearanceDraft]=useState({}),[pressingId,setPressingId]=useState(null)
  const pressTimer=useRef(null),longPressed=useRef(false)
  const lightTheme=typeof document!=='undefined'&&document.querySelector('.app')?.classList.contains('light')
  const defaultChatColors=lightTheme?{mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'}:{mineBg:'#a9dfb6',mineText:'#173b2a',theirsBg:'#294235',theirsText:'#f2f5ee'}
@@ -49,9 +49,10 @@ export default function Chat({language='ru'}){
  const say=(r,e)=>setNotice(ru?r:e)
  useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[],appearance:saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{}})}catch{setChatPrefs({pinned:[],muted:[],appearance:{}})}},[session?.user?.id])
  function saveChatPrefs(next){setChatPrefs(next);try{localStorage.setItem('sgfood-chat-prefs-'+session.user.id,JSON.stringify(next))}catch{}}
- function updateChatColor(key,value){saveChatPrefs({...chatPrefs,appearance:{...(chatPrefs.appearance||{}),[key]:value}})}
- function applyChatPalette(palette){saveChatPrefs({...chatPrefs,appearance:{...palette}})}
- function resetChatColors(){saveChatPrefs({...chatPrefs,appearance:{}});say('Цвета сообщений восстановлены.','Message colors restored.')}
+ function updateChatColor(key,value){setAppearanceDraft(current=>({...current,[key]:value}))}
+ function applyChatPalette(palette){setAppearanceDraft({...palette})}
+ function saveChatAppearance(){saveChatPrefs({...chatPrefs,appearance:{...appearanceDraft}});say('Оформление сообщений сохранено.','Message appearance saved.')}
+ function resetChatColors(){setAppearanceDraft({...defaultChatColors});say('Выбраны стандартные цвета. Нажми «Сохранить цвета».','Default colors selected. Tap “Save colors”.')}
  function beginLongPress(chat){longPressed.current=false;setPressingId(chat.id);pressTimer.current=window.setTimeout(()=>{longPressed.current=true;setPressingId(null);setChatOptions(chat)},600)}
  function cancelLongPress(){if(pressTimer.current)window.clearTimeout(pressTimer.current);pressTimer.current=null;setPressingId(null)}
  function openChatFromList(chat){if(longPressed.current){longPressed.current=false;return}setActive(chat);setFriendsOpen(false)}
@@ -70,7 +71,7 @@ export default function Chat({language='ru'}){
   ;(async()=>{
    setLoading(true)
    const {data:p}=await supabase.from('profiles').select('id,username,display_name,avatar_url').eq('id',session.user.id).maybeSingle()
-   if(alive)setProfile(p)
+   if(alive){setProfile(p);try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setAppearanceDraft(saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{})}catch{setAppearanceDraft({})}}
    await loadConversations(session.user.id,alive)
    if(alive)setLoading(false)
   })()
@@ -241,7 +242,7 @@ export default function Chat({language='ru'}){
    <div className="chatMessages">{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
    {createPortal(<form className="chatComposer chatComposerFixed" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>,document.body)}
   </>:<>
-   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
+   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setAppearanceDraft({...defaultChatColors,...(chatPrefs.appearance||{})});setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
    {chatOptions?<div className="chatSettingsView chatConversationSettings"><div className="chatSettingsHeading"><div><h3>{ru?'Настройки переписки':'Conversation settings'}</h3><small>{chatOptions.person?.display_name||chatOptions.person?.username}</small></div><button className="chatIconButton" onClick={()=>setChatOptions(null)}><X size={18}/></button></div><button className="chatSettingsButton" onClick={()=>togglePinned(chatOptions)}><Pin size={17}/>{chatPrefs.pinned.includes(chatOptions.id)?(ru?'Открепить чат':'Unpin chat'):(ru?'Закрепить чат':'Pin chat')}</button><button className="chatSettingsButton" onClick={()=>toggleMuted(chatOptions)}>{chatPrefs.muted.includes(chatOptions.id)?<Bell size={17}/>:<BellOff size={17}/>}{chatPrefs.muted.includes(chatOptions.id)?(ru?'Включить уведомления':'Enable notifications'):(ru?'Отключить уведомления':'Mute notifications')}</button><button className="chatSettingsButton danger" onClick={()=>removeChat(chatOptions)}><Trash size={17}/>{ru?'Удалить чат и убрать из друзей':'Delete chat and remove friend'}</button><small className="chatSettingsHint">{ru?'Чат исчезнет только из твоего списка. История у собеседника сохранится.':'The chat is removed only from your list. The other participant keeps their history.'}</small></div>:settingsOpen?<div className="chatSettingsView">
     <div className="chatSettingsHeading"><div><h3>{ru?'Настройки аккаунта':'Account settings'}</h3><small>{ru?'Профиль сообщества SGFood':'SGFood community profile'}</small></div><button className="chatIconButton" onClick={()=>setSettingsOpen(false)} aria-label={ru?'Закрыть настройки':'Close settings'}><X size={18}/></button></div>
     <div className="chatAccount">
@@ -254,7 +255,7 @@ export default function Chat({language='ru'}){
      <button type="submit" className="chatSettingsButton" disabled={savingProfile||busy}>{savingProfile?(ru?'Сохраняем…':'Saving…'):(ru?'Сохранить никнейм':'Save username')}</button>
     </form>
     <div className="chatAppearance">
-     <div className="chatAppearanceHeading"><b>{ru?'Оформление сообщений':'Message appearance'}</b><small>{ru?'Цвета применяются сразу и сохраняются для этого аккаунта.':'Changes apply instantly and are saved for this account.'}</small></div>
+     <div className="chatAppearanceHeading"><b>{ru?'Оформление сообщений':'Message appearance'}</b><small>{ru?'Выбери цвета и нажми кнопку сохранения.':'Choose your colors, then tap Save.'}</small></div>
      <div className="chatPalettePresets">
       <button type="button" onClick={()=>applyChatPalette(defaultChatColors)}>{ru?'Стандартная':'Default'}</button>
       <button type="button" onClick={()=>applyChatPalette({mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'})}>{ru?'Тёплая':'Warm'}</button>
@@ -262,15 +263,15 @@ export default function Chat({language='ru'}){
      </div>
      <div className="chatColorGroup">
       <b>{ru?'Мои сообщения':'My messages'}</b>
-      <label>{ru?'Фон':'Background'}<input type="color" value={chatPrefs.appearance?.mineBg||defaultChatColors.mineBg} onChange={e=>updateChatColor('mineBg',e.target.value)}/></label>
-      <label>{ru?'Текст':'Text'}<input type="color" value={chatPrefs.appearance?.mineText||defaultChatColors.mineText} onChange={e=>updateChatColor('mineText',e.target.value)}/></label>
+      <label>{ru?'Фон':'Background'}<input type="color" value={appearanceDraft.mineBg||defaultChatColors.mineBg} onChange={e=>updateChatColor('mineBg',e.target.value)}/></label>
+      <label>{ru?'Текст':'Text'}<input type="color" value={appearanceDraft.mineText||defaultChatColors.mineText} onChange={e=>updateChatColor('mineText',e.target.value)}/></label>
      </div>
      <div className="chatColorGroup">
       <b>{ru?'Сообщения собеседника':"Other person's messages"}</b>
-      <label>{ru?'Фон':'Background'}<input type="color" value={chatPrefs.appearance?.theirsBg||defaultChatColors.theirsBg} onChange={e=>updateChatColor('theirsBg',e.target.value)}/></label>
-      <label>{ru?'Текст':'Text'}<input type="color" value={chatPrefs.appearance?.theirsText||defaultChatColors.theirsText} onChange={e=>updateChatColor('theirsText',e.target.value)}/></label>
+      <label>{ru?'Фон':'Background'}<input type="color" value={appearanceDraft.theirsBg||defaultChatColors.theirsBg} onChange={e=>updateChatColor('theirsBg',e.target.value)}/></label>
+      <label>{ru?'Текст':'Text'}<input type="color" value={appearanceDraft.theirsText||defaultChatColors.theirsText} onChange={e=>updateChatColor('theirsText',e.target.value)}/></label>
      </div>
-     <button type="button" className="chatSettingsButton" onClick={resetChatColors}>{ru?'Сбросить цвета':'Reset colors'}</button>
+     <div className="chatAppearanceActions"><button type="button" className="chatSettingsButton" onClick={resetChatColors}>{ru?'Стандартные цвета':'Default colors'}</button><button type="button" className="chatSettingsButton chatAppearanceSave" onClick={saveChatAppearance}>{ru?'Сохранить цвета':'Save colors'}</button></div>
     </div>
     <div className="chatSettingsActions">
      <button className="chatSettingsButton" onClick={enableChatNotifications}><Bell size={17}/>{ru?'Разрешить уведомления о сообщениях':'Enable message notifications'}</button>
