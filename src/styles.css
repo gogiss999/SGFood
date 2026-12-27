@@ -1736,3 +1736,31 @@ h1 em,.hello h1 em{color:#0b7778;font-style:normal}
   background:var(--card);
  }
 }
+
+
+/* iPhone keyboard mode: hide the app dock and let the conversation fill
+   the reduced visual viewport, keeping the composer at the bottom. */
+@media(max-width:520px){
+ .app:has(.communityScreen .chatComposer input:focus){
+  padding-bottom:0!important;
+ }
+ .app:has(.communityScreen .chatComposer input:focus) .bottomNav{
+  display:none!important;
+ }
+ .app:has(.communityScreen .chatComposer input:focus) main{
+  padding-bottom:0!important;
+ }
+ .communityScreen .chatPanel:has(.chatComposer input:focus){
+  height:calc(100dvh - 94px)!important;
+  min-height:calc(100dvh - 94px)!important;
+  margin-bottom:0!important;
+ }
+ .communityScreen .chatPanel:has(.chatComposer input:focus) .chatMessages{
+  min-height:0!important;
+  overflow-y:auto!important;
+ }
+ .communityScreen .chatComposer{
+  margin-bottom:0!important;
+  padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
+ }
+}
