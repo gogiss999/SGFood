@@ -2090,7 +2090,11 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
   width:100%!important;
 }
 body.sg-chat-keyboard-open .app.chat-tab-active .chatMessages{
+  flex:1 1 0!important;
+  min-height:0!important;
+  max-height:none!important;
   scroll-padding-bottom:12px;
+  overflow-anchor:none;
   -webkit-overflow-scrolling:touch;
 }
 body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer input{
