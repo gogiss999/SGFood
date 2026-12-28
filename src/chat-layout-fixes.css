@@ -389,3 +389,71 @@ body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) .chatPanelHasConv
 @media (min-width: 700px) {
   .app > .bottomNav { width: min(560px, calc(100% - 32px)); }
 }
+
+
+/* Restore the original community inbox toolbar and the unboxed dock selection.
+   Keep the title flexible while the three action buttons remain in one row. */
+.app.chat-tab-active .chatPanel > .chatTitleRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 0 2px;
+}
+.app.chat-tab-active .chatPanel > .chatTitleRow > div:first-child {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+.app.chat-tab-active .chatPanel > .chatTitleRow h2 {
+  margin: 0;
+  line-height: 1.15;
+}
+.app.chat-tab-active .chatPanel > .chatTitleRow > .chatIconButton {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+}
+.app.chat-tab-active .chatPanel > .chatSearch,
+.app.chat-tab-active .chatPanel > .chatList {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+/* The selected dock item is indicated by its icon and label only.
+   Explicitly clear older community-specific button and SVG backgrounds. */
+.app.chat-tab-active > .bottomNav button,
+.app.chat-tab-active > .bottomNav button.active,
+.app.chat-tab-active > .bottomNav button[data-tab="community"],
+.app.chat-tab-active > .bottomNav button[data-tab="community"].active {
+  background: transparent !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.app.chat-tab-active > .bottomNav button.active svg,
+.app.chat-tab-active > .bottomNav button[data-tab="community"] svg {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.app.chat-tab-active > .bottomNav button.active {
+  color: var(--green) !important;
+  font-weight: 800;
+}
