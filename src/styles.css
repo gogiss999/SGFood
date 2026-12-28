@@ -2537,7 +2537,10 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
   max-width:calc(100vw - 32px);
   margin:0;
 }
-body.sg-chat-keyboard-open .app .chatPanel.chatPanelHasConversation{
+/* Track the visible viewport continuously, not only while the keyboard
+   is open. Safari changes VisualViewport during keyboard animation and
+   browser-chrome transitions; the whole conversation follows that viewport. */
+.app .chatPanel.chatPanelHasConversation{
   top:var(--sg-chat-viewport-top,0px)!important;
   height:var(--sg-chat-viewport-height,100dvh)!important;
   max-height:var(--sg-chat-viewport-height,100dvh)!important;
@@ -2550,38 +2553,46 @@ body.sg-chat-keyboard-open .chatPanelHasConversation .chatComposer{
 }
 
 
-/* Keep the fullscreen composer anchored to the actual bottom edge.
-   The message list scrolls behind its reserved space instead of leaving
-   a large flex-layout gap below the composer on mobile Safari. */
+/* Fullscreen conversation uses a strict flex column instead of absolute
+   composer positioning. The composer is the last flex item, so it cannot
+   drift with a stale containing-block height on iOS Safari.
+   The visible viewport's bottom inset is exactly 14 CSS px. */
 .chatConversationFullscreen{
   position:relative!important;
-  height:100%!important;
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  height:auto!important;
   min-height:0!important;
-  padding-top:env(safe-area-inset-top)!important;
-  padding-bottom:0!important;
+  padding:env(safe-area-inset-top) 0 14px!important;
+  overflow:hidden!important;
 }
 .chatPanelHasConversation .chatMessages{
-  flex:1 1 auto!important;
+  flex:1 1 0!important;
   min-height:0!important;
-  padding-bottom:88px!important;
+  padding-bottom:14px!important;
 }
 .chatPanelHasConversation .chatComposer{
-  position:absolute!important;
-  left:0!important;
-  right:0!important;
-  bottom:max(12px,env(safe-area-inset-bottom))!important;
+  position:relative!important;
+  inset:auto!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
   z-index:5!important;
+  flex:0 0 auto!important;
   width:100%!important;
   box-sizing:border-box!important;
   margin:0!important;
-  padding:8px 13px!important;
+  padding:8px 13px 0!important;
   border-top:0!important;
 }
 body.sg-chat-keyboard-open .chatConversationFullscreen{
   padding-top:env(safe-area-inset-top)!important;
-  padding-bottom:0!important;
+  padding-bottom:14px!important;
 }
 body.sg-chat-keyboard-open .chatPanelHasConversation .chatComposer{
-  bottom:8px!important;
-  padding-bottom:8px!important;
+  position:relative!important;
+  inset:auto!important;
+  bottom:auto!important;
+  padding:8px 13px 0!important;
 }
