@@ -202,19 +202,22 @@ function App(){
  useEffect(()=>{
   const root=document.documentElement
   const viewport=window.visualViewport
-  let baselineHeight=viewport?.height||window.innerHeight
+  // Installed iPhone PWAs can expose a VisualViewport shorter than the
+  // actual app window even with the keyboard closed. Use the full window
+  // bounds in standalone mode; VisualViewport is reserved for keyboard mode.
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true
+  let baselineHeight=window.innerHeight
   let raf=0,focusTimer=0
   const isEditable=(element)=>!!element?.matches?.('.app input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),.app textarea,.app [contenteditable="true"]')
   const update=()=>{
    cancelAnimationFrame(raf)
    raf=requestAnimationFrame(()=>{
-    // Use one coordinate system for every screen: the currently visible
-    // viewport. iOS Safari changes it for browser chrome and the keyboard.
-    const height=viewport?.height||window.innerHeight
-    const top=viewport?.offsetTop||0
+    const visualHeight=viewport?.height||window.innerHeight
     const focused=isEditable(document.activeElement)
-    const keyboardOpen=focused&&height<baselineHeight-100
-    if(!keyboardOpen)baselineHeight=height
+    const keyboardOpen=focused&&visualHeight<baselineHeight-100
+    if(!keyboardOpen)baselineHeight=window.innerHeight
+    const height=standalone&&!keyboardOpen?window.innerHeight:visualHeight
+    const top=keyboardOpen?(viewport?.offsetTop||0):0
     root.style.setProperty('--sg-viewport-height',Math.round(height)+'px')
     root.style.setProperty('--sg-viewport-top',Math.round(top)+'px')
     root.style.setProperty('--sg-chat-viewport-height',Math.round(height)+'px')
