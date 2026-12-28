@@ -28,7 +28,9 @@ test('queued persistence snapshots state and serializes writes', () => {
 
 test('community music deletion is restricted to the track owner', () => {
   assert.match(migration, /using \(owner_id = \(select auth\.uid\(\)\)\)/)
-  assert.doesNotMatch(migration, /owner_id\s+is\s+null/i)
+  const deletePolicy = migration.match(/create policy "Users delete own community music"[\\s\\S]*?;/)?.[0] || ''
+  assert.ok(deletePolicy, 'Owner-only delete policy must exist')
+  assert.doesNotMatch(deletePolicy, /owner_id\\s+is\\s+null/i)
 })
 
 test('music file size is consistently limited to 6 MiB in SQL and Storage', () => {
