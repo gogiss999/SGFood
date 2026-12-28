@@ -28,7 +28,9 @@ test('queued persistence snapshots state and serializes writes', () => {
 
 test('community music deletion is restricted to the track owner', () => {
   assert.match(migration, /using \(owner_id = \(select auth\.uid\(\)\)\)/)
-  const deletePolicy = migration.match(/create policy "Users delete own community music"[\\s\\S]*?;/)?.[0] || ''
+  const policyStart = migration.indexOf('create policy "Users delete own community music"')
+  const policyEnd = migration.indexOf(';', policyStart)
+  const deletePolicy = policyStart >= 0 && policyEnd >= 0 ? migration.slice(policyStart, policyEnd) : ''
   assert.ok(deletePolicy, 'Owner-only delete policy must exist')
   assert.doesNotMatch(deletePolicy, /owner_id\s+is\s+null/i)
 })
