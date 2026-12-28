@@ -180,10 +180,13 @@ export default function Chat({language='ru'}){
      // Use the layout viewport coordinate system shared by fixed-position
      // elements. VisualViewport.height can be shorter when Safari chrome is
      // visible, which otherwise pushes the composer down into the dock.
-     const layoutHeight=document.documentElement.clientHeight||window.innerHeight
-     const dockTop=dock.getBoundingClientRect().top
+     const dockStyle=getComputedStyle(dock)
+     const dockBottom=parseFloat(dockStyle.bottom)||0
+     const dockHeight=dock.getBoundingClientRect().height
      const exactGap=12
-     root.style.setProperty('--sg-chat-composer-bottom',Math.max(0,layoutHeight-dockTop+exactGap)+'px')
+     // Fixed elements share the same containing block: derive the composer
+     // inset from the dock's real height and computed bottom inset.
+     root.style.setProperty('--sg-chat-composer-bottom',(dockHeight+dockBottom+exactGap)+'px')
     }else{
      root.style.setProperty('--sg-chat-composer-bottom','max(12px, env(safe-area-inset-bottom))')
     }
