@@ -258,4 +258,3 @@ export default function MusicPlayer({language='ru',user}){
   </>}
  </div>
 }
-}
