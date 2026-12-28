@@ -3,6 +3,8 @@ import {supabase} from './supabase'
 import MusicPlayer from './MusicPlayer'
 import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX,Settings,X,Users,Pin,BellOff,Bell,Trash} from 'lucide-react'
 
+function withTimeout(promise,ms,message){let timer;return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=window.setTimeout(()=>reject(new Error(message)),ms)})]).finally(()=>window.clearTimeout(timer))}
+
 function Avatar({url,size=38}){
  return <span className="chatAvatar" style={{width:size,height:size,flexBasis:size,overflow:'hidden',padding:0}}>
   {url?<img src={url} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<UserRound size={Math.max(16,size*.48)}/>}
@@ -36,8 +38,10 @@ export default function Chat({language='ru'}){
  function toggleMuted(chat){const muted=chatPrefs.muted.includes(chat.id)?chatPrefs.muted.filter(id=>id!==chat.id):[...chatPrefs.muted,chat.id];saveChatPrefs({...chatPrefs,muted});setChatOptions(null)}
  useEffect(()=>{
   let alive=true
-  supabase.auth.getSession().then(({data})=>{if(alive)setSession(data.session)})
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);if(!next)setActive(null);setSettingsOpen(false)})
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{if(alive){setSession(next);if(!next)setActive(null);setSettingsOpen(false)}})
+  withTimeout(supabase.auth.getSession(),12000,ru?'Не удалось восстановить сессию. Проверь интернет и обнови чат.':'Could not restore session. Check your connection and retry.')
+   .then(({data,error})=>{if(error)throw error;if(alive)setSession(data.session)})
+   .catch(error=>{if(alive){setLoading(false);say(error.message||'Ошибка подключения к чату','Chat connection failed')}})
   return()=>{alive=false;subscription.unsubscribe()}
  },[])
  useEffect(()=>{
@@ -45,10 +49,23 @@ export default function Chat({language='ru'}){
   let alive=true
   ;(async()=>{
    setLoading(true)
-   const {data:p}=await supabase.from('profiles').select('id,username,display_name,avatar_url').eq('id',session.user.id).maybeSingle()
-   if(alive){setProfile(p);try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setAppearanceDraft(saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{})}catch{setAppearanceDraft({})}}
-   await loadConversations(session.user.id,alive)
-   if(alive)setLoading(false)
+   try{
+    const {data:p,error:profileError}=await withTimeout(
+     supabase.from('profiles').select('id,username,display_name,avatar_url').eq('id',session.user.id).maybeSingle(),
+     12000,
+     ru?'Сервер профиля не отвечает. Проверь соединение и попробуй снова.':'Profile server timed out. Check your connection and retry.'
+    )
+    if(profileError)throw profileError
+    if(alive){
+     setProfile(p||{id:session.user.id,username:session.user.user_metadata?.username||''})
+     try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setAppearanceDraft(saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{})}catch{setAppearanceDraft({})}
+    }
+    await withTimeout(loadConversations(session.user.id,alive),12000,ru?'Список чатов загружается слишком долго. Нажми «Обновить».':'Conversation list timed out. Tap Refresh.')
+   }catch(error){
+    if(alive)say(error.message||'Не удалось загрузить чат','Could not load chat')
+   }finally{
+    if(alive)setLoading(false)
+   }
   })()
   return()=>{alive=false}
  },[session])
