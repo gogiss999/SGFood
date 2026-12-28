@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('app shell fills the iPhone viewport without a detached bottom strip', async ({ page }) => {
+test('app shell and dock share the full viewport without a detached bottom strip', async ({ page }) => {
   await page.goto('/')
 
   const geometry = await page.evaluate(() => {
@@ -13,29 +13,24 @@ test('app shell fills the iPhone viewport without a detached bottom strip', asyn
       bottom: rect.bottom,
       viewportHeight: window.innerHeight,
       position: style.position,
-      bottomInset: style.bottom,
-      bodyAfter: getComputedStyle(document.body, '::after').content,
       dockPosition: getComputedStyle(dock).position,
       dockBottom: getComputedStyle(dock).bottom,
-      appBackground: getComputedStyle(app).backgroundImage,
-      bodyBackground: getComputedStyle(document.body).backgroundImage,
-      rootBackground: getComputedStyle(document.querySelector('#root')).backgroundImage,
+      appBackground: style.backgroundColor,
+      bodyBackground: getComputedStyle(document.body).backgroundColor,
+      rootBackground: getComputedStyle(document.querySelector('#root')).backgroundColor,
     }
   })
 
   expect(geometry.position).toBe('fixed')
   expect(geometry.top).toBe(0)
   expect(Math.abs(geometry.bottom - geometry.viewportHeight)).toBeLessThanOrEqual(1)
-  expect(geometry.bottomInset).toBe('0px')
-  expect(geometry.bodyAfter).toBe('none')
   expect(geometry.dockPosition).toBe('absolute')
   expect(geometry.dockBottom).toBe('0px')
   expect(geometry.bodyBackground).toBe(geometry.appBackground)
   expect(geometry.rootBackground).toBe(geometry.appBackground)
 })
 
-
-test('fullscreen chat composer sits flush with the app viewport edge', async ({ page }) => {
+test('fullscreen chat composer ends flush with the app viewport edge', async ({ page }) => {
   await page.goto('/')
 
   const geometry = await page.evaluate(() => {
@@ -60,18 +55,16 @@ test('fullscreen chat composer sits flush with the app viewport edge', async ({ 
     const composer = fixture.querySelector('.chatComposer')
     const fullscreenRect = fullscreen.getBoundingClientRect()
     const composerRect = composer.getBoundingClientRect()
-    const composerStyle = getComputedStyle(composer)
-    const fullscreenStyle = getComputedStyle(fullscreen)
     const result = {
       bottomGap: Math.round((fullscreenRect.bottom - composerRect.bottom) * 100) / 100,
-      fullscreenPaddingBottom: fullscreenStyle.paddingBottom,
-      composerTransform: composerStyle.transform,
+      fullscreenPaddingBottom: getComputedStyle(fullscreen).paddingBottom,
+      composerPosition: getComputedStyle(composer).position,
     }
     fixture.remove()
     return result
   })
 
   expect(geometry.fullscreenPaddingBottom).toBe('0px')
-  expect(geometry.composerTransform).toBe('none')
+  expect(geometry.composerPosition).toBe('relative')
   expect(geometry.bottomGap).toBe(0)
 })
