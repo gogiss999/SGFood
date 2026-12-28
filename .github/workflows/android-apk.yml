@@ -37,8 +37,17 @@ jobs:
       - name: Install web dependencies
         run: npm ci
 
-      - name: Install Capacitor toolchain
-        run: npm install --no-save --package-lock=false @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 typescript@5
+      - name: Install Capacitor toolchain and asset generator
+        run: npm install --no-save --package-lock=false @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets@3 typescript@5
+
+      - name: Prepare official SGFood icon and splash artwork
+        run: |
+          mkdir -p assets
+          cp public/icons/icon-512.png assets/icon.png
+          cp public/sgfood-logo-original.png assets/splash.png
+
+      - name: Generate native Android icons and splash screens
+        run: npx capacitor-assets generate --android
 
       - name: Build SGFood web bundle
         run: npm run build
