@@ -496,57 +496,27 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
   }
 }
 
-
-/* Extend the app canvas through the iPhone's bottom safe-area.
-   The previous fixed-height shell stopped at the safe-area boundary, leaving
-   the home-indicator region as a separate blank strip and clipping the dock.
-   When the keyboard is open, keep the shell tied to VisualViewport instead. */
-.app{
-  height:calc(var(--sg-viewport-height,100dvh) + env(safe-area-inset-bottom,0px))!important;
-}
-body.sg-chat-keyboard-open .app{
-  height:var(--sg-viewport-height,100dvh)!important;
-}
-/* Anchor the dock to the physical iPhone edge in installed PWA mode.
-   Do not let a later generic bottom:10px rule cancel the safe-area correction. */
-.app>.bottomNav,
-.app.chat-tab-active>.bottomNav{
-  bottom:10px!important;
-}
-@media (display-mode:standalone){
-  .app>.bottomNav,
-  .app.chat-tab-active>.bottomNav{
-    bottom:calc(10px - env(safe-area-inset-bottom,0px))!important;
-  }
-}
-
-/* Standalone iPhone: extend the actual app shell through the entire bottom
-   uncovered strip (measured at ~52 CSS px in the supplied screenshots).
-   The dock is positioned relative to this extended shell, so it moves down
-   with the app instead of merely painting over the exposed body background. */
-@media (display-mode:standalone){
-  body:not(.sg-chat-keyboard-open) .app{
-    height:calc(var(--sg-viewport-height,100dvh) + max(env(safe-area-inset-bottom,0px),52px))!important;
-  }
-}
-
-/* Final iOS PWA shell geometry:
-   Do not size the app from 100dvh/VisualViewport. On iOS home-screen apps
-   those measurements can end above the home-indicator area. Pin both block
-   edges instead; viewport-fit=cover makes the lower edge the physical screen
-   edge. The dock is then naturally inside the app, not above a body strip. */
+/* Single physical-screen geometry for the installed iPhone PWA.
+   iOS reserves the home-indicator safe area below the fixed-position viewport.
+   Extend ONLY the app canvas into that reserved strip. Keep the dock's screen
+   coordinates unchanged by adding the same inset to its inner bottom offset. */
 .app{
   position:fixed!important;
+  inset-inline:0!important;
   inset-block-start:var(--sg-viewport-top,0px)!important;
-  inset-block-end:0!important;
+  inset-block-end:calc(-1 * env(safe-area-inset-bottom,0px))!important;
+  width:100%!important;
   height:auto!important;
+  min-height:0!important;
   max-height:none!important;
   box-sizing:border-box!important;
 }
 .app>.bottomNav,
 .app.chat-tab-active>.bottomNav{
   position:absolute!important;
-  bottom:10px!important;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+  transform:translateX(-50%)!important;
+  -webkit-transform:translateX(-50%)!important;
 }
 body.sg-chat-keyboard-open .app{
   inset-block-end:auto!important;
@@ -554,7 +524,4 @@ body.sg-chat-keyboard-open .app{
 }
 body.sg-chat-keyboard-open .app>.bottomNav{
   bottom:10px!important;
-}
-html,body,#root{
-  background:var(--bg,#0d1712)!important;
 }
