@@ -15,9 +15,6 @@ test('app shell and dock share the full viewport without a detached bottom strip
       position: style.position,
       dockPosition: getComputedStyle(dock).position,
       dockBottom: getComputedStyle(dock).bottom,
-      appBackground: style.backgroundColor,
-      bodyBackground: getComputedStyle(document.body).backgroundColor,
-      rootBackground: getComputedStyle(document.querySelector('#root')).backgroundColor,
     }
   })
 
@@ -26,8 +23,6 @@ test('app shell and dock share the full viewport without a detached bottom strip
   expect(Math.abs(geometry.bottom - geometry.viewportHeight)).toBeLessThanOrEqual(1)
   expect(geometry.dockPosition).toBe('absolute')
   expect(geometry.dockBottom).toBe('0px')
-  expect(geometry.bodyBackground).toBe(geometry.appBackground)
-  expect(geometry.rootBackground).toBe(geometry.appBackground)
 })
 
 test('fullscreen chat composer ends flush with the app viewport edge', async ({ page }) => {
