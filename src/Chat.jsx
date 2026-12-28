@@ -41,13 +41,13 @@ export default function Chat({language='ru'}){
   }
   const onFocusIn=(event)=>{
    if(isChatInput(event.target)){
-    chatInputFocused=true
+
     update()
    }
   }
   const onFocusOut=()=>{
    window.setTimeout(()=>{
-    chatInputFocused=isChatInput(document.activeElement)
+
     update()
    },180)
   }
