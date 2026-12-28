@@ -2621,3 +2621,54 @@ body.sg-chat-keyboard-open .chatPanelHasConversation .chatComposer{
   perspective:none!important;
   contain:none!important;
 }
+
+
+/* App-wide iPhone viewport shell.
+   The app is sized to the live VisualViewport (not the document/body content),
+   while the main region remains the only normal page scroll container. */
+html,body,#root{
+  width:100%;
+  height:100%;
+  min-height:100%;
+  overflow:hidden;
+}
+.app{
+  position:fixed!important;
+  inset-inline:0!important;
+  inset-block-start:var(--sg-viewport-top,0px)!important;
+  width:100%!important;
+  height:var(--sg-viewport-height,100dvh)!important;
+  min-height:0!important;
+  max-height:none!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  padding:env(safe-area-inset-top) 0 0!important;
+}
+.app>.topbar{
+  position:relative!important;
+  inset-block-start:auto!important;
+  flex:0 0 68px!important;
+  height:68px!important;
+  min-height:68px!important;
+}
+.app>main{
+  flex:1 1 0!important;
+  min-height:0!important;
+  height:0!important;
+  width:100%!important;
+  max-width:620px!important;
+  margin:0 auto!important;
+  padding:28px 18px calc(124px + env(safe-area-inset-bottom))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.app>.bottomNav{
+  position:fixed!important;
+  bottom:14px!important;
+}
+body.sg-chat-keyboard-open .app:not(.chat-tab-active)>.bottomNav{
+  display:none!important;
+}
