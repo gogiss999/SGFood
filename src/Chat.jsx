@@ -17,7 +17,7 @@ export default function Chat({language='ru'}){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('')
  const [mode,setMode]=useState('login'),[query,setQuery]=useState(''),[results,setResults]=useState([])
  const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
- const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[appearanceDraft,setAppearanceDraft]=useState({}),[pressingId,setPressingId]=useState(null)
+ const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState(''),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[appearanceDraft,setAppearanceDraft]=useState({}),[pressingId,setPressingId]=useState(null)
  const pressTimer=useRef(null),noticeTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null),composerRef=useRef(null),wasAtBottomRef=useRef(true),swipeStartRef=useRef(null)
  const lightTheme=typeof document!=='undefined'&&document.querySelector('.app')?.classList.contains('light')
  const defaultChatColors=lightTheme?{mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'}:{mineBg:'#a9dfb6',mineText:'#173b2a',theirsBg:'#294235',theirsText:'#f2f5ee'}
@@ -49,6 +49,7 @@ export default function Chat({language='ru'}){
   let alive=true
   ;(async()=>{
    setLoading(true)
+   setLoadError('')
    try{
     const {data:p,error:profileError}=await withTimeout(
      supabase.from('profiles').select('id,username,display_name,avatar_url').eq('id',session.user.id).maybeSingle(),
@@ -62,7 +63,7 @@ export default function Chat({language='ru'}){
     }
     await withTimeout(loadConversations(session.user.id,alive),12000,ru?'Список чатов загружается слишком долго. Нажми «Обновить».':'Conversation list timed out. Tap Refresh.')
    }catch(error){
-    if(alive)say(error.message||'Не удалось загрузить чат','Could not load chat')
+    if(alive)setLoadError(error.message||'Не удалось загрузить чат')
    }finally{
     if(alive)setLoading(false)
    }
@@ -353,6 +354,7 @@ export default function Chat({language='ru'}){
   </form>
   {notice&&<p className="chatNotice">{notice}</p>}
  </section>
+ if(loadError)return <section className="chatPanel"><div className="chatIntro"><div className="chatIcon"><RefreshCw/></div><h2>{ru?'Не удалось загрузить чат':'Chat could not be loaded'}</h2><p>{loadError}</p></div><button className="secondary full" onClick={()=>window.location.reload()}>{ru?'Повторить':'Try again'}</button></section>
  if(!profile||profile.username?.startsWith("user_"))return <section className="chatPanel">
   <div className="chatIntro"><div className="chatIcon"><UserRound/></div><h2>{ru?"Выбери никнейм":"Choose a username"}</h2><p>{ru?"По нему другие пользователи смогут найти тебя в SGFood.":"Other SGFood users will find you by this username."}</p></div>
   <form className="chatForm" onSubmit={saveUsername}>
