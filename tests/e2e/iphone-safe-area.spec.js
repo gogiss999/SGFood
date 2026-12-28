@@ -1,24 +1,30 @@
 import { test, expect } from '@playwright/test'
 
-test('iPhone home-indicator area is painted by the app without moving the dock', async ({ page }) => {
+test('app shell fills the iPhone viewport without a detached bottom strip', async ({ page }) => {
   await page.goto('/')
 
-  const safeArea = await page.evaluate(() => {
-    const fill = getComputedStyle(document.body, '::after')
+  const geometry = await page.evaluate(() => {
+    const app = document.querySelector('.app')
     const dock = document.querySelector('.bottomNav')
-    const dockStyle = getComputedStyle(dock)
+    const rect = app.getBoundingClientRect()
+    const style = getComputedStyle(app)
     return {
-      fillPosition: fill.position,
-      fillBottom: fill.bottom,
-      fillPointerEvents: fill.pointerEvents,
-      dockPosition: dockStyle.position,
-      dockBottom: dockStyle.bottom,
+      top: rect.top,
+      bottom: rect.bottom,
+      viewportHeight: window.innerHeight,
+      position: style.position,
+      bottomInset: style.bottom,
+      bodyAfter: getComputedStyle(document.body, '::after').content,
+      dockPosition: getComputedStyle(dock).position,
+      dockBottom: getComputedStyle(dock).bottom,
     }
   })
 
-  expect(safeArea.fillPosition).toBe('fixed')
-  expect(safeArea.fillBottom).toBe('0px')
-  expect(safeArea.fillPointerEvents).toBe('none')
-  expect(safeArea.dockPosition).toBe('absolute')
-  expect(safeArea.dockBottom).toBe('10px')
+  expect(geometry.position).toBe('fixed')
+  expect(geometry.top).toBe(0)
+  expect(Math.abs(geometry.bottom - geometry.viewportHeight)).toBeLessThanOrEqual(1)
+  expect(geometry.bottomInset).toBe('0px')
+  expect(geometry.bodyAfter).toBe('none')
+  expect(geometry.dockPosition).toBe('absolute')
+  expect(geometry.dockBottom).toBe('10px')
 })
