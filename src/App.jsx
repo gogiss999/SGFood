@@ -202,10 +202,10 @@ function App(){
  useEffect(()=>{
   const root=document.documentElement
   const viewport=window.visualViewport
-  // Installed iPhone PWAs can expose a VisualViewport shorter than the
-  // actual app window even with the keyboard closed. Use the full window
-  // bounds in standalone mode; VisualViewport is reserved for keyboard mode.
-  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true
+  // Use the dynamic viewport for Safari and the installed iPhone PWA.
+  // VisualViewport is applied only while the software keyboard is open;
+  // otherwise 100dvh reaches the actual bottom edge instead of inheriting
+  // Safari's reduced/offset visual viewport.
   let baselineHeight=window.innerHeight
   let raf=0,focusTimer=0
   const isEditable=(element)=>!!element?.matches?.('.app input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),.app textarea,.app [contenteditable="true"]')
@@ -216,12 +216,12 @@ function App(){
     const focused=isEditable(document.activeElement)
     const keyboardOpen=focused&&visualHeight<baselineHeight-100
     if(!keyboardOpen)baselineHeight=window.innerHeight
-    const height=standalone&&!keyboardOpen?window.innerHeight:visualHeight
-    const top=keyboardOpen?(viewport?.offsetTop||0):0
-    root.style.setProperty('--sg-viewport-height',Math.round(height)+'px')
-    root.style.setProperty('--sg-viewport-top',Math.round(top)+'px')
-    root.style.setProperty('--sg-chat-viewport-height',Math.round(height)+'px')
-    root.style.setProperty('--sg-chat-viewport-top',Math.round(top)+'px')
+    const height=keyboardOpen?Math.round(visualHeight)+'px':'100dvh'
+    const top=keyboardOpen?Math.round(viewport?.offsetTop||0)+'px':'0px'
+    root.style.setProperty('--sg-viewport-height',height)
+    root.style.setProperty('--sg-viewport-top',top)
+    root.style.setProperty('--sg-chat-viewport-height',height)
+    root.style.setProperty('--sg-chat-viewport-top',top)
     document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
    })
   }
