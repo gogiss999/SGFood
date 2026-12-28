@@ -13,8 +13,9 @@ html,body,#root{
   position:fixed!important;
   inset-inline:0!important;
   inset-block-start:var(--sg-viewport-top,0px)!important;
+  inset-block-end:calc(-1 * env(safe-area-inset-bottom,0px))!important;
   width:100%!important;
-  height:var(--sg-viewport-height,100dvh)!important;
+  height:auto!important;
   min-height:0!important;
   max-height:none!important;
   box-sizing:border-box!important;
@@ -52,7 +53,7 @@ html,body,#root{
   z-index:10030!important;
   left:50%!important;
   right:auto!important;
-  bottom:14px!important;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
   transform:translateX(-50%)!important;
   -webkit-transform:translateX(-50%)!important;
   width:calc(100% - 28px)!important;
@@ -444,28 +445,6 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
 }
 
 
-/* iPhone standalone PWA edge anchoring.
-   In iOS Home Screen mode the CSS viewport ends at the safe-area boundary.
-   Move the dock through that reserved area so its outer edge sits 10px above
-   the physical screen edge, rather than 10px above the safe-area boundary. */
-.app>.bottomNav,
-.app.chat-tab-active>.bottomNav{
-  position:fixed!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:10px!important;
-  transform:translateX(-50%)!important;
-  -webkit-transform:translateX(-50%)!important;
-  margin:0!important;
-  z-index:10030!important;
-}
-@media (display-mode:standalone){
-  .app>.bottomNav,
-  .app.chat-tab-active>.bottomNav{
-    bottom:calc(10px - env(safe-area-inset-bottom,0px))!important;
-  }
-}
-
 /* Keep page content scrollable behind the fixed dock. */
 .app:not(:has(.chatPanelHasConversation))>main{
   padding-bottom:112px!important;
@@ -494,34 +473,4 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
   body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
     transform:none!important;
   }
-}
-
-/* Single physical-screen geometry for the installed iPhone PWA.
-   iOS reserves the home-indicator safe area below the fixed-position viewport.
-   Extend ONLY the app canvas into that reserved strip. Keep the dock's screen
-   coordinates unchanged by adding the same inset to its inner bottom offset. */
-.app{
-  position:fixed!important;
-  inset-inline:0!important;
-  inset-block-start:var(--sg-viewport-top,0px)!important;
-  inset-block-end:calc(-1 * env(safe-area-inset-bottom,0px))!important;
-  width:100%!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  box-sizing:border-box!important;
-}
-.app>.bottomNav,
-.app.chat-tab-active>.bottomNav{
-  position:absolute!important;
-  bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
-  transform:translateX(-50%)!important;
-  -webkit-transform:translateX(-50%)!important;
-}
-body.sg-chat-keyboard-open .app{
-  inset-block-end:auto!important;
-  height:var(--sg-chat-viewport-height,100dvh)!important;
-}
-body.sg-chat-keyboard-open .app>.bottomNav{
-  bottom:10px!important;
 }
