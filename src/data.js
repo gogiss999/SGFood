@@ -57,33 +57,16 @@ export const starterFoods = [
 const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 
 export const initialState = {
- profile:{name:'Дарт Вейдер',sex:'male',age:42,height:130,weight:147,goalWeight:100,activity:1.45,goal:'loss',pace:0.5,manualCalories:null},
+ // A new installation starts with an intentionally empty profile.
+ // Never invent a user's name, sex, age, height, weight, or goal.
+ profile:{name:'',sex:'',age:'',height:'',weight:'',goalWeight:'',activity:1.2,goal:'maintain',pace:0.5,manualCalories:null},
  foods:starterFoods, recipes:[], entries:[], plannedMeals:[], water:0, waterDate:localDate(), waterGoal:2000,
- weightLog:[{date:localDate(),weight:147}],
+ weightLog:[],
  medicines:[], reminders:{meals:false,water:false,medicine:false,mealTime:'09:00',waterTime:'12:00'}, theme:'light', lastBackup:null
 }
 
-const randomItem=items=>items[Math.floor(Math.random()*items.length)]
-const randomInt=(min,max)=>Math.floor(Math.random()*(max-min+1))+min
-
-// Создаёт профиль только для первого запуска на новом устройстве.
-// Сохранённые данные при последующих запусках не заменяются.
 export function createInitialState(){
- const goal=randomItem(['loss','maintain','gain'])
- const goalWeight=goal==='loss'?randomInt(85,125):goal==='gain'?randomInt(150,170):randomInt(135,155)
- const pace=goal==='loss'?randomItem([0.25,0.5,0.75]):goal==='gain'?randomItem([0.1,0.2,0.3]):0.5
- return {
-  ...initialState,
-  profile:{
-   ...initialState.profile,
-   age:randomInt(18,65),
-   goalWeight,
-   activity:randomItem([1.2,1.375,1.45,1.725]),
-   goal,
-   pace
-  },
-  weightLog:[{date:localDate(),weight:147}]
- }
+ return JSON.parse(JSON.stringify(initialState))
 }
 
 export function targets(profile={}){

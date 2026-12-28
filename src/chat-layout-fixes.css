@@ -1,527 +1,391 @@
-/* SGFood viewport and bottom controls — single source of truth.
-   The app shell follows VisualViewport coordinates supplied by App.jsx.
-   Bottom controls are measured from that shell, never from document flow. */
+/* SGFood layout system
+   Geometry for the app shell, dock and chat lives only in this file.
+   styles.css owns component appearance; this file owns viewport sizing. */
 
-html,body,#root{
-  width:100%;
-  height:100%;
-  min-height:0;
-  margin:0;
-  overflow:hidden;
-}
-.app{
-  position:fixed!important;
-  inset-inline:0!important;
-  inset-block-start:var(--sg-viewport-top,0px)!important;
-  width:100%!important;
-  height:var(--sg-viewport-height,100dvh)!important;
-  min-height:0!important;
-  max-height:none!important;
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-direction:column!important;
-  overflow:hidden!important;
-  padding:env(safe-area-inset-top) 0 0!important;
-}
-.app>.topbar{
-  position:relative!important;
-  inset:auto!important;
-  flex:0 0 68px!important;
-  height:68px!important;
-  min-height:68px!important;
-}
-.app>main{
-  position:relative!important;
-  flex:1 1 0!important;
-  min-height:0!important;
-  height:0!important;
-  width:100%!important;
-  max-width:620px!important;
-  margin:0 auto!important;
-  padding:24px 18px 112px!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch!important;
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg, #0d1712);
 }
 
-/* Floating seven-item dock. The selected state belongs to icon + caption,
-   not to a box around the entire tab. */
-.app>.bottomNav{
-  position:absolute!important;
-  z-index:10030!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:14px!important;
-  transform:translateX(-50%)!important;
-  -webkit-transform:translateX(-50%)!important;
-  width:calc(100% - 28px)!important;
-  max-width:560px!important;
-  height:82px!important;
-  min-height:82px!important;
-  box-sizing:border-box!important;
-  margin:0!important;
-  padding:7px 5px!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:space-around!important;
-  gap:0!important;
-  border:1px solid var(--line)!important;
-  border-radius:25px!important;
+html:has(.app.light), body:has(.app.light), body:has(.app.light) #root {
+  background: #f1f4ec;
 }
-.app>.bottomNav button,
-.app>.bottomNav button.active,
-.app>.bottomNav button[data-tab="community"],
-.app>.bottomNav button[data-tab="community"].active,
-.app.light>.bottomNav button[data-tab="community"],
-.app.light>.bottomNav button[data-tab="community"].active{
-  position:relative!important;
-  flex:1 1 0!important;
-  width:0!important;
-  min-width:0!important;
-  max-width:none!important;
-  height:100%!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:3px 0!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:4px!important;
-  border:0!important;
-  border-radius:0!important;
-  outline:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  color:var(--muted)!important;
-  font-size:clamp(8px,2.25vw,10px)!important;
-  line-height:1.1!important;
-  white-space:nowrap!important;
-  -webkit-tap-highlight-color:transparent;
-}
-.app>.bottomNav button svg{
-  display:block!important;
-  flex:0 0 23px!important;
-  width:23px!important;
-  height:23px!important;
-  padding:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  color:currentColor!important;
-  filter:none!important;
-  transform:none!important;
-}
-.app>.bottomNav button span{
-  display:block!important;
-  max-width:100%!important;
-  overflow:visible!important;
-  text-overflow:clip!important;
-  white-space:nowrap!important;
-  text-align:center!important;
-  font-size:inherit!important;
-  line-height:1.1!important;
-  color:inherit!important;
-}
-.app>.bottomNav button.active{
-  color:var(--green)!important;
-  font-weight:800!important;
-}
-.app>.bottomNav button.active svg{
-  color:var(--green)!important;
-  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--green) 38%,transparent))!important;
-}
-.app>.bottomNav button:active{opacity:.72!important;transform:none!important}
 
-/* Community list occupies the space above the dock and remains independently scrollable. */
-.app.chat-tab-active>main{
-  max-width:none!important;
-  padding:0 14px 108px!important;
-  overflow:hidden!important;
-  display:flex!important;
+html:has(.app:not(.light)), body:has(.app:not(.light)), body:has(.app:not(.light)) #root {
+  background: #0d1712;
 }
-.app.chat-tab-active .communityScreen{
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  min-width:0!important;
-  min-height:0!important;
-  width:100%!important;
-  height:100%!important;
-  overflow:hidden!important;
-  transform:none!important;
-  translate:none!important;
-  rotate:none!important;
-  scale:none!important;
-  filter:none!important;
-  perspective:none!important;
-  contain:none!important;
-  will-change:auto!important;
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) 0 0;
+  background: radial-gradient(ellipse at 85% 0%, #284332 0, transparent 34%), var(--bg);
+  color: var(--text);
 }
-.app.chat-tab-active .chatPanel{
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  min-width:0!important;
-  min-height:0!important;
-  width:100%!important;
-  height:100%!important;
-  max-height:100%!important;
-  margin:0!important;
-  padding:10px 0 0!important;
-  overflow:hidden!important;
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
+
+.app.light {
+  background: radial-gradient(ellipse at 90% 0%, #dcebd8 0, transparent 38%), var(--bg);
 }
+
+.app > .topbar {
+  position: relative;
+  inset: auto;
+  z-index: 5;
+  display: flex;
+  flex: 0 0 68px;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  min-height: 68px;
+}
+
+.app > main {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 24px 18px 112px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app > .bottomNav {
+  position: absolute;
+  z-index: 10030;
+  left: 50%;
+  right: auto;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 0;
+  width: calc(100% - 28px);
+  max-width: 560px;
+  height: 82px;
+  min-height: 82px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 7px 5px;
+  transform: translateX(-50%);
+}
+
+.app > .bottomNav button {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 0;
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: clamp(8px, 2.25vw, 10px);
+  line-height: 1.1;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app > .bottomNav button svg {
+  display: block;
+  flex: 0 0 23px;
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: currentColor;
+  filter: none;
+  transform: none;
+}
+
+.app > .bottomNav button span {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+  text-align: center;
+  font-size: inherit;
+  line-height: 1.1;
+  color: inherit;
+}
+
+.app > .bottomNav button.active {
+  color: var(--green);
+  font-weight: 800;
+}
+
+.app > .bottomNav button.active svg {
+  color: var(--green);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--green) 38%, transparent));
+}
+
+.app.chat-tab-active > main {
+  display: flex;
+  max-width: none;
+  padding: 0 14px 108px;
+  overflow: hidden;
+}
+
+.app.chat-tab-active .communityScreen {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  transform: none;
+  filter: none;
+  perspective: none;
+  contain: none;
+  will-change: auto;
+}
+
+.app.chat-tab-active .chatPanel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 0 0;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .app.chat-tab-active .chatList,
-.app.chat-tab-active .chatSettingsView{
-  flex:1 1 0!important;
-  min-height:0!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch!important;
+.app.chat-tab-active .chatSettingsView {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
+
+.app.chat-tab-active .chatList {
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: start;
+  justify-items: stretch;
+}
+
+.app.chat-tab-active .chatListItem {
+  align-self: start;
+  height: auto;
+  min-height: 66px;
+  flex: none;
+}
+
 .app.chat-tab-active .chatTitleRow,
-.app.chat-tab-active .chatHeader{
-  flex:0 0 auto!important;
+.app.chat-tab-active .chatHeader {
+  flex: 0 0 auto;
 }
 
-/* One-to-one conversation is a full-height flex layout. The message list
-   takes the remaining height; composer is the final row, 14px from viewport edge. */
-.app:has(.chatPanelHasConversation)>.topbar,
-.app:has(.chatPanelHasConversation)>.bottomNav{
-  display:none!important;
-}
-.app:has(.chatPanelHasConversation)>main{
-  max-width:none!important;
-  height:0!important;
-  padding:0!important;
-  overflow:hidden!important;
-  transform:none!important;
-  filter:none!important;
-  perspective:none!important;
-  contain:none!important;
-}
-.app:has(.chatPanelHasConversation) .communityScreen{
-  height:100%!important;
-  min-height:0!important;
-  transform:none!important;
-  translate:none!important;
-  rotate:none!important;
-  scale:none!important;
-  filter:none!important;
-  perspective:none!important;
-  contain:none!important;
-  will-change:auto!important;
-}
-.app:has(.chatPanelHasConversation) .chatPanel.chatPanelHasConversation{
-  position:relative!important;
-  inset:auto!important;
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  width:100%!important;
-  height:100%!important;
-  min-height:0!important;
-  max-height:100%!important;
-  margin:0!important;
-  padding:0!important;
-  overflow:hidden!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  background:var(--bg)!important;
-}
-.chatConversationFullscreen{
-  position:relative!important;
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  width:100%!important;
-  height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  padding:env(safe-area-inset-top) 0 14px!important;
-  overflow:hidden!important;
-  background:var(--bg)!important;
-}
-.chatConversationTopbar{
-  flex:0 0 64px!important;
-  min-height:64px!important;
-}
-.chatPanelHasConversation .chatMessages{
-  flex:1 1 0!important;
-  height:0!important;
-  min-height:0!important;
-  max-height:none!important;
-  width:100%!important;
-  margin:0!important;
-  padding:12px 13px 14px!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch!important;
-}
-.chatPanelHasConversation .chatComposer{
-  position:relative!important;
-  inset:auto!important;
-  flex:0 0 auto!important;
-  display:flex!important;
-  align-items:center!important;
-  gap:8px!important;
-  width:100%!important;
-  min-height:60px!important;
-  box-sizing:border-box!important;
-  margin:0!important;
-  padding:8px 13px 0!important;
-  border:0!important;
-  background:var(--bg)!important;
-}
-.chatPanelHasConversation .chatComposer input{
-  flex:1 1 0!important;
-  width:0!important;
-  min-width:0!important;
-  min-height:46px!important;
-  font-size:16px!important;
-}
-.chatPanelHasConversation .chatComposer button{
-  flex:0 0 46px!important;
-  width:46px!important;
-  height:46px!important;
+.app:has(.chatPanelHasConversation) > .topbar,
+.app:has(.chatPanelHasConversation) > .bottomNav {
+  display: none;
 }
 
-/* The keyboard changes VisualViewport itself. The same shell and flex rules
-   continue to apply; only the dock is hidden while editing in the chat list. */
-body.sg-chat-keyboard-open .app.chat-tab-active>.bottomNav{display:none!important}
-body.sg-chat-keyboard-open .app.chat-tab-active>main{padding-bottom:0!important}
-body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{padding-bottom:0!important}
-body.sg-chat-keyboard-open .app.chat-tab-active .chatConversationFullscreen{
-  padding-top:env(safe-area-inset-top)!important;
-  padding-bottom:14px!important;
+.app:has(.chatPanelHasConversation) > main {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
-html,body,#root{background:var(--bg,#111d17)}
-body:has(.app.light),body:has(.app.light) #root{background:#f1f4ec!important}
-body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!important}
-
-@media(max-width:390px){
-  .app>.bottomNav{width:calc(100% - 24px)!important;padding-inline:3px!important}
-  .app>.bottomNav button{font-size:8px!important}
-  .app>.bottomNav button svg{width:22px!important;height:22px!important;flex-basis:22px!important}
-}
-@media(min-width:700px){
-  .app>.bottomNav{width:min(560px,calc(100% - 32px))!important}
-}
-
-
-/* SGFood final layout correction — overrides legacy styles.css rules.
-   The navigation tab itself never gets a frame; only its icon and caption
-   receive the active colour. */
-.app>.bottomNav button,
-.app>.bottomNav button.active,
-.app:not(.light)>.bottomNav button.active,
-.app.light>.bottomNav button.active,
-.app>.bottomNav button[data-tab="community"],
-.app>.bottomNav button[data-tab="community"].active,
-.app:not(.light)>.bottomNav button[data-tab="community"].active,
-.app.light>.bottomNav button[data-tab="community"].active{
-  background:transparent!important;
-  border:0!important;
-  border-color:transparent!important;
-  outline:0!important;
-  box-shadow:none!important;
-  border-radius:0!important;
-}
-.app>.bottomNav button.active{
-  color:var(--green)!important;
-  font-weight:800!important;
-}
-.app>.bottomNav button.active svg{
-  width:23px!important;
-  height:23px!important;
-  flex:0 0 23px!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  color:var(--green)!important;
-  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--green) 38%,transparent))!important;
-  transform:none!important;
-}
-.app>.bottomNav button.active span{
-  color:var(--green)!important;
-  font-weight:800!important;
+.app:has(.chatPanelHasConversation) .communityScreen {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  transform: none;
+  filter: none;
+  perspective: none;
+  contain: none;
+  will-change: auto;
 }
 
-/* The conversation view must occupy the flex space left after hiding the
-   app header and dock. Do not collapse main to height:0: that was the source
-   of the large blank/incorrectly scaled message area on iPhone. */
-.app:has(.chatPanelHasConversation)>main{
-  position:relative!important;
-  display:flex!important;
-  flex:1 1 0!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  width:100%!important;
-  padding:0!important;
-  margin:0!important;
-  overflow:hidden!important;
-}
-.app:has(.chatPanelHasConversation) .communityScreen{
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  width:100%!important;
-  height:100%!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0!important;
-  overflow:hidden!important;
-}
-.app:has(.chatPanelHasConversation) .chatPanel.chatPanelHasConversation{
-  position:relative!important;
-  inset:auto!important;
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  width:100%!important;
-  height:100%!important;
-  min-height:0!important;
-  max-height:none!important;
-  margin:0!important;
-  padding:0!important;
-  overflow:hidden!important;
-}
-.app:has(.chatPanelHasConversation) .chatConversationFullscreen{
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  width:100%!important;
-  height:100%!important;
-  min-height:0!important;
-  padding:env(safe-area-inset-top) 0 14px!important;
-  overflow:hidden!important;
-}
-.app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatMessages{
-  flex:1 1 0!important;
-  height:0!important;
-  min-height:0!important;
-  max-height:none!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-}
-.app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
-  position:relative!important;
-  inset:auto!important;
-  flex:0 0 auto!important;
-  width:100%!important;
-  margin:0!important;
-  padding:8px 13px 0!important;
+.app:has(.chatPanelHasConversation) .chatPanel.chatPanelHasConversation {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--bg);
 }
 
-/* A grid with one row per conversation must size rows to their content.
-   Without this, the single conversation card stretches to fill the screen. */
-.app.chat-tab-active .chatList{
-  display:grid!important;
-  grid-auto-rows:max-content!important;
-  align-content:start!important;
-  align-items:start!important;
-  justify-items:stretch!important;
-  flex:1 1 0!important;
-  min-height:0!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-}
-.app.chat-tab-active .chatListItem{
-  align-self:start!important;
-  height:auto!important;
-  min-height:66px!important;
-  flex:none!important;
+.chatConversationFullscreen {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  touch-action: pan-y;
 }
 
-
-/* iPhone standalone PWA edge anchoring.
-   In iOS Home Screen mode the CSS viewport ends at the safe-area boundary.
-   Move the dock through that reserved area so its outer edge sits 10px above
-   the physical screen edge, rather than 10px above the safe-area boundary. */
-.app>.bottomNav,
-.app.chat-tab-active>.bottomNav{
-  position:fixed!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:10px!important;
-  transform:translateX(-50%)!important;
-  -webkit-transform:translateX(-50%)!important;
-  margin:0!important;
-  z-index:10030!important;
-}
-@media (display-mode:standalone){
-  .app>.bottomNav,
-  .app.chat-tab-active>.bottomNav{
-    bottom:calc(10px - env(safe-area-inset-bottom,0px))!important;
-  }
+.chatConversationTopbar {
+  display: flex;
+  flex: 0 0 64px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 14px;
 }
 
-/* Keep page content scrollable behind the fixed dock. */
-.app:not(:has(.chatPanelHasConversation))>main{
-  padding-bottom:112px!important;
+.chatPanelHasConversation .chatMessages {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  max-height: none;
+  gap: 7px;
+  margin: 0;
+  padding: 12px 13px 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-bottom: 12px;
 }
 
-/* The app shell handles the top safe area once. Keep the conversation header
-   immediately below the status bar and move the composer into the bottom
-   safe area so it sits 10px above the physical screen edge. */
-.app:has(.chatPanelHasConversation) .chatConversationFullscreen{
-  padding:0 0 10px!important;
-}
-.app:has(.chatPanelHasConversation) .chatConversationTopbar{
-  flex:0 0 64px!important;
-  min-height:64px!important;
-  margin:0!important;
-  padding-top:0!important;
-}
-.app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
-  margin:0!important;
-  padding:8px 13px 0!important;
-}
-@media (display-mode:standalone){
-  .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
-    transform:translateY(calc(env(safe-area-inset-bottom,0px) - 10px))!important;
-  }
-  body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
-    transform:none!important;
-  }
+.chatPanelHasConversation .chatComposer {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 60px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 13px;
+  border: 0;
+  background: var(--bg);
 }
 
-/* Single physical-screen geometry for the installed iPhone PWA.
-   iOS reserves the home-indicator safe area below the fixed-position viewport.
-   Extend ONLY the app canvas into that reserved strip. Keep the dock's screen
-   coordinates unchanged by adding the same inset to its inner bottom offset. */
-.app{
-  position:fixed!important;
-  inset-inline:0!important;
-  inset-block-start:var(--sg-viewport-top,0px)!important;
-  inset-block-end:calc(-1 * env(safe-area-inset-bottom,0px))!important;
-  width:100%!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  box-sizing:border-box!important;
+.chatPanelHasConversation .chatComposer input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  min-height: 46px;
+  font-size: 16px;
 }
-.app>.bottomNav,
-.app.chat-tab-active>.bottomNav{
-  position:absolute!important;
-  bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
-  transform:translateX(-50%)!important;
-  -webkit-transform:translateX(-50%)!important;
+
+.chatPanelHasConversation .chatComposer button {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
 }
-body.sg-chat-keyboard-open .app{
-  inset-block-end:auto!important;
-  height:var(--sg-chat-viewport-height,100dvh)!important;
+
+.chatPanelHasConversation .chatNotice {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  bottom: 72px;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  transform: translateX(-50%);
 }
-body.sg-chat-keyboard-open .app>.bottomNav{
-  bottom:10px!important;
+
+body.sg-chat-keyboard-open .app.chat-tab-active > .bottomNav {
+  display: none;
+}
+
+body.sg-chat-keyboard-open .app.chat-tab-active > main {
+  padding-bottom: 0;
+}
+
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel {
+  padding-bottom: 0;
+}
+
+body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) {
+  height: var(--sg-chat-viewport-height, 100dvh);
+}
+
+body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) > main {
+  height: 0;
+}
+
+body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer {
+  padding-bottom: 8px;
+}
+
+@media (max-width: 390px) {
+  .app > .bottomNav { width: calc(100% - 24px); padding-inline: 3px; }
+  .app > .bottomNav button { font-size: 8px; }
+  .app > .bottomNav button svg { width: 22px; height: 22px; flex-basis: 22px; }
+  .app > main { padding-left: 15px; padding-right: 15px; }
+}
+
+@media (min-width: 700px) {
+  .app > .bottomNav { width: min(560px, calc(100% - 32px)); }
 }
