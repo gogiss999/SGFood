@@ -2360,5 +2360,5 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
   bottom:12px!important;
 }
 .app.chat-tab-active .chatComposer{
-  bottom:var(--sg-chat-composer-bottom,calc(92px + 68px))!important;
+  bottom:var(--sg-chat-composer-bottom,92px)!important;
 }
