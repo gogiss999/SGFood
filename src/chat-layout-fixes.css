@@ -495,3 +495,19 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
     transform:none!important;
   }
 }
+
+
+/* Extend the app canvas through the iPhone's bottom safe-area.
+   The previous fixed-height shell stopped at the safe-area boundary, leaving
+   the home-indicator region as a separate blank strip and clipping the dock.
+   When the keyboard is open, keep the shell tied to VisualViewport instead. */
+.app{
+  height:calc(var(--sg-viewport-height,100dvh) + env(safe-area-inset-bottom,0px))!important;
+}
+body.sg-chat-keyboard-open .app{
+  height:var(--sg-viewport-height,100dvh)!important;
+}
+.app>.bottomNav,
+.app.chat-tab-active>.bottomNav{
+  bottom:10px!important;
+}
