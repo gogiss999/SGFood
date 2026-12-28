@@ -444,10 +444,10 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
 }
 
 
-/* iPhone PWA / Safari edge anchoring.
-   The dock is fixed to the viewport itself, not the .app shell. Do not add
-   safe-area-inset-bottom: the requested 10px is measured from the visible
-   bottom edge and the safe area was the source of the persistent blank strip. */
+/* iPhone standalone PWA edge anchoring.
+   In iOS Home Screen mode the CSS viewport ends at the safe-area boundary.
+   Move the dock through that reserved area so its outer edge sits 10px above
+   the physical screen edge, rather than 10px above the safe-area boundary. */
 .app>.bottomNav,
 .app.chat-tab-active>.bottomNav{
   position:fixed!important;
@@ -459,14 +459,21 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
   margin:0!important;
   z-index:10030!important;
 }
+@media (display-mode:standalone){
+  .app>.bottomNav,
+  .app.chat-tab-active>.bottomNav{
+    bottom:calc(10px - env(safe-area-inset-bottom,0px))!important;
+  }
+}
 
 /* Keep page content scrollable behind the fixed dock. */
 .app:not(:has(.chatPanelHasConversation))>main{
   padding-bottom:112px!important;
 }
 
-/* The app shell already accounts for the iPhone top safe area. Applying it
-   again inside the one-to-one conversation pushed the back/name header down. */
+/* The app shell handles the top safe area once. Keep the conversation header
+   immediately below the status bar and move the composer into the bottom
+   safe area so it sits 10px above the physical screen edge. */
 .app:has(.chatPanelHasConversation) .chatConversationFullscreen{
   padding:0 0 10px!important;
 }
@@ -479,4 +486,12 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
 .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
   margin:0!important;
   padding:8px 13px 0!important;
+}
+@media (display-mode:standalone){
+  .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
+    transform:translateY(calc(env(safe-area-inset-bottom,0px) - 10px))!important;
+  }
+  body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
+    transform:none!important;
+  }
 }
