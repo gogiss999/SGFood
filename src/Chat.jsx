@@ -30,11 +30,12 @@ export default function Chat({language='ru'}){
    cancelAnimationFrame(raf)
    raf=requestAnimationFrame(()=>{
     const activeIsChatInput=isChatInput(document.activeElement)
-    if(activeIsChatInput)chatInputFocused=true
-    // iOS Safari's screen.height and layout viewport are unreliable
-    // keyboard signals. Focus identifies the active chat field; VisualViewport
-    // provides the actual remaining visible area.
-    const keyboardOpen=chatInputFocused
+    chatInputFocused=activeIsChatInput
+    // iOS can dismiss the keyboard while the input remains focused.
+    // Treat it as open only while VisualViewport is materially shorter
+    // than the layout viewport; otherwise restore the full-screen chat.
+    const layoutHeight=root.clientHeight||window.innerHeight
+    const keyboardOpen=activeIsChatInput&&viewport.height<layoutHeight-120
     root.style.setProperty('--sg-chat-viewport-height',Math.round(viewport.height)+'px')
     root.style.setProperty('--sg-chat-viewport-top',Math.round(viewport.offsetTop)+'px')
     document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
