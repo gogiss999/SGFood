@@ -5,6 +5,7 @@ import { createInitialState } from '../src/data.js'
 
 const database = await readFile(new URL('../src/db.js', import.meta.url), 'utf8')
 const layout = await readFile(new URL('../src/chat-layout-fixes.css', import.meta.url), 'utf8')
+const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8')
 const migration = await readFile(
   new URL('../supabase/migrations/20261228172847_security_and_integrity_cleanup.sql', import.meta.url),
   'utf8'
@@ -63,15 +64,16 @@ test('foreign keys used for ownership and playback lookups are indexed', () => {
   ]) assert.ok(migration.includes(index), `Missing index: ${index}`)
 })
 
-test('the app shell and dock have one authoritative viewport geometry', () => {
-  const appShellRules = layout.split('.app{').length - 1
-  assert.equal(appShellRules, 1)
-  assert.ok(layout.includes('.app>.bottomNav,\n.app.chat-tab-active>.bottomNav{'))
-  assert.ok(layout.includes('bottom:0px!important;'), 'Dock must end exactly at the app shell safe-area boundary')
-  assert.ok(!layout.includes('bottom:calc(10px - env(safe-area-inset-bottom,0px))!important;'))
-  assert.match(layout, /inset:0!important;/)
-  assert.ok(layout.includes('padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;'))
-  assert.ok(!layout.includes('body::after'))
-  assert.ok(!layout.includes('inset-block-end:calc(-1 * env(safe-area-inset-bottom'))
-  assert.ok(!layout.includes('Single physical-screen geometry'))
+test('the app shell, dock and chat use one authoritative layout system', () => {
+  assert.equal((layout.match(/(^|\\n)\\.app\\s*\\{/g) || []).length, 1)
+  assert.equal((layout.match(/\\.app\\s*>\\s*\\.bottomNav\\s*\\{/g) || []).length, 1)
+  assert.equal((layout.match(/\\.chatConversationFullscreen\\s*\\{/g) || []).length, 1)
+  assert.equal((layout.match(/\\.chatPanelHasConversation \\.chatComposer\\s*\\{/g) || []).length, 1)
+  assert.match(layout, /\\.app\\s*\\{[\\s\\S]*?inset:\\s*0;/)
+  assert.match(layout, /\\.app\\s*>\\s*\\.bottomNav\\s*\\{[\\s\\S]*?bottom:\\s*0;/)
+  assert.match(layout, /padding:\\s*env\\(safe-area-inset-top,\\s*0px\\)\\s+0\\s+0;/)
+  assert.doesNotMatch(layout, /bottom:\\s*calc\\(/)
+  assert.doesNotMatch(layout, /body::after|inset-block-end:\\s*calc\\(/)
+  assert.doesNotMatch(styles, /\\.bottomNav\\s*\\{[^}]*position\\s*:/)
+  assert.doesNotMatch(styles, /\\.chatComposer\\s*\\{[^}]*position\\s*:/)
 })
