@@ -2597,3 +2597,27 @@ body.sg-chat-keyboard-open .chatPanelHasConversation .chatComposer{
   bottom:auto!important;
   padding:8px 13px 0!important;
 }
+
+
+/* Fix iOS fullscreen chat viewport.
+   The community screen is a Framer Motion element (initial y -> 0), and its
+   transform creates a containing block for position:fixed descendants.
+   That traps the fullscreen conversation inside the shorter content area,
+   leaving the large dead zone below the composer. Remove the motion transform
+   only while a conversation is open so its fixed panel is viewport-relative. */
+.app:has(.chatPanelHasConversation) .communityScreen{
+  transform:none!important;
+  translate:none!important;
+  rotate:none!important;
+  scale:none!important;
+  filter:none!important;
+  perspective:none!important;
+  contain:none!important;
+  will-change:auto!important;
+}
+.app:has(.chatPanelHasConversation) main{
+  transform:none!important;
+  filter:none!important;
+  perspective:none!important;
+  contain:none!important;
+}
