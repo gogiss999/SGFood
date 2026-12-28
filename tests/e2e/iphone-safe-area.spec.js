@@ -29,7 +29,7 @@ test('app shell fills the iPhone viewport without a detached bottom strip', asyn
   expect(geometry.bottomInset).toBe('0px')
   expect(geometry.bodyAfter).toBe('none')
   expect(geometry.dockPosition).toBe('absolute')
-  expect(geometry.dockBottom).toBe('10px')
+  expect(geometry.dockBottom).toBe('0px')
   expect(geometry.bodyBackground).toBe(geometry.appBackground)
   expect(geometry.rootBackground).toBe(geometry.appBackground)
 })
