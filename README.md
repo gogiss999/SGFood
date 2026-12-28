@@ -1,4 +1,4 @@
-# SGFood v0.5.0
+# SGFood v0.5.2
 
 Локальное PWA-приложение для планирования питания и контроля рациона. Основной язык — русский, дополнительный — английский.
 
@@ -40,7 +40,7 @@ npm run dev
 Полная английская локализация всех экранов пока не завершена. Калорийность продуктов и меню ориентировочная; сверяйте значения с упаковкой и способом приготовления. Production-сборка должна быть подтверждена командой `npm run build` после установки зависимостей. В текущей среде установка npm-зависимостей завершилась по тайм-ауту, поэтому успешную сборку здесь подтвердить нельзя.
 
 
-## SGFood 0.5.0 — Premium redesign
+## SGFood 0.5.2 — Premium redesign
 
 - Updated the interface to a warm cream and teal visual system inspired by the approved design concept.
 - Added product and meal photography to the home diary, food catalogue, meal planner and food picker.
