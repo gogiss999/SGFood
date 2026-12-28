@@ -175,11 +175,15 @@ export default function Chat({language='ru'}){
    cancelAnimationFrame(raf)
    raf=requestAnimationFrame(()=>{
     const vv=window.visualViewport
-    const visibleHeight=vv?.height||window.innerHeight
     const dockVisible=dock&&getComputedStyle(dock).display!=='none'&&dock.getBoundingClientRect().height>0
     if(dockVisible){
+     // Use the layout viewport coordinate system shared by fixed-position
+     // elements. VisualViewport.height can be shorter when Safari chrome is
+     // visible, which otherwise pushes the composer down into the dock.
+     const layoutHeight=document.documentElement.clientHeight||window.innerHeight
      const dockTop=dock.getBoundingClientRect().top
-     root.style.setProperty('--sg-chat-composer-bottom',Math.max(0,visibleHeight-dockTop+12)+'px')
+     const exactGap=12
+     root.style.setProperty('--sg-chat-composer-bottom',Math.max(0,layoutHeight-dockTop+exactGap)+'px')
     }else{
      root.style.setProperty('--sg-chat-composer-bottom','max(12px, env(safe-area-inset-bottom))')
     }
