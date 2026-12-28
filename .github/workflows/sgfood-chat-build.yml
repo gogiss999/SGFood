@@ -16,10 +16,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install
-      - name: Export generated lockfile for reproducible install
-        run: node -e "console.log('SGFOOD_LOCKFILE_BASE64='+require('node:fs').readFileSync('package-lock.json').toString('base64'))"
+      - name: Install locked dependencies
+        run: npm ci
       - name: Report dependency audit findings
         run: |
           npm audit --audit-level=high --json > npm-audit.json || (cat npm-audit.json && exit 1)
