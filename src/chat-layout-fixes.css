@@ -507,7 +507,26 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
 body.sg-chat-keyboard-open .app{
   height:var(--sg-viewport-height,100dvh)!important;
 }
+/* Anchor the dock to the physical iPhone edge in installed PWA mode.
+   Do not let a later generic bottom:10px rule cancel the safe-area correction. */
 .app>.bottomNav,
 .app.chat-tab-active>.bottomNav{
   bottom:10px!important;
+}
+@media (display-mode:standalone){
+  .app>.bottomNav,
+  .app.chat-tab-active>.bottomNav{
+    bottom:calc(10px - env(safe-area-inset-bottom,0px))!important;
+  }
+}
+
+/* If iOS exposes pixels below the app layout viewport, continue the app
+   canvas there instead of showing the body's flat fallback colour. */
+html,body,#root{
+  min-height:100%;
+  background:radial-gradient(ellipse at 85% 0%,#284332 0,transparent 34%),#0d1712!important;
+}
+body:has(.app.light),body:has(.app.light) #root,
+html:has(.app.light){
+  background:radial-gradient(ellipse at 90% 0%,#dcebd8 0,transparent 38%),#f1f4ec!important;
 }
