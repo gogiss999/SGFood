@@ -461,11 +461,11 @@ html,body,#root{background:var(--bg,#111d17)}
   padding-bottom:112px!important;
 }
 
-/* The app shell handles the top safe area once. Keep the conversation header
-   immediately below the status bar and move the composer into the bottom
-   safe area so it sits 10px above the physical screen edge. */
+/* The app shell already ends at the visible app boundary. Keep the
+   conversation composer flush with that boundary: no extra safe-area padding
+   and no transform that can push the input underneath the iOS bottom region. */
 .app:has(.chatPanelHasConversation) .chatConversationFullscreen{
-  padding:0 0 10px!important;
+  padding:0!important;
 }
 .app:has(.chatPanelHasConversation) .chatConversationTopbar{
   flex:0 0 64px!important;
@@ -474,14 +474,9 @@ html,body,#root{background:var(--bg,#111d17)}
   padding-top:0!important;
 }
 .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
   margin:0!important;
   padding:8px 13px 0!important;
-}
-@media (display-mode:standalone){
-  .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
-    transform:translateY(calc(env(safe-area-inset-bottom,0px) - 10px))!important;
-  }
-  body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
-    transform:none!important;
-  }
 }
