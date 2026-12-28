@@ -315,3 +315,130 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
 @media(min-width:700px){
   .app>.bottomNav{width:min(560px,calc(100% - 32px))!important}
 }
+
+
+/* SGFood final layout correction — overrides legacy styles.css rules.
+   The navigation tab itself never gets a frame; only its icon and caption
+   receive the active colour. */
+.app>.bottomNav button,
+.app>.bottomNav button.active,
+.app:not(.light)>.bottomNav button.active,
+.app.light>.bottomNav button.active,
+.app>.bottomNav button[data-tab="community"],
+.app>.bottomNav button[data-tab="community"].active,
+.app:not(.light)>.bottomNav button[data-tab="community"].active,
+.app.light>.bottomNav button[data-tab="community"].active{
+  background:transparent!important;
+  border:0!important;
+  border-color:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.app>.bottomNav button.active{
+  color:var(--green)!important;
+  font-weight:800!important;
+}
+.app>.bottomNav button.active svg{
+  width:23px!important;
+  height:23px!important;
+  flex:0 0 23px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--green)!important;
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--green) 38%,transparent))!important;
+  transform:none!important;
+}
+.app>.bottomNav button.active span{
+  color:var(--green)!important;
+  font-weight:800!important;
+}
+
+/* The conversation view must occupy the flex space left after hiding the
+   app header and dock. Do not collapse main to height:0: that was the source
+   of the large blank/incorrectly scaled message area on iPhone. */
+.app:has(.chatPanelHasConversation)>main{
+  position:relative!important;
+  display:flex!important;
+  flex:1 1 0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  width:100%!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+}
+.app:has(.chatPanelHasConversation) .communityScreen{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+.app:has(.chatPanelHasConversation) .chatPanel.chatPanelHasConversation{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+.app:has(.chatPanelHasConversation) .chatConversationFullscreen{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  padding:env(safe-area-inset-top) 0 14px!important;
+  overflow:hidden!important;
+}
+.app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatMessages{
+  flex:1 1 0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+.app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
+  position:relative!important;
+  inset:auto!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  margin:0!important;
+  padding:8px 13px 0!important;
+}
+
+/* A grid with one row per conversation must size rows to their content.
+   Without this, the single conversation card stretches to fill the screen. */
+.app.chat-tab-active .chatList{
+  display:grid!important;
+  grid-auto-rows:max-content!important;
+  align-content:start!important;
+  align-items:start!important;
+  justify-items:stretch!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+.app.chat-tab-active .chatListItem{
+  align-self:start!important;
+  height:auto!important;
+  min-height:66px!important;
+  flex:none!important;
+}
