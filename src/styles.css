@@ -2537,7 +2537,10 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
   max-width:calc(100vw - 32px);
   margin:0;
 }
-body.sg-chat-keyboard-open .app .chatPanel.chatPanelHasConversation{
+/* Track the visible viewport continuously, not only while the keyboard
+   is open. Safari changes VisualViewport during keyboard animation and
+   browser-chrome transitions; the whole conversation follows that viewport. */
+.app .chatPanel.chatPanelHasConversation{
   top:var(--sg-chat-viewport-top,0px)!important;
   height:var(--sg-chat-viewport-height,100dvh)!important;
   max-height:var(--sg-chat-viewport-height,100dvh)!important;
