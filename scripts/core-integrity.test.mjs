@@ -67,7 +67,8 @@ test('the app shell and dock have one authoritative viewport geometry', () => {
   const appShellRules = layout.split('.app{').length - 1
   assert.equal(appShellRules, 1)
   assert.ok(layout.includes('.app>.bottomNav,\n.app.chat-tab-active>.bottomNav{'))
-  assert.ok(layout.includes('bottom:calc(10px - env(safe-area-inset-bottom,0px))!important;'))
+  assert.ok(layout.includes('bottom:0px!important;'), 'Dock must end exactly at the app shell safe-area boundary')
+  assert.ok(!layout.includes('bottom:calc(10px - env(safe-area-inset-bottom,0px))!important;'))
   assert.match(layout, /inset:0!important;/)
   assert.ok(layout.includes('padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;'))
   assert.ok(!layout.includes('body::after'))
