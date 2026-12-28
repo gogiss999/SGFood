@@ -520,13 +520,12 @@ body.sg-chat-keyboard-open .app{
   }
 }
 
-/* If iOS exposes pixels below the app layout viewport, continue the app
-   canvas there instead of showing the body's flat fallback colour. */
-html,body,#root{
-  min-height:100%;
-  background:radial-gradient(ellipse at 85% 0%,#284332 0,transparent 34%),#0d1712!important;
-}
-body:has(.app.light),body:has(.app.light) #root,
-html:has(.app.light){
-  background:radial-gradient(ellipse at 90% 0%,#dcebd8 0,transparent 38%),#f1f4ec!important;
+/* Standalone iPhone: extend the actual app shell through the entire bottom
+   uncovered strip (measured at ~52 CSS px in the supplied screenshots).
+   The dock is positioned relative to this extended shell, so it moves down
+   with the app instead of merely painting over the exposed body background. */
+@media (display-mode:standalone){
+  body:not(.sg-chat-keyboard-open) .app{
+    height:calc(var(--sg-viewport-height,100dvh) + max(env(safe-area-inset-bottom,0px),52px))!important;
+  }
 }
