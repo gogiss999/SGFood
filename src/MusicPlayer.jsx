@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {supabase} from './supabase'
 import {Music2,Play,Pause,SkipBack,SkipForward,Volume2,VolumeX,Upload,ListMusic,Trash2,X,ChevronDown} from 'lucide-react'
 
-const MAX_FILE_SIZE=6*1024*1024
+const MAX_FILE_SIZE=15*1024*1024
 const TOTAL_LIMIT=150*1024*1024
 const MIME_EXT={
  'audio/mpeg':'mp3',
@@ -177,7 +177,7 @@ export default function MusicPlayer({language='ru',user}){
   const mime=file.type||''
   const ext=MIME_EXT[mime]
   if(!ext){setNotice(ru?'Поддерживаются MP3, M4A, AAC и WAV':'Supported formats: MP3, M4A, AAC and WAV');return}
-  if(file.size>MAX_FILE_SIZE){setNotice(ru?'Файл больше 6 МБ':'File is larger than 6 MB');return}
+  if(file.size>MAX_FILE_SIZE){setNotice(ru?'Файл больше 15 МБ':'File is larger than 15 MB');return}
   if(file.size>remainingBytes){setNotice(ru?'Недостаточно места в общей музыкальной библиотеке':'Not enough space in the shared music library');return}
   setBusy(true);setNotice('')
   const id=window.crypto?.randomUUID?.()||('track-'+Date.now()+'-'+Math.random().toString(36).slice(2))
