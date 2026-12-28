@@ -65,7 +65,7 @@ test('foreign keys used for ownership and playback lookups are indexed', () => {
 })
 
 test('the app shell, dock and chat use one authoritative layout system', () => {
-  const rules = layout.split('\\n').map(line => line.trim())
+  const rules = layout.split(String.fromCharCode(10)).map(line => line.trim())
   assert.equal(rules.filter(line => line === '.app {').length, 1)
   assert.equal(rules.filter(line => line === '.app > .bottomNav {').length, 1)
   assert.equal(rules.filter(line => line === '.chatConversationFullscreen {').length, 1)
@@ -75,6 +75,6 @@ test('the app shell, dock and chat use one authoritative layout system', () => {
   assert.ok(layout.includes('padding: env(safe-area-inset-top, 0px) 0 0;'))
   assert.ok(!layout.includes('bottom: calc('))
   assert.ok(!layout.includes('body::after'))
-  assert.ok(!styles.includes('.bottomNav {\\n  position:'))
-  assert.ok(!styles.includes('.chatComposer {\\n  position:'))
+  assert.ok(!styles.includes('.bottomNav {' + String.fromCharCode(10) + '  position:'))
+  assert.ok(!styles.includes('.chatComposer {' + String.fromCharCode(10) + '  position:'))
 })
