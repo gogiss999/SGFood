@@ -68,5 +68,7 @@ test('the app shell and dock have one authoritative viewport geometry', () => {
   assert.equal(appShellRules, 1)
   assert.ok(layout.includes('.app>.bottomNav,\n.app.chat-tab-active>.bottomNav{'))
   assert.ok(layout.includes('bottom:10px!important;'))
+  assert.match(layout, /body::after\\s*\\{[\\s\\S]*?height:env\\(safe-area-inset-bottom,0px\\)/)
+  assert.match(layout, /body:has\\(\\.app\\.light\\)::after/)
   assert.ok(!layout.includes('Single physical-screen geometry'))
 })
