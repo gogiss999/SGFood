@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { createInitialState } from '../src/data.js'
 
 const database = await readFile(new URL('../src/db.js', import.meta.url), 'utf8')
+const layout = await readFile(new URL('../src/chat-layout-fixes.css', import.meta.url), 'utf8')
 const migration = await readFile(
   new URL('../supabase/migrations/20261228172847_security_and_integrity_cleanup.sql', import.meta.url),
   'utf8'
@@ -60,4 +61,11 @@ test('foreign keys used for ownership and playback lookups are indexed', () => {
     'music_playback_track_id_idx',
     'music_playback_updated_by_idx'
   ]) assert.ok(migration.includes(index), `Missing index: ${index}`)
+})
+
+test('the app shell and dock have one authoritative viewport geometry', () => {
+  const appShellRules = layout.match(/^\\.app\\s*\\{/gm) || []
+  assert.equal(appShellRules.length, 1)
+  assert.match(layout, /\\.app>\\.bottomNav,[\\s\\S]*?bottom:10px!important;/)
+  assert.doesNotMatch(layout, /Single physical-screen geometry/)
 })
