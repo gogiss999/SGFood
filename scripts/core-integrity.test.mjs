@@ -64,7 +64,7 @@ test('foreign keys used for ownership and playback lookups are indexed', () => {
 })
 
 test('the app shell and dock have one authoritative viewport geometry', () => {
-  const appShellRules = layout.split('\n').filter(line => line.trim() === '.app{')
+  const appShellRules = layout.split('.app{').length - 1
   assert.equal(appShellRules, 1)
   assert.ok(layout.includes('.app>.bottomNav,\n.app.chat-tab-active>.bottomNav{'))
   assert.ok(layout.includes('bottom:10px!important;'))
