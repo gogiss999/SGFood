@@ -484,3 +484,147 @@ body.sg-chat-keyboard-open .app {
   bottom: auto;
   height: var(--sg-viewport-height, 100dvh);
 }
+
+
+/* SGFood Android / narrow-screen refinement — keep the app edge-to-edge. */
+.app > main{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding-left:clamp(14px,3.8vw,24px)!important;
+  padding-right:clamp(14px,3.8vw,24px)!important;
+}
+.app > .topbar{
+  padding-left:16px!important;
+  padding-right:16px!important;
+}
+.app > .bottomNav{
+  width:calc(100% - 20px)!important;
+  max-width:none!important;
+  border-radius:22px!important;
+}
+.app .panel,
+.app .mealCard,
+.app .waterPanel{
+  border-color:color-mix(in srgb,var(--line) 52%,transparent)!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.08)!important;
+}
+.app .brandMarkWrap{
+  width:44px!important;height:44px!important;flex-basis:44px!important;
+  display:grid!important;place-items:center!important;
+  padding:3px!important;overflow:hidden!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.app .topbar .brandMark{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;border-radius:10px!important;
+  background:transparent!important;
+}
+.app{
+  font-size:15px;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.app main{font-size:15px}
+.app main p{font-size:14px;line-height:1.55}
+.app main small{font-size:12px}
+.app .eyebrow{font-size:10px;letter-spacing:1.35px}
+.app > .bottomNav button{font-size:10px!important}
+.app > .bottomNav button span{font-size:10px!important}
+.app .chartBox{
+  width:100%;min-width:0;height:220px;position:relative;
+  overflow:hidden;
+}
+.app .chartBox .recharts-responsive-container{min-width:0!important}
+.app .chartEmpty{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:100%;min-height:150px;padding:20px;
+  border:1px dashed var(--line);border-radius:14px;
+  color:var(--muted);font-size:14px;line-height:1.5;text-align:center;
+  background:color-mix(in srgb,var(--card2) 45%,transparent);
+}
+
+/* Rebuild the light palette from tokens; avoid the legacy cream/brown rules
+   bleeding into the Android WebView and the chat surfaces. */
+.app.light{
+  --bg:#f4f6f3;--card:#ffffff;--card2:#edf2ef;--text:#172b27;
+  --muted:#687b75;--line:#dce6e1;--green:#16877f;--green2:#116b66;
+  --cream:#f1f5f2;--shadow:0 5px 18px rgba(22,55,47,.07);
+  color:var(--text)!important;
+  background:radial-gradient(ellipse at 85% 0%,#e2eee8 0,transparent 38%),var(--bg)!important;
+}
+html:has(.app.light),body:has(.app.light),body:has(.app.light) #root{background:#f4f6f3!important}
+.app.light > .topbar{
+  background:rgba(244,246,243,.94)!important;
+  border-bottom:1px solid var(--line)!important;
+  box-shadow:0 2px 10px rgba(20,50,42,.04)!important;
+}
+.app.light .topbar .brand b,
+.app.light h1,.app.light h2,.app.light h3,
+.app.light .panelHead h2,.app.light .panelHead h3,
+.app.light .mealHead b,.app.light .entryLine b,
+.app.light .catalogFood b,.app.light .profileHero b,
+.app.light .profileSectionTitle b,.app.light .statsNumbers strong,
+.app.light .aboutRow b,.app.light .emptyState b,
+.app.light .foodOption b,.app.light .amountBox b{
+  color:var(--text)!important;
+}
+.app.light .brand small,.app.light .eyebrow,
+.app.light .panelHead small,.app.light .mealHead small,
+.app.light .entryLine,.app.light .muted,.app.light .quiet,
+.app.light .statsFoot,.app.light .aboutRow,
+.app.light .emptyState,.app.light .foodOption small,
+.app.light .formGrid label,.app.light .field{
+  color:var(--muted)!important;
+}
+.app.light .panel,.app.light .mealCard,.app.light .waterPanel,
+.app.light .caloriePanel,.app.light .platePanel,
+.app.light .medicineDiary,.app.light .sheet{
+  background:var(--card)!important;
+  border:1px solid color-mix(in srgb,var(--line) 75%,transparent)!important;
+  box-shadow:0 5px 16px rgba(22,55,47,.06)!important;
+}
+.app.light .iconBtn,.app.light .secondary,.app.light .chip,
+.app.light .dayPick,.app.light .languageSwitch button,
+.app.light .foodOption,.app.light .amountBox,
+.app.light .inputUnit,.app.light .field select,
+.app.light select,.app.light .searchBox{
+  background:var(--card2)!important;color:var(--text)!important;
+  border-color:var(--line)!important;box-shadow:none!important;
+}
+.app.light .inputUnit input,.app.light .searchBox input,
+.app.light .amountBox input{background:transparent!important;color:var(--text)!important}
+.app.light .primary{background:var(--green2)!important;color:#fff!important}
+.app.light .targetBox{
+  background:#e5f1eb!important;border:1px solid #d0e4d9!important;
+  box-shadow:none!important;
+}
+.app.light .targetBox span,.app.light .targetBox small{color:#5d766c!important}
+.app.light .targetBox>b{color:#174c43!important}
+.app.light .targetMacros{color:#28796c!important}
+.app.light .medicineDiary,.app.light .medicineDiary .medicineCheck,
+.app.light .medicineDiary .medicineListItem{
+  background:#edf4f5!important;border-color:#d6e5e8!important;
+}
+.app.light .bottomNav{
+  background:rgba(255,255,255,.94)!important;
+  border:1px solid var(--line)!important;
+  box-shadow:0 8px 24px rgba(22,55,47,.12)!important;
+}
+.app.light .bottomNav button{color:var(--muted)!important}
+.app.light .bottomNav button.active{color:var(--green2)!important}
+.app.light .bottomNav button.active svg{color:var(--green2)!important}
+.app.light .chatPanel,.app.light .chatPanelHasConversation,
+.app.light .chatConversationFullscreen,.app.light .chatComposer{
+  background:var(--bg)!important;color:var(--text)!important;
+}
+.app.light .chatConversationTopbar{background:var(--bg)!important;border-color:var(--line)!important}
+.app.light .chatPanel .chatIconButton,
+.app.light .chatPanel .chatSettingsButton,
+.app.light .chatPanel .chatMode button{
+  background:var(--card2)!important;color:var(--text)!important;border-color:var(--line)!important;
+}
+.app.light .chatComposer input{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+.app.light .chatBubble.theirs{background:#e8efeb!important;color:#203a33!important}
+.app.light .chatBubble.mine{background:#16877f!important;color:#fff!important}
+.app.light .chatNotice{background:var(--card2)!important;color:var(--text)!important}
