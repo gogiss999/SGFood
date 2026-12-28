@@ -13,8 +13,15 @@ html,body,#root{
   overflow:hidden;
   background:var(--bg,#111d17);
 }
-body:has(.app.light),body:has(.app.light) #root{background:#f1f4ec!important}
-body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!important}
+/* The fixed app shell can stop at iOS's safe-area edge. Paint the exact
+   active theme on the document underneath it, so the bottom safe area is a
+   continuation of the app rather than a detached strip. */
+html:has(.app.light),body:has(.app.light),body:has(.app.light) #root{
+  background:radial-gradient(ellipse at 12% 0%,#fffaf0 0,transparent 38%),linear-gradient(145deg,#f3ecdf,#eee5d6)!important;
+}
+html:has(.app:not(.light)),body:has(.app:not(.light)),body:has(.app:not(.light)) #root{
+  background:radial-gradient(ellipse at 85% 0%,#263e30 0,transparent 36%),#111d17!important;
+}
 .app{
   position:fixed!important;
   inset:0!important;
@@ -310,8 +317,7 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatConversationFullscreen{
 }
 
 html,body,#root{background:var(--bg,#111d17)}
-body:has(.app.light),body:has(.app.light) #root{background:#f1f4ec!important}
-body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!important}
+/* Theme-matched document backgrounds are defined once above. */
 
 @media(max-width:390px){
   .app>.bottomNav{width:calc(100% - 24px)!important;padding-inline:3px!important}
