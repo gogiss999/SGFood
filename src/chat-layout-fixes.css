@@ -17,6 +17,23 @@ html,body{
 #root{
   height:100%;
 }
+
+/* iOS reserves the home-indicator inset outside the app's layout viewport.
+   Paint that system-owned strip with the active app surface without changing
+   the dock's position or making the page scroll. */
+body::after{
+  content:"";
+  position:fixed;
+  z-index:7;
+  inset-inline:0;
+  bottom:0;
+  height:env(safe-area-inset-bottom,0px);
+  background:#111d17;
+  pointer-events:none;
+}
+body:has(.app.light)::after{
+  background:#f1f4ec;
+}
 .app{
   position:fixed!important;
   inset-inline:0!important;
