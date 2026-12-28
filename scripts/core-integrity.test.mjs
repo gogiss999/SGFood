@@ -64,8 +64,9 @@ test('foreign keys used for ownership and playback lookups are indexed', () => {
 })
 
 test('the app shell and dock have one authoritative viewport geometry', () => {
-  const appShellRules = layout.match(/^\\.app\\s*\\{/gm) || []
+  const appShellRules = layout.split('\n').filter(line => line.trim() === '.app{')
   assert.equal(appShellRules.length, 1)
-  assert.match(layout, /\\.app>\\.bottomNav,[\\s\\S]*?bottom:10px!important;/)
-  assert.doesNotMatch(layout, /Single physical-screen geometry/)
+  assert.ok(layout.includes('.app>.bottomNav,\n.app.chat-tab-active>.bottomNav{'))
+  assert.ok(layout.includes('bottom:10px!important;'))
+  assert.ok(!layout.includes('Single physical-screen geometry'))
 })
