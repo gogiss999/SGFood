@@ -150,10 +150,11 @@ function SmartSelect({value,onChange,children,disabled=false}) {
   if(!rect)return
   const appRoot=wrapRef.current?.closest('.app')
   setMenuTheme(appRoot?.classList.contains('light')?'light':'dark')
-  const top=Math.round(rect.bottom+window.scrollY+6)
-  const left=Math.round(rect.left+window.scrollX)
-  const available=Math.max(120,window.innerHeight-rect.bottom-18)
-  setMenuStyle({position:'absolute',top,left,width:Math.round(rect.width),maxHeight:`min(260px, ${available}px)`})
+  const viewportHeight=window.visualViewport?.height||window.innerHeight
+  const top=Math.round(rect.bottom+6)
+  const left=Math.round(rect.left)
+  const available=Math.max(120,viewportHeight-rect.bottom-18)
+  setMenuStyle({position:'fixed',top,left,width:Math.round(rect.width),maxHeight:`min(260px, ${available}px)`})
  }
  useEffect(()=>{
   if(!open)return
@@ -162,11 +163,18 @@ function SmartSelect({value,onChange,children,disabled=false}) {
    if(!wrapRef.current?.contains(event.target)&&!menuRef.current?.contains(event.target))close()
   }
   document.addEventListener('pointerdown',outside,true)
+  const viewport=window.visualViewport
   window.addEventListener('resize',placeMenu)
+  window.addEventListener('scroll',placeMenu,true)
+  viewport?.addEventListener('resize',placeMenu)
+  viewport?.addEventListener('scroll',placeMenu)
   window.addEventListener('sgfood:close-selects',close)
   return()=>{
    document.removeEventListener('pointerdown',outside,true)
    window.removeEventListener('resize',placeMenu)
+   window.removeEventListener('scroll',placeMenu,true)
+   viewport?.removeEventListener('resize',placeMenu)
+   viewport?.removeEventListener('scroll',placeMenu)
    window.removeEventListener('sgfood:close-selects',close)
   }
  },[open])
