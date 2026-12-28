@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/community-chat]
+    branches: [main, feature/community-chat, chore/full-codebase-cleanup]
 permissions:
   contents: read
 jobs:
@@ -33,6 +33,12 @@ jobs:
       - name: Deploy to Cloudflare Workers
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: npx --yes wrangler@4.177.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy cleanup preview to Cloudflare Workers
+        if: github.event_name == 'push' && github.ref == 'refs/heads/chore/full-codebase-cleanup'
+        run: npx --yes wrangler@4.177.0 deploy --name sgfood-cleanup
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
