@@ -199,6 +199,49 @@ function App(){
  const [mealReminderTime,setMealReminderTime]=useState(initialState.reminders.mealTime),[waterReminderTime,setWaterReminderTime]=useState(initialState.reminders.waterTime)
  const [catalogQuery,setCatalogQuery]=useState(''),[catalogCategory,setCatalogCategory]=useState('Все'),[newFoodName,setNewFoodName]=useState(''),[newFoodCategory,setNewFoodCategory]=useState('Прочее'),[newFoodKcal,setNewFoodKcal]=useState(''),[newFoodP,setNewFoodP]=useState(''),[newFoodF,setNewFoodF]=useState(''),[newFoodC,setNewFoodC]=useState(''),[newFoodUnit,setNewFoodUnit]=useState('g')
  const [recipeName,setRecipeName]=useState(''),[recipeServings,setRecipeServings]=useState('1'),[recipeFoodId,setRecipeFoodId]=useState(''),[recipeAmount,setRecipeAmount]=useState('100'),[recipeItems,setRecipeItems]=useState([]),[language,setLanguage]=useState('ru'),[menuVariant,setMenuVariant]=useState('1')
+ useEffect(()=>{
+  const root=document.documentElement
+  const viewport=window.visualViewport
+  let baselineHeight=viewport?.height||window.innerHeight
+  let raf=0,focusTimer=0
+  const isEditable=(element)=>!!element?.matches?.('.app input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),.app textarea,.app [contenteditable="true"]')
+  const update=()=>{
+   cancelAnimationFrame(raf)
+   raf=requestAnimationFrame(()=>{
+    const height=viewport?.height||window.innerHeight
+    const top=viewport?.offsetTop||0
+    const focused=isEditable(document.activeElement)
+    if(!focused)baselineHeight=height
+    const keyboardOpen=focused&&height<baselineHeight-100
+    root.style.setProperty('--sg-viewport-height',Math.round(height)+'px')
+    root.style.setProperty('--sg-viewport-top',Math.round(top)+'px')
+    // Keep aliases for the existing fullscreen-chat layout while it is migrated.
+    root.style.setProperty('--sg-chat-viewport-height',Math.round(height)+'px')
+    root.style.setProperty('--sg-chat-viewport-top',Math.round(top)+'px')
+    document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
+   })
+  }
+  const onFocusIn=()=>{window.clearTimeout(focusTimer);update()}
+  const onFocusOut=()=>{window.clearTimeout(focusTimer);focusTimer=window.setTimeout(update,180)}
+  update()
+  viewport?.addEventListener('resize',update)
+  viewport?.addEventListener('scroll',update)
+  window.addEventListener('resize',update)
+  window.addEventListener('orientationchange',update)
+  document.addEventListener('focusin',onFocusIn,true)
+  document.addEventListener('focusout',onFocusOut,true)
+  return()=>{
+   cancelAnimationFrame(raf);window.clearTimeout(focusTimer)
+   viewport?.removeEventListener('resize',update)
+   viewport?.removeEventListener('scroll',update)
+   window.removeEventListener('resize',update)
+   window.removeEventListener('orientationchange',update)
+   document.removeEventListener('focusin',onFocusIn,true)
+   document.removeEventListener('focusout',onFocusOut,true)
+   ;['--sg-viewport-height','--sg-viewport-top','--sg-chat-viewport-height','--sg-chat-viewport-top'].forEach(name=>root.style.removeProperty(name))
+   document.body.classList.remove('sg-chat-keyboard-open')
+  }
+ },[])
  useEffect(()=>{const firstLaunchState=createInitialState();readState(firstLaunchState).then(d=>{const migrated=normalizeState(d);setData(migrated);setMealReminderTime(migrated.reminders.mealTime||'09:00');setWaterReminderTime(migrated.reminders.waterTime||'12:00');setReady(true)}).catch(()=>{setData(normalizeState(firstLaunchState));setReady(true)})},[])
  useEffect(()=>{if(ready)writeState({...data,language})},[data,ready,language])
  useEffect(()=>{try{const saved=localStorage.getItem('sgfood-language');if(saved==='en'||saved==='ru')setLanguage(saved)}catch{}},[])

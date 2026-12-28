@@ -19,56 +19,6 @@ export default function Chat({language='ru'}){
  const pressTimer=useRef(null),noticeTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null),composerRef=useRef(null),wasAtBottomRef=useRef(true),swipeStartRef=useRef(null)
  const lightTheme=typeof document!=='undefined'&&document.querySelector('.app')?.classList.contains('light')
  const defaultChatColors=lightTheme?{mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'}:{mineBg:'#a9dfb6',mineText:'#173b2a',theirsBg:'#294235',theirsText:'#f2f5ee'}
- useEffect(()=>{
-  const viewport=window.visualViewport
-  if(!viewport)return
-  const root=document.documentElement
-  let baselineViewportHeight=viewport.height
-  let raf=0
-  const isChatInput=(element)=>!!element?.matches?.('.chatPanel input, .chatPanel textarea, .chatPanel [contenteditable="true"]')
-  const update=()=>{
-   cancelAnimationFrame(raf)
-   raf=requestAnimationFrame(()=>{
-    const activeIsChatInput=isChatInput(document.activeElement)
-    // Keep a live no-keyboard baseline. On iOS, innerHeight/documentElement.clientHeight
-    // can include browser chrome and are not reliable keyboard detectors.
-    if(!activeIsChatInput)baselineViewportHeight=viewport.height
-    const keyboardOpen=activeIsChatInput&&viewport.height<baselineViewportHeight-120
-    root.style.setProperty('--sg-chat-viewport-height',Math.round(viewport.height)+'px')
-    root.style.setProperty('--sg-chat-viewport-top',Math.round(viewport.offsetTop)+'px')
-    document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
-   })
-  }
-  const onFocusIn=(event)=>{
-   if(isChatInput(event.target)){
-
-    update()
-   }
-  }
-  const onFocusOut=()=>{
-   window.setTimeout(()=>{
-
-    update()
-   },180)
-  }
-  update()
-  viewport.addEventListener('resize',update)
-  viewport.addEventListener('scroll',update)
-  document.addEventListener('focusin',onFocusIn,true)
-  document.addEventListener('focusout',onFocusOut,true)
-  window.addEventListener('orientationchange',update)
-  return()=>{
-   cancelAnimationFrame(raf)
-   viewport.removeEventListener('resize',update)
-   viewport.removeEventListener('scroll',update)
-   document.removeEventListener('focusin',onFocusIn,true)
-   document.removeEventListener('focusout',onFocusOut,true)
-   window.removeEventListener('orientationchange',update)
-   root.style.removeProperty('--sg-chat-viewport-height')
-   root.style.removeProperty('--sg-chat-viewport-top')
-   document.body.classList.remove('sg-chat-keyboard-open')
-  }
- },[])
  const say=(r,e)=>{if(noticeTimer.current)window.clearTimeout(noticeTimer.current);setNotice(ru?r:e);noticeTimer.current=window.setTimeout(()=>setNotice(''),2000)}
  useEffect(()=>()=>{if(noticeTimer.current)window.clearTimeout(noticeTimer.current)},[])
  useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[],appearance:saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{},messageScale:Number.isFinite(saved.messageScale)?Math.min(1.3,Math.max(.8,saved.messageScale)):1})}catch{setChatPrefs({pinned:[],muted:[],appearance:{},messageScale:1})}},[session?.user?.id])
