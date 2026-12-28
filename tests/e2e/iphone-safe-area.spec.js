@@ -33,3 +33,45 @@ test('app shell fills the iPhone viewport without a detached bottom strip', asyn
   expect(geometry.bodyBackground).toBe(geometry.appBackground)
   expect(geometry.rootBackground).toBe(geometry.appBackground)
 })
+
+
+test('fullscreen chat composer sits flush with the app viewport edge', async ({ page }) => {
+  await page.goto('/')
+
+  const geometry = await page.evaluate(() => {
+    const fixture = document.createElement('div')
+    fixture.className = 'app'
+    fixture.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;z-index:9999'
+    fixture.innerHTML = `
+      <main>
+        <div class="communityScreen">
+          <section class="chatPanel chatPanelHasConversation">
+            <div class="chatConversationFullscreen">
+              <header class="chatConversationTopbar"></header>
+              <div class="chatMessages"></div>
+              <form class="chatComposer"><input/><button type="button">Send</button></form>
+            </div>
+          </section>
+        </div>
+      </main>`
+    document.body.appendChild(fixture)
+
+    const fullscreen = fixture.querySelector('.chatConversationFullscreen')
+    const composer = fixture.querySelector('.chatComposer')
+    const fullscreenRect = fullscreen.getBoundingClientRect()
+    const composerRect = composer.getBoundingClientRect()
+    const composerStyle = getComputedStyle(composer)
+    const fullscreenStyle = getComputedStyle(fullscreen)
+    const result = {
+      bottomGap: Math.round((fullscreenRect.bottom - composerRect.bottom) * 100) / 100,
+      fullscreenPaddingBottom: fullscreenStyle.paddingBottom,
+      composerTransform: composerStyle.transform,
+    }
+    fixture.remove()
+    return result
+  })
+
+  expect(geometry.fullscreenPaddingBottom).toBe('0px')
+  expect(geometry.composerTransform).toBe('none')
+  expect(geometry.bottomGap).toBe(0)
+})
