@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('app shell and dock share the full viewport without a detached bottom strip', async ({ page }) => {
   await page.goto('/')
+  await expect(page.locator('.app')).toBeVisible()
 
   const geometry = await page.evaluate(() => {
     const app = document.querySelector('.app')
