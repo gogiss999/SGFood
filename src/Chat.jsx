@@ -23,19 +23,17 @@ export default function Chat({language='ru'}){
   const viewport=window.visualViewport
   if(!viewport)return
   const root=document.documentElement
-  let chatInputFocused=false
+  let baselineViewportHeight=viewport.height
   let raf=0
   const isChatInput=(element)=>!!element?.matches?.('.chatPanel input, .chatPanel textarea, .chatPanel [contenteditable="true"]')
   const update=()=>{
    cancelAnimationFrame(raf)
    raf=requestAnimationFrame(()=>{
     const activeIsChatInput=isChatInput(document.activeElement)
-    chatInputFocused=activeIsChatInput
-    // iOS can dismiss the keyboard while the input remains focused.
-    // Treat it as open only while VisualViewport is materially shorter
-    // than the layout viewport; otherwise restore the full-screen chat.
-    const layoutHeight=root.clientHeight||window.innerHeight
-    const keyboardOpen=activeIsChatInput&&viewport.height<layoutHeight-120
+    // Keep a live no-keyboard baseline. On iOS, innerHeight/documentElement.clientHeight
+    // can include browser chrome and are not reliable keyboard detectors.
+    if(!activeIsChatInput)baselineViewportHeight=viewport.height
+    const keyboardOpen=activeIsChatInput&&viewport.height<baselineViewportHeight-120
     root.style.setProperty('--sg-chat-viewport-height',Math.round(viewport.height)+'px')
     root.style.setProperty('--sg-chat-viewport-top',Math.round(viewport.offsetTop)+'px')
     document.body.classList.toggle('sg-chat-keyboard-open',keyboardOpen)
