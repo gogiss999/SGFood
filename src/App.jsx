@@ -208,11 +208,15 @@ function App(){
   const update=()=>{
    cancelAnimationFrame(raf)
    raf=requestAnimationFrame(()=>{
-    const height=viewport?.height||window.innerHeight
-    const top=viewport?.offsetTop||0
+    const visualHeight=viewport?.height||window.innerHeight
     const focused=isEditable(document.activeElement)
-    if(!focused)baselineHeight=height
-    const keyboardOpen=focused&&height<baselineHeight-100
+    const keyboardOpen=focused&&visualHeight<baselineHeight-100
+    // With the keyboard closed, use the full iPhone layout viewport.
+    // iOS standalone Safari may report a shorter VisualViewport even when
+    // no keyboard is open, leaving an unused strip below fixed bottom UI.
+    const height=keyboardOpen?visualHeight:window.innerHeight
+    const top=keyboardOpen?(viewport?.offsetTop||0):0
+    if(!focused)baselineHeight=window.innerHeight
     root.style.setProperty('--sg-viewport-height',Math.round(height)+'px')
     root.style.setProperty('--sg-viewport-top',Math.round(top)+'px')
     // Keep aliases for the existing fullscreen-chat layout while it is migrated.
