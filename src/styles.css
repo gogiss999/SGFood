@@ -2352,3 +2352,13 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatMessages{
 body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
   gap:0!important;
 }
+
+
+/* Exact requested chat layout: dock 12px from screen edge;
+   composer 12px + measured dock height + 12px above screen edge. */
+.app.chat-tab-active .bottomNav{
+  bottom:12px!important;
+}
+.app.chat-tab-active .chatComposer{
+  bottom:var(--sg-chat-composer-bottom,calc(92px + 68px))!important;
+}
