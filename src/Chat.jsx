@@ -16,7 +16,7 @@ export default function Chat({language='ru'}){
  const [mode,setMode]=useState('login'),[query,setQuery]=useState(''),[results,setResults]=useState([])
  const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
  const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[appearanceDraft,setAppearanceDraft]=useState({}),[pressingId,setPressingId]=useState(null)
- const pressTimer=useRef(null),noticeTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null),wasAtBottomRef=useRef(true)
+ const pressTimer=useRef(null),noticeTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null),composerRef=useRef(null),wasAtBottomRef=useRef(true)
  const lightTheme=typeof document!=='undefined'&&document.querySelector('.app')?.classList.contains('light')
  const defaultChatColors=lightTheme?{mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'}:{mineBg:'#a9dfb6',mineText:'#173b2a',theirsBg:'#294235',theirsText:'#f2f5ee'}
  useEffect(()=>{
@@ -72,9 +72,10 @@ export default function Chat({language='ru'}){
  },[])
  const say=(r,e)=>{if(noticeTimer.current)window.clearTimeout(noticeTimer.current);setNotice(ru?r:e);noticeTimer.current=window.setTimeout(()=>setNotice(''),2000)}
  useEffect(()=>()=>{if(noticeTimer.current)window.clearTimeout(noticeTimer.current)},[])
- useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[],appearance:saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{}})}catch{setChatPrefs({pinned:[],muted:[],appearance:{}})}},[session?.user?.id])
+ useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem('sgfood-chat-prefs-'+session.user.id)||'{}');setChatPrefs({pinned:Array.isArray(saved.pinned)?saved.pinned:[],muted:Array.isArray(saved.muted)?saved.muted:[],appearance:saved.appearance&&typeof saved.appearance==='object'?saved.appearance:{},messageScale:Number.isFinite(saved.messageScale)?Math.min(1.3,Math.max(.8,saved.messageScale)):1})}catch{setChatPrefs({pinned:[],muted:[],appearance:{},messageScale:1})}},[session?.user?.id])
  function saveChatPrefs(next){setChatPrefs(next);try{localStorage.setItem('sgfood-chat-prefs-'+session.user.id,JSON.stringify(next))}catch{}}
  function updateChatColor(key,value){setAppearanceDraft(current=>({...current,[key]:value}))}
+ function updateMessageScale(value){const next={...chatPrefs,messageScale:Number(value)};saveChatPrefs(next)}
  function applyChatPalette(palette){setAppearanceDraft({...palette})}
  function saveChatAppearance(){saveChatPrefs({...chatPrefs,appearance:{...appearanceDraft}});say('Оформление сообщений сохранено.','Message appearance saved.')}
  function resetChatColors(){setAppearanceDraft({});say('Выбраны стандартные цвета. Нажми «Сохранить цвета».','Default colors selected. Tap “Save colors”.')}
@@ -159,6 +160,53 @@ export default function Chat({language='ru'}){
   }
  },[active?.id,messages.length])
 
+ // Measure the dock and composer instead of relying on fixed guesses.
+ // Recalculate on keyboard animation, viewport changes, orientation and element resizing.
+ useEffect(()=>{
+  if(!active)return
+  const viewport=window.visualViewport
+  const root=document.documentElement
+  const app=document.querySelector('.app.chat-tab-active')
+  const dock=app?.querySelector('.bottomNav')
+  const composer=composerRef.current
+  const panel=messagesRef.current?.closest('.chatPanel')
+  let raf=0
+  const updateGeometry=()=>{
+   cancelAnimationFrame(raf)
+   raf=requestAnimationFrame(()=>{
+    const vv=window.visualViewport
+    const visibleHeight=vv?.height||window.innerHeight
+    const dockVisible=dock&&getComputedStyle(dock).display!=='none'&&dock.getBoundingClientRect().height>0
+    if(dockVisible){
+     const dockTop=dock.getBoundingClientRect().top
+     root.style.setProperty('--sg-chat-composer-bottom',Math.max(0,visibleHeight-dockTop+12)+'px')
+    }else{
+     root.style.setProperty('--sg-chat-composer-bottom','max(12px, env(safe-area-inset-bottom))')
+    }
+    if(composer)root.style.setProperty('--sg-chat-composer-height',Math.ceil(composer.getBoundingClientRect().height)+'px')
+   })
+  }
+  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(updateGeometry):null
+  if(dock)observer?.observe(dock)
+  if(composer)observer?.observe(composer)
+  if(panel)observer?.observe(panel)
+  if(app)observer?.observe(app)
+  viewport?.addEventListener('resize',updateGeometry)
+  viewport?.addEventListener('scroll',updateGeometry)
+  window.addEventListener('resize',updateGeometry)
+  window.addEventListener('orientationchange',updateGeometry)
+  updateGeometry()
+  return()=>{
+   cancelAnimationFrame(raf)
+   observer?.disconnect()
+   viewport?.removeEventListener('resize',updateGeometry)
+   viewport?.removeEventListener('scroll',updateGeometry)
+   window.removeEventListener('resize',updateGeometry)
+   window.removeEventListener('orientationchange',updateGeometry)
+   root.style.removeProperty('--sg-chat-composer-bottom')
+   root.style.removeProperty('--sg-chat-composer-height')
+  }
+ },[active?.id])
  // Keep the newest message pinned to the visible bottom edge while the
  // iOS keyboard animates and changes the chat viewport/container dimensions.
  useEffect(()=>{
@@ -345,12 +393,12 @@ export default function Chat({language='ru'}){
   </form>
   {notice&&<p className="chatNotice">{notice}</p>}
  </section>
- return <section className="chatPanel" style={{'--sg-chat-mine-bg':chatPrefs.appearance?.mineBg||undefined,'--sg-chat-mine-text':chatPrefs.appearance?.mineText||undefined,'--sg-chat-theirs-bg':chatPrefs.appearance?.theirsBg||undefined,'--sg-chat-theirs-text':chatPrefs.appearance?.theirsText||undefined}}>
+ return <section className="chatPanel" style={{'--sg-chat-message-scale':chatPrefs.messageScale??1,'--sg-chat-mine-bg':chatPrefs.appearance?.mineBg||undefined,'--sg-chat-mine-text':chatPrefs.appearance?.mineText||undefined,'--sg-chat-theirs-bg':chatPrefs.appearance?.theirsBg||undefined,'--sg-chat-theirs-text':chatPrefs.appearance?.theirsText||undefined}}>
   <MusicPlayer language={language} user={session.user}/>
   {active?<>
    <div className="chatHeader"><button className="chatBack" onClick={()=>setActive(null)}><ArrowLeft size={18}/></button><Avatar url={active.person?.avatar_url}/><div><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>@{active.person?.username||''}</small></div></div>
    <div className="chatMessages" ref={messagesRef} onScroll={e=>{const node=e.currentTarget;wasAtBottomRef.current=node.scrollHeight-node.scrollTop-node.clientHeight<80}}>{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
-   <form className="chatComposer" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>
+   <form className="chatComposer" ref={composerRef} onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>
   </>:<>
    <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setAppearanceDraft({...defaultChatColors,...(chatPrefs.appearance||{})});setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
    {chatOptions?<div className="chatSettingsView chatConversationSettings"><div className="chatSettingsHeading"><div><h3>{ru?'Настройки переписки':'Conversation settings'}</h3><small>{chatOptions.person?.display_name||chatOptions.person?.username}</small></div><button className="chatIconButton" onClick={()=>setChatOptions(null)}><X size={18}/></button></div><button className="chatSettingsButton" onClick={()=>togglePinned(chatOptions)}><Pin size={17}/>{chatPrefs.pinned.includes(chatOptions.id)?(ru?'Открепить чат':'Unpin chat'):(ru?'Закрепить чат':'Pin chat')}</button><button className="chatSettingsButton" onClick={()=>toggleMuted(chatOptions)}>{chatPrefs.muted.includes(chatOptions.id)?<Bell size={17}/>:<BellOff size={17}/>}{chatPrefs.muted.includes(chatOptions.id)?(ru?'Включить уведомления':'Enable notifications'):(ru?'Отключить уведомления':'Mute notifications')}</button><button className="chatSettingsButton danger" onClick={()=>removeChat(chatOptions)}><Trash size={17}/>{ru?'Удалить чат и убрать из друзей':'Delete chat and remove friend'}</button><small className="chatSettingsHint">{ru?'Чат исчезнет только из твоего списка. История у собеседника сохранится.':'The chat is removed only from your list. The other participant keeps their history.'}</small></div>:settingsOpen?<div className="chatSettingsView">
@@ -364,6 +412,14 @@ export default function Chat({language='ru'}){
      <small>{ru?'3–20 символов: латинские буквы, цифры и _. Никнейм должен быть свободен.':'3–20 characters: letters, numbers and _. The username must be available.'}</small>
      <button type="submit" className="chatSettingsButton" disabled={savingProfile||busy}>{savingProfile?(ru?'Сохраняем…':'Saving…'):(ru?'Сохранить никнейм':'Save username')}</button>
     </form>
+    <div className="chatMessageSize">
+     <div className="chatAppearanceHeading"><b>{ru?'Размер сообщений':'Message size'}</b><small>{ru?'Измени масштаб сообщений. Пример ниже обновляется сразу.':'Adjust message size. The preview below updates instantly.'}</small></div>
+     <label className="chatMessageSizeControl"><span>{ru?'Меньше':'Smaller'}</span><input type="range" min="0.8" max="1.3" step="0.05" value={chatPrefs.messageScale??1} onChange={e=>updateMessageScale(e.target.value)}/><span>{ru?'Больше':'Larger'}</span></label>
+     <div className="chatMessagePreview" style={{'--sg-chat-message-scale':chatPrefs.messageScale??1}}>
+      <div className="chatBubble theirs"><span>{ru?'Привет! Как дела?':'Hi! How are you?'}</span><small>12:30</small></div>
+      <div className="chatBubble mine"><span>{ru?'Всё отлично, спасибо!':'Doing great, thanks!'}</span><small>12:31</small></div>
+     </div>
+    </div>
     <div className="chatAppearance">
      <div className="chatAppearanceHeading"><b>{ru?'Оформление сообщений':'Message appearance'}</b><small>{ru?'Выбери цвета и нажми кнопку сохранения.':'Choose your colors, then tap Save.'}</small></div>
      <div className="chatPalettePresets">
