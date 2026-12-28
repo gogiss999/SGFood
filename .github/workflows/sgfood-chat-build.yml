@@ -20,7 +20,7 @@ jobs:
         run: npm install
       - name: Report dependency audit findings
         run: |
-          npm audit --json > npm-audit.json || true
+          npm audit --audit-level=high --json > npm-audit.json || (cat npm-audit.json && exit 1)
           node -e "const a=require('./npm-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name, v.severity, 'fixAvailable='+JSON.stringify(v.fixAvailable), 'range='+v.range)"
       - name: Check chat history protection
         run: npm test
