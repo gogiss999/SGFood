@@ -529,3 +529,32 @@ body.sg-chat-keyboard-open .app{
     height:calc(var(--sg-viewport-height,100dvh) + max(env(safe-area-inset-bottom,0px),52px))!important;
   }
 }
+
+/* Final iOS PWA shell geometry:
+   Do not size the app from 100dvh/VisualViewport. On iOS home-screen apps
+   those measurements can end above the home-indicator area. Pin both block
+   edges instead; viewport-fit=cover makes the lower edge the physical screen
+   edge. The dock is then naturally inside the app, not above a body strip. */
+.app{
+  position:fixed!important;
+  inset-block-start:var(--sg-viewport-top,0px)!important;
+  inset-block-end:0!important;
+  height:auto!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+}
+.app>.bottomNav,
+.app.chat-tab-active>.bottomNav{
+  position:absolute!important;
+  bottom:10px!important;
+}
+body.sg-chat-keyboard-open .app{
+  inset-block-end:auto!important;
+  height:var(--sg-chat-viewport-height,100dvh)!important;
+}
+body.sg-chat-keyboard-open .app>.bottomNav{
+  bottom:10px!important;
+}
+html,body,#root{
+  background:var(--bg,#0d1712)!important;
+}
