@@ -2265,3 +2265,100 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer{
   .sgMusicCompactControls{gap:5px}
   .sgMusicCompactButton{width:32px!important;height:32px!important}
 }
+
+
+/* Chat spacing is measured against the actual dock and visual viewport.
+   Keep a consistent 12px rhythm between messages, composer and dock. */
+.app.chat-tab-active .chatComposer{
+  position:fixed!important;
+  z-index:14!important;
+  left:14px!important;
+  right:14px!important;
+  bottom:var(--sg-chat-composer-bottom,calc(110px + env(safe-area-inset-bottom)))!important;
+  width:auto!important;
+  margin:0!important;
+}
+.app.chat-tab-active .chatMessages{
+  padding-top:12px!important;
+  padding-bottom:calc(var(--sg-chat-composer-height,58px) + 24px)!important;
+  scroll-padding-bottom:calc(var(--sg-chat-composer-height,58px) + 24px)!important;
+}
+.app.chat-tab-active .chatHeader{
+  margin-bottom:0!important;
+  padding-bottom:12px!important;
+}
+.app.chat-tab-active .chatBubble{
+  font-size:calc(14px * var(--sg-chat-message-scale,1))!important;
+  line-height:1.4!important;
+  padding:calc(9px * var(--sg-chat-message-scale,1)) calc(11px * var(--sg-chat-message-scale,1))!important;
+}
+.app.chat-tab-active .chatBubble small{
+  font-size:calc(10px * var(--sg-chat-message-scale,1))!important;
+}
+.chatMessageSize{
+  display:grid;
+  gap:10px;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--card2);
+}
+.chatMessageSizeControl{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:var(--muted);
+  font-size:10px;
+}
+.chatMessageSizeControl input{
+  flex:1;
+  min-width:0;
+  accent-color:var(--green);
+}
+.chatMessagePreview{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:10px;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--bg) 75%,transparent);
+  --sg-chat-mine-bg:var(--green);
+  --sg-chat-mine-text:#173b2a;
+  --sg-chat-theirs-bg:var(--card);
+  --sg-chat-theirs-text:var(--text);
+}
+.chatMessagePreview .chatBubble{
+  max-width:88%;
+  font-size:calc(14px * var(--sg-chat-message-scale,1));
+  line-height:1.4;
+  padding:calc(9px * var(--sg-chat-message-scale,1)) calc(11px * var(--sg-chat-message-scale,1));
+}
+.chatMessagePreview .chatBubble small{
+  font-size:calc(10px * var(--sg-chat-message-scale,1));
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatComposer{
+  position:relative!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:100%!important;
+  margin:12px 0 0!important;
+  padding:0 0 max(6px,env(safe-area-inset-bottom))!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatMessages{
+  padding:12px 2px 12px!important;
+  scroll-padding-bottom:12px!important;
+}
+body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel{
+  gap:0!important;
+}
+
+
+/* Exact requested chat layout: dock 12px from screen edge;
+   composer 12px + measured dock height + 12px above screen edge. */
+.app.chat-tab-active .bottomNav{
+  bottom:12px!important;
+}
+.app.chat-tab-active .chatComposer{
+  bottom:var(--sg-chat-composer-bottom,92px)!important;
+}
