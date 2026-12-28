@@ -37,6 +37,9 @@ jobs:
       - name: Install web dependencies
         run: npm ci
 
+      - name: Run repository integrity tests
+        run: npm test
+
       - name: Install Capacitor toolchain and asset generator
         run: npm install --no-save --package-lock=false @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets@3 typescript@5
 
