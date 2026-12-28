@@ -17,6 +17,9 @@ test('app shell fills the iPhone viewport without a detached bottom strip', asyn
       bodyAfter: getComputedStyle(document.body, '::after').content,
       dockPosition: getComputedStyle(dock).position,
       dockBottom: getComputedStyle(dock).bottom,
+      appBackground: getComputedStyle(app).backgroundImage,
+      bodyBackground: getComputedStyle(document.body).backgroundImage,
+      rootBackground: getComputedStyle(document.querySelector('#root')).backgroundImage,
     }
   })
 
@@ -27,4 +30,6 @@ test('app shell fills the iPhone viewport without a detached bottom strip', asyn
   expect(geometry.bodyAfter).toBe('none')
   expect(geometry.dockPosition).toBe('absolute')
   expect(geometry.dockBottom).toBe('10px')
+  expect(geometry.bodyBackground).toBe(geometry.appBackground)
+  expect(geometry.rootBackground).toBe(geometry.appBackground)
 })
