@@ -65,7 +65,7 @@ html:has(.app:not(.light)),body:has(.app:not(.light)),body:has(.app:not(.light))
   z-index:10030!important;
   left:50%!important;
   right:auto!important;
-  bottom:calc(10px - env(safe-area-inset-bottom,0px))!important;
+  bottom:0px!important;
   transform:translateX(-50%)!important;
   -webkit-transform:translateX(-50%)!important;
   width:calc(100% - 28px)!important;
