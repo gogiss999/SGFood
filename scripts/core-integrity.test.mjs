@@ -5,7 +5,7 @@ import { createInitialState } from '../src/data.js'
 
 const database = await readFile(new URL('../src/db.js', import.meta.url), 'utf8')
 const migration = await readFile(
-  new URL('../supabase/migrations/20261228190000_security_and_integrity_cleanup.sql', import.meta.url),
+  new URL('../supabase/migrations/20261228172847_security_and_integrity_cleanup.sql', import.meta.url),
   'utf8'
 )
 
