@@ -442,3 +442,41 @@ body:has(.app:not(.light)),body:has(.app:not(.light)) #root{background:#111d17!i
   min-height:66px!important;
   flex:none!important;
 }
+
+
+/* iPhone PWA / Safari edge anchoring.
+   The dock is fixed to the viewport itself, not the .app shell. Do not add
+   safe-area-inset-bottom: the requested 10px is measured from the visible
+   bottom edge and the safe area was the source of the persistent blank strip. */
+.app>.bottomNav,
+.app.chat-tab-active>.bottomNav{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:10px!important;
+  transform:translateX(-50%)!important;
+  -webkit-transform:translateX(-50%)!important;
+  margin:0!important;
+  z-index:10030!important;
+}
+
+/* Keep page content scrollable behind the fixed dock. */
+.app:not(:has(.chatPanelHasConversation))>main{
+  padding-bottom:112px!important;
+}
+
+/* The app shell already accounts for the iPhone top safe area. Applying it
+   again inside the one-to-one conversation pushed the back/name header down. */
+.app:has(.chatPanelHasConversation) .chatConversationFullscreen{
+  padding:0 0 10px!important;
+}
+.app:has(.chatPanelHasConversation) .chatConversationTopbar{
+  flex:0 0 64px!important;
+  min-height:64px!important;
+  margin:0!important;
+  padding-top:0!important;
+}
+.app:has(.chatPanelHasConversation) .chatPanelHasConversation .chatComposer{
+  margin:0!important;
+  padding:8px 13px 0!important;
+}
