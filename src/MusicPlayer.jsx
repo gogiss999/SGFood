@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {supabase} from './supabase'
-import {Music2,Play,Pause,SkipBack,SkipForward,Volume2,VolumeX,Upload,ListMusic,Trash2,X} from 'lucide-react'
+import {Music2,Play,Pause,SkipBack,SkipForward,Volume2,VolumeX,Upload,ListMusic,Trash2,X,ChevronDown} from 'lucide-react'
 
 const MAX_FILE_SIZE=6*1024*1024
 const TOTAL_LIMIT=150*1024*1024
@@ -28,6 +28,7 @@ export default function MusicPlayer({language='ru',user}){
  const [signedUrl,setSignedUrl]=useState('')
  const [audioEnabled,setAudioEnabled]=useState(false)
  const [expanded,setExpanded]=useState(false)
+ const [queueExpanded,setQueueExpanded]=useState(false)
  const [busy,setBusy]=useState(false)
  const [progress,setProgress]=useState(0)
  const [duration,setDuration]=useState(0)
@@ -217,32 +218,43 @@ export default function MusicPlayer({language='ru',user}){
  }
 
  const currentTrackPosition=audioEnabled&&audioRef.current?progress:currentPosition(playback)/1000
- return <div className="sgMusicPlayer">
+ return <div className={`sgMusicPlayer ${expanded?'isExpanded':'isCompact'}`}>
   <audio ref={audioRef} preload="metadata" onTimeUpdate={event=>{setProgress(event.currentTarget.currentTime);if(event.currentTarget.duration)setDuration(event.currentTarget.duration)}} onLoadedMetadata={event=>setDuration(event.currentTarget.duration||0)} onEnded={()=>updatePlayback({track_id:playbackRef.current?.track_id||null,position_ms:0,is_playing:false})}/>
-  <div className="sgMusicMain">
-   <div className="sgMusicIdentity"><span className="sgMusicIcon"><Music2 size={17}/></span><div><small>SGFOOD MUSIC</small><b>{track?.title||(ru?'Музыкальная библиотека':'Music library')}</b><span>{track?(playback?.is_playing?(ru?'Сейчас играет':'Now playing'):(ru?'На паузе':'Paused')):(ru?'Общая музыка сообщества':'Shared community music')}</span></div></div>
-   <div className="sgMusicControls">
-    <button type="button" onClick={()=>skipTrack(-1)} disabled={!tracks.length||busy} aria-label={ru?'Предыдущий трек':'Previous track'}><SkipBack size={17}/></button>
-    <button type="button" className="sgMusicPlay" onClick={toggleSharedPlayback} disabled={!tracks.length||busy} aria-label={playback?.is_playing?(ru?'Пауза':'Pause'):(ru?'Воспроизвести':'Play')}>{playback?.is_playing?<Pause size={18}/>:<Play size={18}/>}</button>
-    <button type="button" onClick={()=>skipTrack(1)} disabled={!tracks.length||busy} aria-label={ru?'Следующий трек':'Next track'}><SkipForward size={17}/></button>
+  {!expanded?<div className="sgMusicCompact" role="button" tabIndex={0} aria-label={ru?'Открыть музыкальный плеер':'Open music player'} onClick={()=>setExpanded(true)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setExpanded(true)}}}>
+   <div className="sgMusicCompactTitle"><b>{track?.title||(ru?'Музыкальная библиотека':'Music library')}</b><small>{track?(playback?.is_playing?(ru?'Сейчас играет':'Now playing'):(ru?'На паузе':'Paused')):(ru?'Нет выбранного трека':'No track selected')}</small></div>
+   <div className="sgMusicCompactControls">
+    <button type="button" className="sgMusicCompactButton" onClick={event=>{event.stopPropagation();toggleSharedPlayback()}} disabled={!tracks.length||busy} aria-label={playback?.is_playing?(ru?'Пауза':'Pause'):(ru?'Воспроизвести':'Play')}>{playback?.is_playing?<Pause size={19}/>:<Play size={19}/>}</button>
+    <button type="button" className="sgMusicCompactButton" onClick={event=>{event.stopPropagation();audioEnabled?disableLocalSound():enableLocalSound()}} disabled={!track||!signedUrl} aria-label={audioEnabled?(ru?'Выключить звук':'Mute'):(ru?'Включить звук':'Enable sound')}>{audioEnabled?<Volume2 size={19}/>:<VolumeX size={19}/>}</button>
    </div>
-  </div>
-  <div className="sgMusicProgress"><span>{formatTime(currentTrackPosition)}</span><input type="range" min="0" max={Math.max(1,duration||1)} step="0.1" value={Math.min(currentTrackPosition,duration||0)} disabled={!track||!duration} onChange={event=>{const value=Number(event.target.value);if(audioRef.current)audioRef.current.currentTime=value;setProgress(value)}} onPointerUp={publishSeek} onTouchEnd={publishSeek}/><span>{formatTime(duration)}</span></div>
-  <div className="sgMusicActions">
-   <button type="button" className={audioEnabled?'active':''} onClick={audioEnabled?disableLocalSound:enableLocalSound} disabled={!track||!signedUrl}><span>{audioEnabled?<Volume2 size={15}/>:<VolumeX size={15}/>}</span>{audioEnabled?(ru?'Звук включён':'Sound on'):(ru?'Включить звук':'Enable sound')}</button>
-   <label className="sgMusicActionButton"><Upload size={15}/>{busy?(ru?'Загрузка…':'Uploading…'):(ru?'Добавить трек':'Add track')}<input type="file" accept=".mp3,.m4a,.aac,.wav,audio/mpeg,audio/mp4,audio/aac,audio/wav" onChange={uploadTrack} disabled={busy}/></label>
-   <button type="button" onClick={()=>setExpanded(value=>!value)}><ListMusic size={15}/>{ru?'Очередь':'Queue'} ({tracks.length})</button>
-   <span className="sgMusicQuota">{Math.round(usedBytes/1024/1024*10)/10} / 150 {ru?'МБ':'MB'}</span>
-  </div>
-  {expanded&&<div className="sgMusicPlaylist">
-   <div className="sgMusicPlaylistHeading"><b>{ru?'Общая очередь':'Shared queue'}</b><button type="button" onClick={()=>setExpanded(false)} aria-label={ru?'Закрыть':'Close'}><X size={15}/></button></div>
-   {!tracks.length&&<p>{ru?'Пока нет загруженных треков.':'No tracks uploaded yet.'}</p>}
-   {tracks.map((item,index)=><div className={'sgMusicTrack '+(item.id===playback?.track_id?'current':'')} key={item.id}>
-    <button type="button" className="sgMusicTrackSelect" onClick={()=>chooseTrack(item)} disabled={busy}><span>{String(index+1).padStart(2,'0')}</span><b>{item.title}</b><small>{(item.file_size/1024/1024).toFixed(1)} {ru?'МБ':'MB'}</small></button>
-    {item.owner_id===user.id&&<button type="button" className="sgMusicDelete" onClick={()=>removeTrack(item)} disabled={busy} aria-label={ru?'Удалить трек':'Remove track'}><Trash2 size={14}/></button>}
-   </div>)}
-  </div>}
-  <small className="sgMusicLegal">{ru?'Загружай только музыку, которую имеешь право распространять.':'Upload only music you have the right to share.'}</small>
-  {notice&&<p className="sgMusicNotice" role="status">{notice}</p>}
+  </div>:<>
+   <div className="sgMusicExpandedHeading">
+    <div className="sgMusicMain">
+     <div className="sgMusicIdentity"><span className="sgMusicIcon"><Music2 size={17}/></span><div><small>SGFOOD MUSIC</small><b>{track?.title||(ru?'Музыкальная библиотека':'Music library')}</b><span>{track?(playback?.is_playing?(ru?'Сейчас играет':'Now playing'):(ru?'На паузе':'Paused')):(ru?'Общая музыка сообщества':'Shared community music')}</span></div></div>
+     <div className="sgMusicControls">
+      <button type="button" onClick={()=>skipTrack(-1)} disabled={!tracks.length||busy} aria-label={ru?'Предыдущий трек':'Previous track'}><SkipBack size={17}/></button>
+      <button type="button" className="sgMusicPlay" onClick={toggleSharedPlayback} disabled={!tracks.length||busy} aria-label={playback?.is_playing?(ru?'Пауза':'Pause'):(ru?'Воспроизвести':'Play')}>{playback?.is_playing?<Pause size={18}/>:<Play size={18}/>}</button>
+      <button type="button" onClick={()=>skipTrack(1)} disabled={!tracks.length||busy} aria-label={ru?'Следующий трек':'Next track'}><SkipForward size={17}/></button>
+     </div>
+    </div>
+    <button type="button" className="sgMusicCollapse" onClick={()=>{setExpanded(false);setQueueExpanded(false)}} aria-label={ru?'Свернуть плеер':'Collapse player'}><ChevronDown size={18}/></button>
+   </div>
+   <div className="sgMusicProgress"><span>{formatTime(currentTrackPosition)}</span><input type="range" min="0" max={Math.max(1,duration||1)} step="0.1" value={Math.min(currentTrackPosition,duration||0)} disabled={!track||!duration} onChange={event=>{const value=Number(event.target.value);if(audioRef.current)audioRef.current.currentTime=value;setProgress(value)}} onPointerUp={publishSeek} onTouchEnd={publishSeek}/><span>{formatTime(duration)}</span></div>
+   <div className="sgMusicActions">
+    <button type="button" className={audioEnabled?'active':''} onClick={audioEnabled?disableLocalSound:enableLocalSound} disabled={!track||!signedUrl}><span>{audioEnabled?<Volume2 size={15}/>:<VolumeX size={15}/>}</span>{audioEnabled?(ru?'Звук включён':'Sound on'):(ru?'Включить звук':'Enable sound')}</button>
+    <label className="sgMusicActionButton"><Upload size={15}/>{busy?(ru?'Загрузка…':'Uploading…'):(ru?'Добавить трек':'Add track')}<input type="file" accept=".mp3,.m4a,.aac,.wav,audio/mpeg,audio/mp4,audio/aac,audio/wav" onChange={uploadTrack} disabled={busy}/></label>
+    <button type="button" onClick={()=>setQueueExpanded(value=>!value)}><ListMusic size={15}/>{ru?'Очередь':'Queue'} ({tracks.length})</button>
+    <span className="sgMusicQuota">{Math.round(usedBytes/1024/1024*10)/10} / 150 {ru?'МБ':'MB'}</span>
+   </div>
+   {queueExpanded&&<div className="sgMusicPlaylist">
+    <div className="sgMusicPlaylistHeading"><b>{ru?'Общая очередь':'Shared queue'}</b><button type="button" onClick={()=>setQueueExpanded(false)} aria-label={ru?'Закрыть':'Close'}><X size={15}/></button></div>
+    {!tracks.length&&<p>{ru?'Пока нет загруженных треков.':'No tracks uploaded yet.'}</p>}
+    {tracks.map((item,index)=><div className={'sgMusicTrack '+(item.id===playback?.track_id?'current':'')} key={item.id}>
+     <button type="button" className="sgMusicTrackSelect" onClick={()=>chooseTrack(item)} disabled={busy}><span>{String(index+1).padStart(2,'0')}</span><b>{item.title}</b><small>{(item.file_size/1024/1024).toFixed(1)} {ru?'МБ':'MB'}</small></button>
+     {item.owner_id===user.id&&<button type="button" className="sgMusicDelete" onClick={()=>removeTrack(item)} disabled={busy} aria-label={ru?'Удалить трек':'Remove track'}><Trash2 size={14}/></button>}
+    </div>)}
+   </div>}
+   <small className="sgMusicLegal">{ru?'Загружай только музыку, которую имеешь право распространять.':'Upload only music you have the right to share.'}</small>
+   {notice&&<p className="sgMusicNotice" role="status">{notice}</p>}
+  </>}
  </div>
 }
