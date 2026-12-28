@@ -20,12 +20,13 @@ html:has(.app:not(.light)), body:has(.app:not(.light)), body:has(.app:not(.light
 }
 
 .app {
+  --sg-dock-height: 82px;
   position: fixed;
-  inset: 0;
+  inset: var(--sg-viewport-top, 0px) 0 auto;
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100%;
+  height: var(--sg-viewport-height, 100dvh);
   min-height: 0;
   max-height: none;
   box-sizing: border-box;
@@ -60,7 +61,7 @@ html:has(.app:not(.light)), body:has(.app:not(.light)), body:has(.app:not(.light
   min-height: 0;
   max-width: 620px;
   margin: 0 auto;
-  padding: 24px 18px 112px;
+  padding: 24px 18px calc(var(--sg-dock-height) + env(safe-area-inset-bottom, 0px) + 24px);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -153,7 +154,7 @@ html:has(.app:not(.light)), body:has(.app:not(.light)), body:has(.app:not(.light
 .app.chat-tab-active > main {
   display: flex;
   max-width: none;
-  padding: 0 14px 108px;
+  padding: 0 14px calc(var(--sg-dock-height) + env(safe-area-inset-bottom, 0px) + 24px);
   overflow: hidden;
 }
 
@@ -200,6 +201,7 @@ html:has(.app:not(.light)), body:has(.app:not(.light)), body:has(.app:not(.light
 
 .app.chat-tab-active .chatList {
   display: grid;
+  padding-top: 10px;
   grid-auto-rows: max-content;
   align-content: start;
   align-items: start;
@@ -367,10 +369,6 @@ body.sg-chat-keyboard-open .app.chat-tab-active .chatPanel {
   padding-bottom: 0;
 }
 
-body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) {
-  height: var(--sg-chat-viewport-height, 100dvh);
-}
-
 body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) > main {
   height: 0;
 }
@@ -456,4 +454,33 @@ body.sg-chat-keyboard-open .app:has(.chatPanelHasConversation) .chatPanelHasConv
 .app.chat-tab-active > .bottomNav button.active {
   color: var(--green) !important;
   font-weight: 800;
+}
+
+/* Navigation state is expressed by icon and label color, never a tile or
+   focus rectangle on the six standard destinations. The community shortcut
+   retains its own visual treatment. */
+.app > .bottomNav button:not([data-tab="community"]),
+.app > .bottomNav button:not([data-tab="community"]):active,
+.app > .bottomNav button:not([data-tab="community"]).active,
+.app > .bottomNav button:not([data-tab="community"]):focus,
+.app > .bottomNav button:not([data-tab="community"]):focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.app > .bottomNav button:not([data-tab="community"]) svg,
+.app > .bottomNav button:not([data-tab="community"]).active svg {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Let the visual viewport own the app frame while the iOS keyboard is open.
+   The same top/height variables are set by App.jsx for every screen. */
+body.sg-chat-keyboard-open .app {
+  top: var(--sg-viewport-top, 0px);
+  bottom: auto;
+  height: var(--sg-viewport-height, 100dvh);
 }
