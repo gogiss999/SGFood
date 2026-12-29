@@ -6,7 +6,7 @@ const chat = await readFile(new URL('../src/Chat.jsx', import.meta.url), 'utf8')
 const schema = await readFile(new URL('../supabase/migrations/20261229090000_group_conversations.sql', import.meta.url), 'utf8')
 const security = await readFile(new URL('../supabase/migrations/20261229091000_group_chat_rls_hardening.sql', import.meta.url), 'utf8')
 const privileges = await readFile(new URL('../supabase/migrations/20261229092000_group_chat_privilege_cleanup.sql', import.meta.url), 'utf8')
-const compact = security.replace(/\\s+/g, ' ')
+const compact = security.replace(/\s+/g, ' ')
 
 test('group conversations use the existing shared conversation and message tables', () => {
   assert.match(schema, /conversation_type text not null default 'direct'/i)
@@ -21,13 +21,13 @@ test('new group members are automatically given a membership row by a database t
 })
 
 test('only group owners can add members and update group details', () => {
-  assert.match(security, /create policy "Group owners add members"/i)
-  assert.match(security, /role = 'member' and private\.is_conversation_owner\(conversation_id\)/i)
-  assert.match(security, /create policy "Group owners update group details"/i)
+  assert.ok(compact.includes('create policy "Group owners add members"'))
+  assert.ok(compact.includes("role = 'member' and private.is_conversation_owner(conversation_id)"))
+  assert.ok(compact.includes('create policy "Group owners update group details"'))
 })
 
 test('members may leave and group owners may remove members', () => {
-  assert.match(security, /user_id = \(select auth\.uid\(\)\) or private\.is_conversation_owner\(conversation_id\)/i)
+  assert.ok(compact.includes('user_id = (select auth.uid()) or private.is_conversation_owner(conversation_id)'))
   assert.match(security, /transfer_group_owner_before_delete/i)
   assert.match(security, /The last group member cannot leave/i)
 })
@@ -39,13 +39,14 @@ test('group size and title are constrained in the database', () => {
 })
 
 test('group ownership helper is private and client roles cannot truncate chat tables', () => {
-  assert.match(privileges, /revoke all on function private\\.is_conversation_owner\\(uuid\\) from public, anon/i)
-  assert.match(privileges, /revoke truncate on table[\\s\\S]*public\\.messages[\\s\\S]*from anon, authenticated/i)
+  assert.ok(privileges.includes('revoke all on function private.is_conversation_owner(uuid) from public, anon'))
+  const normalized = privileges.replace(/\s+/g, ' ')
+  assert.ok(normalized.includes('revoke truncate on table public.conversations, public.conversation_members, public.messages from anon, authenticated'))
 })
 
 test('group membership RPCs are not left exposed in the public API', () => {
   for (const fn of ['create_group_conversation', 'add_group_members', 'remove_group_member', 'update_group_title']) {
-    assert.ok(compact.includes(`drop function if exists public.${fn}(`), `Expected public RPC to be removed: ${fn}`)
+    assert.ok(compact.includes('drop function if exists public.' + fn + '('), 'Expected public RPC to be removed: ' + fn)
   }
 })
 
