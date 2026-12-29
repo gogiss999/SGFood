@@ -11,6 +11,10 @@ test('group header stacks its label and create action on narrow screens', () => 
   assert.match(layout, /\.app\.chat-tab-active \.chatFriendsHeading>\.sgCreateGroupToggle/)
 })
 
+test('chat list cards have a visible gap and do not touch borders', () => {
+  assert.match(layout, /\.app\.chat-tab-active \.chatList\s*\{[^}]*row-gap:\s*9px/s)
+})
+
 test('group owners can upload a group avatar using the existing avatars bucket', () => {
   assert.match(chat, /async function uploadGroupAvatar\(event\)/)
   assert.match(chat, /storage\.from\('avatars'\)\.upload\(path,file/)
