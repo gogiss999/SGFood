@@ -201,6 +201,7 @@ html:has(.app:not(.light)), body:has(.app:not(.light)), body:has(.app:not(.light
 
 .app.chat-tab-active .chatList {
   display: grid;
+  row-gap: 9px;
   padding-top: 10px;
   grid-auto-rows: max-content;
   align-content: start;
