@@ -26,3 +26,18 @@ test('group messages use the shared conversation history and realtime stream', (
   assert.match(chat, /filter:'conversation_id=eq\.'\+active\.id/)
   assert.match(chat, /active\.isGroup&&m\.sender_id!==session\.user\.id/)
 })
+
+test('group creation uses one atomic server operation and reports failures', async () => {
+  assert.match(chat, /supabase\.rpc\('create_group_conversation',\{p_title:title,p_member_ids:memberIds\}\)/)
+  assert.match(chat, /finally\{\s*setBusy\(false\)\s*\}/)
+  assert.match(chat, /SGFood group creation failed/)
+  assert.doesNotMatch(chat, /from\('conversations'\)\.insert\(\{direct_key:'group:'/)
+})
+
+test('atomic group RPC runs as the authenticated caller and grants no anonymous access', async () => {
+  const migration = await readFile(new URL('../supabase/migrations/20261229113000_atomic_group_creation.sql', import.meta.url), 'utf8')
+  assert.match(migration, /security invoker/i)
+  assert.match(migration, /revoke all on function public\.create_group_conversation\(text, uuid\[\]\) from public, anon/i)
+  assert.match(migration, /grant execute on function public\.create_group_conversation\(text, uuid\[\]\) to authenticated/i)
+  assert.match(migration, /insert into public\.conversation_members/)
+})
