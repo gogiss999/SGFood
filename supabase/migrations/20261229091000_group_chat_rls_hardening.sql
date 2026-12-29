@@ -1,4 +1,20 @@
 -- Keep group membership operations behind RLS instead of exposed SECURITY DEFINER RPC endpoints.
+-- Enforce group titles at the database boundary as well as in the UI.
+do $migration$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'conversations_title_length_check' and conrelid = 'public.conversations'::regclass) then
+    alter table public.conversations
+      add constraint conversations_title_length_check
+      check (title is null or char_length(title) between 1 and 64);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'group_conversations_require_title' and conrelid = 'public.conversations'::regclass) then
+    alter table public.conversations
+      add constraint group_conversations_require_title
+      check (conversation_type <> 'group' or title is not null);
+  end if;
+end;
+$migration$;
+
 create or replace function private.is_conversation_owner(target_conversation_id uuid)
 returns boolean
 language sql
