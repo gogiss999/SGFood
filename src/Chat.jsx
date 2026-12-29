@@ -317,15 +317,27 @@ export default function Chat({language='ru'}){
  function toggleGroupSelection(person){setGroupSelected(current=>current.some(p=>p.id===person.id)?current.filter(p=>p.id!==person.id):[...current,person])}
  async function createGroup(){
   const title=groupName.trim()
-  if(title.length<1||title.length>64||!groupSelected.length){say('Укажи название и добавь хотя бы одного участника','Enter a title and add at least one participant');return}
+  const memberIds=[...new Set(groupSelected.map(person=>person.id).filter(Boolean))]
+  if(title.length<1||title.length>64||!memberIds.length){say('Укажи название и добавь хотя бы одного участника','Enter a title and add at least one participant');return}
+  if(!session?.user?.id){say('Сессия истекла. Войди в аккаунт заново.','Your session expired. Please sign in again.');return}
   setBusy(true)
-  const {data:created,error}=await supabase.from('conversations').insert({direct_key:'group:'+crypto.randomUUID(),created_by:session.user.id,conversation_type:'group',title}).select('id').single()
-  if(error){say(error.message,'Could not create group');setBusy(false);return}
-  const {error:membersError}=await supabase.from('conversation_members').insert(groupSelected.map(p=>({conversation_id:created.id,user_id:p.id,role:'member'})))
-  const list=await loadConversations()
-  setActive(list.find(x=>x.id===created.id)||{id:created.id,isGroup:true,person:{display_name:title,username:title,isGroup:true},members:[]})
-  setMessages([]);setGroupComposer(false);setGroupName('');setGroupSelected([]);setResults([]);setQuery('');setFriendsOpen(false);setBusy(false)
-  if(membersError)say('Группа создана, но не все участники добавлены','Group created, but some members could not be added')
+  setNotice('')
+  try{
+   const {data:groupId,error}=await supabase.rpc('create_group_conversation',{p_title:title,p_member_ids:memberIds})
+   if(error)throw error
+   if(!groupId)throw new Error('Сервер не вернул идентификатор группы')
+   const list=await loadConversations()
+   const created=list?.find(item=>item.id===groupId)
+   if(!created)throw new Error('Группа создана, но не появилась в списке. Обнови список чатов.')
+   setActive(created)
+   setMessages([]);setGroupComposer(false);setGroupName('');setGroupSelected([]);setResults([]);setQuery('');setFriendsOpen(false)
+   say('Группа создана','Group created')
+  }catch(error){
+   console.error('SGFood group creation failed:',error)
+   say(error?.message||'Не удалось создать группу. Попробуй ещё раз.','Could not create group. Please try again.')
+  }finally{
+   setBusy(false)
+  }
  }
  async function addGroupMember(person){
   setBusy(true)

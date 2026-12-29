@@ -10,7 +10,7 @@ const compact = security.replace(/\s+/g, ' ')
 
 test('group conversations use the existing shared conversation and message tables', () => {
   assert.match(schema, /conversation_type text not null default 'direct'/i)
-  assert.match(chat, /from\('conversations'\)\.insert/)
+  assert.match(chat, /supabase\.rpc\('create_group_conversation'/)
   assert.match(chat, /from\('messages'\)\.insert/)
 })
 
@@ -45,7 +45,7 @@ test('group ownership helper is private and client roles cannot truncate chat ta
 })
 
 test('group membership RPCs are not left exposed in the public API', () => {
-  for (const fn of ['create_group_conversation', 'add_group_members', 'remove_group_member', 'update_group_title']) {
+  for (const fn of ['add_group_members', 'remove_group_member', 'update_group_title']) {
     assert.ok(compact.includes('drop function if exists public.' + fn + '('), 'Expected public RPC to be removed: ' + fn)
   }
 })
@@ -55,4 +55,11 @@ test('group names and member details are visible in the group UI', () => {
   assert.match(chat, /Участники группы/)
   assert.match(chat, /Добавить участников/)
   assert.match(chat, /sgGroupSender/)
+})
+
+test('public group creation RPC is SECURITY INVOKER and only executable by authenticated users', async () => {
+  const rpc = await readFile(new URL('../supabase/migrations/20261229113000_atomic_group_creation.sql', import.meta.url), 'utf8')
+  assert.match(rpc, /security invoker/i)
+  assert.match(rpc, /revoke all on function public\.create_group_conversation\(text, uuid\[\]\) from public, anon/i)
+  assert.match(rpc, /grant execute on function public\.create_group_conversation\(text, uuid\[\]\) to authenticated/i)
 })
