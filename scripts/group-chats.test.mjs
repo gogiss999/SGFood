@@ -58,6 +58,14 @@ test('group names and member details are visible in the group UI', () => {
   assert.match(chat, /Администратор/)
 })
 
+test('group creation inserts through the creator-scoped RLS policy instead of the failing RPC', () => {
+  const createGroup = chat.slice(chat.indexOf('async function createGroup()'), chat.indexOf('async function addGroupMember'))
+  assert.match(createGroup, /from\('conversations'\)\.insert/)
+  assert.match(createGroup, /created_by:session\.user\.id/)
+  assert.match(createGroup, /direct_key:'group:'\+groupId/)
+  assert.doesNotMatch(createGroup, /rpc\('create_group_conversation'/)
+})
+
 test('public group creation RPC is SECURITY INVOKER and only executable by authenticated users', async () => {
   const rpc = await readFile(new URL('../supabase/migrations/20261229113000_atomic_group_creation.sql', import.meta.url), 'utf8')
   assert.match(rpc, /security invoker/i)
