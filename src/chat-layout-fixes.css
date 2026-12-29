@@ -806,3 +806,49 @@ body.sg-chat-keyboard-open .app {
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
+
+
+/* Pinned-message banner: long-press reveals controls without selecting text. */
+.chatPanelHasConversation .sgPinnedArea{
+  display:grid;
+  flex:0 0 auto;
+  gap:5px;
+  min-width:0;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+.chatPanelHasConversation .sgPinnedBanner{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  touch-action:pan-y;
+}
+.sgPinnedActions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  width:calc(100% - 26px);
+  margin:0 13px;
+  padding:5px 7px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--card);
+  box-shadow:0 5px 18px rgba(0,0,0,.12);
+}
+.sgPinnedActions button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:32px;
+  padding:5px 9px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--text);
+  font:inherit;
+  font-size:12px;
+}
+.sgPinnedActions button:active{background:var(--card2);color:var(--green)}
