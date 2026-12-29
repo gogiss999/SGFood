@@ -10,9 +10,9 @@ test('chat header exposes a dedicated create-group action', () => {
 })
 
 test('group creation uses the creator-scoped conversations INSERT policy', () => {
-  assert.match(chat, /from\\('conversations'\\)\\.insert/)
-  assert.match(chat, /created_by:session\\.user\\.id/)
-  assert.match(chat, /direct_key:'group:'\\+groupId/)
+  assert.match(chat, /from\('conversations'\)\.insert/)
+  assert.match(chat, /created_by:session\.user\.id/)
+  assert.match(chat, /direct_key:'group:'\+groupId/)
 })
 
 test('group membership changes refresh the member conversation list', () => {
@@ -31,7 +31,7 @@ test('group messages use the shared conversation history and realtime stream', (
 })
 
 test('group creation uses the creator-scoped INSERT and reports failures', async () => {
-  assert.match(chat, /from\\('conversations'\\)\\.insert/)
+  assert.match(chat, /from\('conversations'\)\.insert/)
   assert.match(chat, /finally\\{\\s*setBusy\\(false\\)\\s*\\}/)
   assert.match(chat, /SGFood group creation failed/)
   assert.match(chat, /groupInvitations\\.map\\(invite/)
