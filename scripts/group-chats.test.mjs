@@ -53,8 +53,9 @@ test('group membership RPCs are not left exposed in the public API', () => {
 test('group names and member details are visible in the group UI', () => {
   assert.match(chat, /Создать группу/)
   assert.match(chat, /Участники группы/)
-  assert.match(chat, /Добавить участников/)
+  assert.match(chat, /Пригласить участников/)
   assert.match(chat, /sgGroupSender/)
+  assert.match(chat, /Администратор/)
 })
 
 test('public group creation RPC is SECURITY INVOKER and only executable by authenticated users', async () => {
