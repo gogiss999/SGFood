@@ -692,3 +692,13 @@ body.sg-chat-keyboard-open .app {
   .chatMessageWrap{max-width:92%}
   .sgMessageActions button{font-size:9px}
 }
+
+/* Incoming group invitations */
+.sgGroupInvitations{display:grid;gap:9px;margin:10px 0;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.sgGroupInvitations> b{font-size:13px;color:var(--text)}
+.sgGroupInvitation{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 0;border-top:1px solid var(--line)}
+.sgGroupInvitation>span{display:grid;gap:3px;flex:1;min-width:0}
+.sgGroupInvitation>span b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.sgGroupInvitation>span small{color:var(--muted);font-size:11px}
+.sgGroupInvitation>button{flex:0 0 auto;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--green);color:#fff;font-size:11px;font-weight:650}
+.sgGroupInvitation>button.secondary{background:transparent;color:var(--text)}

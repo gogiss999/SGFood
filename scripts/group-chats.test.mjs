@@ -63,3 +63,23 @@ test('public group creation RPC is SECURITY INVOKER and only executable by authe
   assert.match(rpc, /revoke all on function public\.create_group_conversation\(text, uuid\[\]\) from public, anon/i)
   assert.match(rpc, /grant execute on function public\.create_group_conversation\(text, uuid\[\]\) to authenticated/i)
 })
+
+test('groups are created empty and require invitation acceptance', async () => {
+  const inviteFlow = await readFile(new URL('../supabase/migrations/20261229140000_invite_only_group_chat.sql', import.meta.url), 'utf8')
+  assert.match(inviteFlow, /create table if not exists public\.group_invitations/i)
+  assert.match(inviteFlow, /private\.is_conversation_owner\(conversation_id\)/i)
+  assert.match(inviteFlow, /drop policy if exists "Group owners add members" on public\.conversation_members/i)
+  assert.match(inviteFlow, /invitee_id = \(select auth\.uid\(\)\)/i)
+  assert.match(inviteFlow, /create or replace function public\.accept_group_invitation/i)
+  assert.match(inviteFlow, /security invoker/i)
+  assert.match(inviteFlow, /set status = 'accepted', responded_at = now\(\)/i)
+  assert.match(inviteFlow, /insert into public\.conversation_members\(conversation_id, user_id, role\)/i)
+  assert.match(inviteFlow, /Create the group first, then invite participants/)
+})
+
+test('the client sends invitations instead of directly adding group members', () => {
+  assert.match(chat, /from\('group_invitations'\)\.insert/)
+  assert.doesNotMatch(chat, /from\('conversation_members'\)\.insert\(\{conversation_id:active\.id,user_id:person\.id/)
+  assert.match(chat, /accept_group_invitation/)
+  assert.match(chat, /declineGroupInvitation/)
+})
