@@ -108,6 +108,14 @@ begin
   if v_count <> cardinality(v_members) then
     raise exception 'One or more users could not be found';
   end if;
+  select count(*) into v_count
+    from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id;
+  if v_count + (select count(*) from unnest(v_members) as u(member_id)
+                where not exists (select 1 from public.conversation_members cm
+                                  where cm.conversation_id = p_conversation_id and cm.user_id = u.member_id)) > 100 then
+    raise exception 'A group can contain at most 100 members';
+  end if;
 
   insert into public.conversation_members(conversation_id, user_id, role)
   select p_conversation_id, member_id, 'member'
