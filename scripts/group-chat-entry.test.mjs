@@ -32,9 +32,9 @@ test('group messages use the shared conversation history and realtime stream', (
 
 test('group creation uses the creator-scoped INSERT and reports failures', async () => {
   assert.match(chat, /from\('conversations'\)\.insert/)
-  assert.match(chat, /finally\\{\\s*setBusy\\(false\\)\\s*\\}/)
+  assert.ok(chat.includes('finally{setBusy(false)}'))
   assert.match(chat, /SGFood group creation failed/)
-  assert.match(chat, /groupInvitations\\.map\\(invite/)
+  assert.ok(chat.includes('groupInvitations.map(invite'))
   assert.match(chat, /появится в группе только после принятия/)
 })
 
