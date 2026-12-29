@@ -38,7 +38,7 @@ begin
 
   select coalesce(array_agg(distinct member_id), '{}'::uuid[])
     into v_members
-    from unnest(coalesce(p_member_ids, '{}'::uuid[])) as member_id
+    from unnest(coalesce(p_member_ids, '{}'::uuid[])) as u(member_id)
     where member_id is not null and member_id <> v_uid;
 
   if cardinality(v_members) < 1 then
@@ -61,7 +61,7 @@ begin
 
   insert into public.conversation_members(conversation_id, user_id, role)
   select v_id, member_id, 'member'
-    from unnest(v_members) as member_id
+    from unnest(v_members) as u(member_id)
   on conflict (conversation_id, user_id) do nothing;
 
   return v_id;
@@ -99,7 +99,7 @@ begin
 
   select coalesce(array_agg(distinct member_id), '{}'::uuid[])
     into v_members
-    from unnest(p_member_ids) as member_id
+    from unnest(p_member_ids) as u(member_id)
     where member_id is not null and member_id <> v_uid;
   if cardinality(v_members) < 1 then raise exception 'Choose another user'; end if;
 
@@ -111,7 +111,7 @@ begin
 
   insert into public.conversation_members(conversation_id, user_id, role)
   select p_conversation_id, member_id, 'member'
-    from unnest(v_members) as member_id
+    from unnest(v_members) as u(member_id)
   on conflict (conversation_id, user_id) do nothing;
   get diagnostics v_added = row_count;
   return v_added;
