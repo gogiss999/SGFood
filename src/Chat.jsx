@@ -5,7 +5,7 @@ import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Tr
 
 function Avatar({url,size=38,isGroup=false}){
  return <span className="chatAvatar" style={{width:size,height:size,flexBasis:size,overflow:'hidden',padding:0}}>
-  {url?<img src={url} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>{isGroup?<Users size={Math.max(16,size*.48)}/>:<UserRound size={Math.max(16,size*.48)}/>}
+  {url?<img src={url} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:isGroup?<Users size={Math.max(16,size*.48)}/>:<UserRound size={Math.max(16,size*.48)}/>}
  </span>
 }
 
