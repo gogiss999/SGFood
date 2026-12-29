@@ -484,3 +484,53 @@ body.sg-chat-keyboard-open .app {
   bottom: auto;
   height: var(--sg-viewport-height, 100dvh);
 }
+
+
+/* SGFood group conversations */
+.sgCreateGroupToggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  margin-left:auto;padding:8px 10px;border:1px solid var(--line);
+  border-radius:11px;background:var(--card);color:var(--green);
+  font-size:12px;font-weight:700;white-space:nowrap;
+}
+.sgGroupComposer,.sgGroupInfo{
+  display:grid;gap:12px;padding:14px;margin:10px 0;
+  border:1px solid var(--line);border-radius:16px;background:var(--card);
+}
+.sgGroupComposer label,.sgGroupRename{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:650}
+.sgGroupComposer input,.sgGroupRename input{
+  width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);
+  border-radius:11px;background:var(--bg);color:var(--text);font:inherit;font-size:15px;
+}
+.sgGroupComposer>small{color:var(--muted);font-size:11px}
+.sgGroupSelected{display:flex;flex-wrap:wrap;gap:6px}
+.sgGroupSelected button{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 9px;
+  border:1px solid var(--line);border-radius:20px;background:var(--card2);
+  color:var(--text);font-size:12px;
+}
+.chatConversationIdentity{flex:1;min-width:0;display:grid;gap:3px}
+.chatConversationIdentity b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgGroupInfoTitle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sgGroupMembers{display:grid;gap:7px;max-height:34vh;overflow:auto}
+.sgGroupMember{display:flex;align-items:center;gap:9px;min-width:0;padding:7px 0}
+.sgGroupMember>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}
+.sgGroupMember b{font-size:13px;color:var(--text)}
+.sgGroupMember small,.sgGroupSearchResult small{font-size:11px;color:var(--muted)}
+.sgGroupMember>svg{color:var(--green);flex:0 0 auto}
+.sgGroupRemove{
+  border:1px solid var(--line);border-radius:9px;background:transparent;
+  color:var(--danger,#c65c5c);padding:6px 8px;font-size:11px;
+}
+.sgGroupAdd{display:grid;gap:8px}
+.sgGroupSearchResult{
+  display:flex;align-items:center;gap:9px;width:100%;padding:8px;
+  border:1px solid var(--line);border-radius:11px;background:var(--card2);
+  color:var(--text);text-align:left;
+}
+.sgGroupSearchResult span{display:grid;gap:2px;flex:1;min-width:0}
+.sgGroupSender{display:block!important;margin:0 0 4px!important;color:var(--green)!important;font-size:11px!important;font-weight:700;opacity:1!important}
+@media(max-width:390px){
+ .sgCreateGroupToggle{padding:7px 8px;font-size:11px}
+ .sgGroupComposer,.sgGroupInfo{padding:11px}
+}
