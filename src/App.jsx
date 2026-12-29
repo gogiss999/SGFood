@@ -74,6 +74,8 @@ const foodImage=(name='',id='')=>{
  if(productImages[id])return productImages[id];
  return 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=640&q=90';
 }
+
+const categoryCoverIndex={'Крупы':0,'Овощи':1,'Птица':2,'Мясо':3,'Яйца':4,'Рыба':5,'Морепродукты':6,'Бобовые':7,'Фрукты':8,'Ягоды':9,'Орехи и семена':10,'Масла':11,'Напитки':12,'Соусы':13,'Хлеб':14};
 function calcFood(food,amount){const k=amount/100;return {kcal:food.kcal*k,p:food.p*k,f:food.f*k,c:food.c*k}}
 function normalizeState(raw={}){
  const saved=raw&&typeof raw==='object'?raw:{}
@@ -355,7 +357,10 @@ function App(){
     <p className="eyebrow">БАЗА ПРОДУКТОВ И РЕЦЕПТОВ</p><h1>Твои продукты,<br/><em>твои сочетания.</em></h1>
     <Panel><div className="panelHead"><div><b>Каталог продуктов</b><small>{data.foods.length} позиций · значения на 100 г/мл</small></div><Apple/></div>
      <div className="searchBox"><Search size={17}/><input placeholder="Поиск продукта..." value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)}/></div>
-     <div className="categoryChips">{['Все',...new Set(data.foods.map(f=>f.category))].map(c=><button key={c} className={catalogCategory===c?'chip active':'chip'} onClick={()=>setCatalogCategory(c)}>{c}</button>)}</div>
+     <div className="categoryGallery">
+      <button className={catalogCategory==='Все'?'categoryTile categoryTileAll selected':'categoryTile categoryTileAll'} onClick={()=>setCatalogCategory('Все')}><span>Все продукты</span></button>
+      {[...new Set(data.foods.map(f=>f.category))].map(c=>{const i=categoryCoverIndex[c];return <button key={c} className={catalogCategory===c?'categoryTile selected':'categoryTile'} style={i===undefined?{}:{backgroundPosition:`${(i%5)*25}% ${Math.floor(i/5)*50}%`}} onClick={()=>setCatalogCategory(c)}><span>{c}</span></button>})}
+     </div>
      {data.foods.filter(f=>(catalogCategory==='Все'||f.category===catalogCategory)&&f.name.toLowerCase().includes(catalogQuery.toLowerCase())).map(f=><div className="catalogFood" key={f.id}><img className="catalogThumb" src={foodImage(f.name,f.id)} alt="" loading="lazy" onError={e=>{e.currentTarget.style.opacity="0"}}/><div><b>{f.name}</b><small>{f.category} · Б {f.p} г · Ж {f.f} г · У {f.c} г</small></div><div className="catalogRight"><b>{f.kcal}</b><small>ккал</small>{f.custom&&<button className="remove" onClick={()=>removeCustomFood(f.id)} aria-label="Удалить продукт"><Trash2 size={14}/></button>}</div></div>)}
     </Panel>
     <Panel><b>Добавить свой продукт</b><p className="muted">Укажи пищевую ценность с упаковки на 100 г или 100 мл.</p>
