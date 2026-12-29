@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 const chat = await readFile(new URL('../src/Chat.jsx', import.meta.url), 'utf8')
 const schema = await readFile(new URL('../supabase/migrations/20261229090000_group_conversations.sql', import.meta.url), 'utf8')
 const security = await readFile(new URL('../supabase/migrations/20261229091000_group_chat_rls_hardening.sql', import.meta.url), 'utf8')
+const privileges = await readFile(new URL('../supabase/migrations/20261229092000_group_chat_privilege_cleanup.sql', import.meta.url), 'utf8')
 const compact = security.replace(/\\s+/g, ' ')
 
 test('group conversations use the existing shared conversation and message tables', () => {
@@ -35,6 +36,11 @@ test('group size and title are constrained in the database', () => {
   assert.match(security, /A group can contain at most 100 members/)
   assert.match(security, /char_length\(title\) between 1 and 64/i)
   assert.match(security, /conversation_type <> 'group' or title is not null/i)
+})
+
+test('group ownership helper is private and client roles cannot truncate chat tables', () => {
+  assert.match(privileges, /revoke all on function private\\.is_conversation_owner\\(uuid\\) from public, anon/i)
+  assert.match(privileges, /revoke truncate on table[\\s\\S]*public\\.messages[\\s\\S]*from anon, authenticated/i)
 })
 
 test('group membership RPCs are not left exposed in the public API', () => {
