@@ -316,21 +316,26 @@ export default function Chat({language='ru'}){
  async function createGroup(){
   const title=groupName.trim()
   if(title.length<1||title.length>64||!groupSelected.length){say('Укажи название и добавь хотя бы одного участника','Enter a title and add at least one participant');return}
-  setBusy(true);const {data,error}=await supabase.rpc('create_group_conversation',{p_title:title,p_member_ids:groupSelected.map(p=>p.id)})
+  setBusy(true)
+  const {data:created,error}=await supabase.from('conversations').insert({direct_key:'group:'+crypto.randomUUID(),created_by:session.user.id,conversation_type:'group',title}).select('id').single()
   if(error){say(error.message,'Could not create group');setBusy(false);return}
-  const list=await loadConversations();setActive(list.find(x=>x.id===data)||{id:data,isGroup:true,person:{display_name:title,username:title,isGroup:true},members:[]})
+  const {error:membersError}=await supabase.from('conversation_members').insert(groupSelected.map(p=>({conversation_id:created.id,user_id:p.id,role:'member'})))
+  const list=await loadConversations()
+  setActive(list.find(x=>x.id===created.id)||{id:created.id,isGroup:true,person:{display_name:title,username:title,isGroup:true},members:[]})
   setMessages([]);setGroupComposer(false);setGroupName('');setGroupSelected([]);setResults([]);setQuery('');setFriendsOpen(false);setBusy(false)
+  if(membersError)say('Группа создана, но не все участники добавлены','Group created, but some members could not be added')
  }
  async function addGroupMember(person){
-  setBusy(true);const {data,error}=await supabase.rpc('add_group_members',{p_conversation_id:active.id,p_member_ids:[person.id]})
-  if(error){say(error.message,'Could not add group member');setBusy(false);return}
+  setBusy(true)
+  const {error}=await supabase.from('conversation_members').insert({conversation_id:active.id,user_id:person.id,role:'member'})
+  if(error){say(error.code==='23505'?'Этот пользователь уже в группе':error.message,error.code==='23505'?'This user is already in the group':error.message);setBusy(false);return}
   const list=await loadConversations();setActive(list.find(x=>x.id===active.id)||active)
-  setResults([]);setQuery('');say(data?'Участник добавлен в группу':'Этот пользователь уже в группе',data?'Member added to group':'This user is already in the group');setBusy(false)
+  setResults([]);setQuery('');say('Участник добавлен в группу','Member added to group');setBusy(false)
  }
  async function leaveGroup(userId=session.user.id){
   if(userId===session.user.id&&!window.confirm(ru?'Покинуть эту группу?':'Leave this group?'))return
   setBusy(true);const groupId=active.id
-  const {error}=await supabase.rpc('remove_group_member',{p_conversation_id:groupId,p_user_id:userId})
+  const {error}=await supabase.from('conversation_members').delete().eq('conversation_id',groupId).eq('user_id',userId)
   if(error){say(error.message,'Could not update group members');setBusy(false);return}
   if(userId===session.user.id){setActive(null);setMessages([]);setGroupInfoOpen(false)}
   else {const list=await loadConversations();setActive(list.find(x=>x.id===groupId)||active)}
@@ -338,7 +343,7 @@ export default function Chat({language='ru'}){
  }
  async function renameGroup(value){
   const title=value.trim();if(!title||title.length>64)return
-  const {error}=await supabase.rpc('update_group_title',{p_conversation_id:active.id,p_title:title})
+  const {error}=await supabase.from('conversations').update({title}).eq('id',active.id)
   if(error){say(error.message,'Could not rename group');return}
   const list=await loadConversations();setActive(list.find(x=>x.id===active.id)||active)
  }
