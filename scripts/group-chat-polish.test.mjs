@@ -43,3 +43,13 @@ test('authenticated API role has explicit privileges on the RLS-protected pinned
   const grants = await readFile(new URL('../supabase/migrations/20261229101000_grant_pinned_messages_access.sql', import.meta.url), 'utf8')
   assert.ok(grants.toLowerCase().includes('grant select, insert, delete on table public.pinned_messages to authenticated'))
 })
+
+test('iOS chat list controls suppress native long-press text selection', () => {
+  assert.match(layout, /\.app\.chat-tab-active \.chatListItem[\s\S]*?-webkit-user-select:\s*none/)
+  assert.match(layout, /-webkit-touch-callout:\s*none/)
+})
+
+test('conversation settings render as a spaced vertical stack on mobile', () => {
+  assert.match(layout, /\.app\.chat-tab-active \.chatPanel > \.chatConversationSettings\s*\{[\s\S]*?flex-direction:\s*column/)
+  assert.match(layout, /\.app\.chat-tab-active \.chatConversationSettings > \.chatSettingsButton\s*\{[\s\S]*?min-height:\s*52px/)
+})
