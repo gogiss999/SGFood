@@ -62,6 +62,10 @@ create policy "Invitees can read invited groups"
     )
   );
 
+-- Owners cannot bypass the invitation workflow by inserting memberships directly.
+-- The creator is added by the private trigger; invited users join only after acceptance.
+drop policy if exists "Group owners add members" on public.conversation_members;
+
 drop policy if exists "Invited users join groups" on public.conversation_members;
 create policy "Invited users join groups"
   on public.conversation_members for insert to authenticated
