@@ -68,6 +68,7 @@ test('groups are created empty and require invitation acceptance', async () => {
   const inviteFlow = await readFile(new URL('../supabase/migrations/20261229140000_invite_only_group_chat.sql', import.meta.url), 'utf8')
   assert.match(inviteFlow, /create table if not exists public\.group_invitations/i)
   assert.match(inviteFlow, /private\.is_conversation_owner\(conversation_id\)/i)
+  assert.match(inviteFlow, /drop policy if exists "Group owners add members" on public\.conversation_members/i)
   assert.match(inviteFlow, /invitee_id = \(select auth\.uid\(\)\)/i)
   assert.match(inviteFlow, /create or replace function public\.accept_group_invitation/i)
   assert.match(inviteFlow, /security invoker/i)
