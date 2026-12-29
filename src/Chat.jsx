@@ -1,11 +1,11 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {supabase} from './supabase'
 import MusicPlayer from './MusicPlayer'
-import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX,Settings,X,Users,Pin,BellOff,Bell,Trash} from 'lucide-react'
+import {MessageCircle,Search,Send,LogOut,ArrowLeft,UserRound,RefreshCw,Camera,Trash2,UserX,Settings,X,Users,Pin,BellOff,Bell,Trash,UserPlus,Crown,Check} from 'lucide-react'
 
-function Avatar({url,size=38}){
+function Avatar({url,size=38,isGroup=false}){
  return <span className="chatAvatar" style={{width:size,height:size,flexBasis:size,overflow:'hidden',padding:0}}>
-  {url?<img src={url} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<UserRound size={Math.max(16,size*.48)}/>}
+  {url?<img src={url} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>{isGroup?<Users size={Math.max(16,size*.48)}/>:<UserRound size={Math.max(16,size*.48)}/>}
  </span>
 }
 
@@ -15,7 +15,7 @@ export default function Chat({language='ru'}){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('')
  const [mode,setMode]=useState('login'),[query,setQuery]=useState(''),[results,setResults]=useState([])
  const [conversations,setConversations]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([])
- const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[appearanceDraft,setAppearanceDraft]=useState({}),[pressingId,setPressingId]=useState(null)
+ const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[settingsOpen,setSettingsOpen]=useState(false),[friendsOpen,setFriendsOpen]=useState(false),[chatOptions,setChatOptions]=useState(null),[chatPrefs,setChatPrefs]=useState({pinned:[],muted:[]}),[appearanceDraft,setAppearanceDraft]=useState({}),[pressingId,setPressingId]=useState(null),[groupComposer,setGroupComposer]=useState(false),[groupName,setGroupName]=useState(''),[groupSelected,setGroupSelected]=useState([]),[groupInfoOpen,setGroupInfoOpen]=useState(false)
  const pressTimer=useRef(null),noticeTimer=useRef(null),longPressed=useRef(false),messagesRef=useRef(null),composerRef=useRef(null),wasAtBottomRef=useRef(true),swipeStartRef=useRef(null)
  const lightTheme=typeof document!=='undefined'&&document.querySelector('.app')?.classList.contains('light')
  const defaultChatColors=lightTheme?{mineBg:'#087477',mineText:'#ffffff',theirsBg:'#eee5d7',theirsText:'#21484a'}:{mineBg:'#a9dfb6',mineText:'#173b2a',theirsBg:'#294235',theirsText:'#f2f5ee'}
@@ -53,23 +53,29 @@ export default function Chat({language='ru'}){
   return()=>{alive=false}
  },[session])
  useEffect(()=>{if(!session)return;const channel=supabase.channel('chat-notifications-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{const message=payload.new;if(message.sender_id===session.user.id||chatPrefs.muted.includes(message.conversation_id))return;if('Notification'in window&&Notification.permission==='granted'){const {data:sender}=await supabase.from('profiles').select('username').eq('id',message.sender_id).maybeSingle();const nickname=sender?.username||'Пользователь';const notification=new Notification('SGFood • Новое сообщение',{body:`От «${nickname}»\n${message.body}`,tag:'sgfood-chat-'+message.conversation_id});notification.onclick=()=>{window.focus();notification.close()}}loadConversations()}).subscribe();return()=>{supabase.removeChannel(channel)}},[session,chatPrefs.muted]);
+ useEffect(()=>{if(!session)return;const channel=supabase.channel('group-membership-'+session.user.id).on('postgres_changes',{event:'*',schema:'public',table:'conversation_members'},()=>loadConversations()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversations'},()=>loadConversations()).subscribe();return()=>{supabase.removeChannel(channel)}},[session])
  async function loadConversations(userId=session?.user?.id,alive=true){
   if(!userId)return
   const {data:mine,error}=await supabase.from('conversation_members').select('conversation_id').eq('user_id',userId)
   if(error){say('Не удалось загрузить чаты','Could not load chats');return}
   const ids=(mine||[]).map(x=>x.conversation_id)
   if(!ids.length){if(alive)setConversations([]);return}
-  const {data:members}=await supabase.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids)
-  const others=(members||[]).filter(x=>x.user_id!==userId)
-  const otherIds=[...new Set(others.map(x=>x.user_id))]
-  const {data:people}=otherIds.length?await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',otherIds):{data:[]}
+  const {data:members,error:membersError}=await supabase.from('conversation_members').select('conversation_id,user_id,role').in('conversation_id',ids)
+  if(membersError){say('Не удалось загрузить участников чатов','Could not load chat members');return []}
+  const memberIds=[...new Set((members||[]).map(x=>x.user_id))]
+  const {data:people}=memberIds.length?await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',memberIds):{data:[]}
+  const {data:chatRows}=await supabase.from('conversations').select('id,conversation_type,title,avatar_url,created_by').in('id',ids)
   const {data:latest}=await supabase.from('messages').select('conversation_id,body,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false})
   const next=ids.map(id=>{
-   const otherMember=others.find(m=>m.conversation_id===id)
-   const person=otherMember?(people||[]).find(p=>p.id===otherMember.user_id):{id:null,username:'deleted_user',display_name:ru?'Удалённый пользователь':'Deleted user',avatar_url:null,deleted:true}
-   return {id,person,last:(latest||[]).find(m=>m.conversation_id===id)}
+   const row=(chatRows||[]).find(x=>x.id===id)
+   const chatMembers=(members||[]).filter(m=>m.conversation_id===id).map(m=>({...((people||[]).find(p=>p.id===m.user_id)||{id:m.user_id,username:'deleted_user',display_name:ru?'Удалённый пользователь':'Deleted user',avatar_url:null}),role:m.role}))
+   const isGroup=row?.conversation_type==='group'
+   const otherMember=chatMembers.find(m=>m.id!==userId)
+   const person=isGroup?{id:null,username:row.title,display_name:row.title|| (ru?'Группа':'Group'),avatar_url:row.avatar_url,isGroup:true}:{...(otherMember||{id:null,username:'deleted_user',display_name:ru?'Удалённый пользователь':'Deleted user',avatar_url:null,deleted:true})}
+   return {id,person,isGroup,members:chatMembers,myRole:chatMembers.find(m=>m.id===userId)?.role||'member',last:(latest||[]).find(m=>m.conversation_id===id)}
   }).sort((a,b)=>{const ap=chatPrefs.pinned.includes(a.id)?1:0,bp=chatPrefs.pinned.includes(b.id)?1:0;return bp-ap||((b.last?.created_at||'').localeCompare(a.last?.created_at||''))})
   if(alive)setConversations(next)
+  return next
  }
  useEffect(()=>{
   if(!active||!session)return
@@ -306,12 +312,40 @@ export default function Chat({language='ru'}){
   const {data,error}=await supabase.from('profiles').select('id,username,display_name,avatar_url').ilike('username',value.trim().replace(/[,%()]/g,'')+'%').neq('id',session.user.id).limit(12)
   if(error)say('Ошибка поиска пользователей','User search failed');else setResults(data||[])
  }
+ function toggleGroupSelection(person){setGroupSelected(current=>current.some(p=>p.id===person.id)?current.filter(p=>p.id!==person.id):[...current,person])}
+ async function createGroup(){
+  const title=groupName.trim()
+  if(title.length<1||title.length>64||!groupSelected.length){say('Укажи название и добавь хотя бы одного участника','Enter a title and add at least one participant');return}
+  setBusy(true);const {data,error}=await supabase.rpc('create_group_conversation',{p_title:title,p_member_ids:groupSelected.map(p=>p.id)})
+  if(error){say(error.message,'Could not create group');setBusy(false);return}
+  const list=await loadConversations();setActive(list.find(x=>x.id===data)||{id:data,isGroup:true,person:{display_name:title,username:title,isGroup:true},members:[]})
+  setMessages([]);setGroupComposer(false);setGroupName('');setGroupSelected([]);setResults([]);setQuery('');setFriendsOpen(false);setBusy(false)
+ }
+ async function addGroupMember(person){
+  setBusy(true);const {data,error}=await supabase.rpc('add_group_members',{p_conversation_id:active.id,p_member_ids:[person.id]})
+  if(error){say(error.message,'Could not add group member');setBusy(false);return}
+  const list=await loadConversations();setActive(list.find(x=>x.id===active.id)||active)
+  setResults([]);setQuery('');say(data?'Участник добавлен в группу':'Этот пользователь уже в группе',data?'Member added to group':'This user is already in the group');setBusy(false)
+ }
+ async function leaveGroup(userId=session.user.id){
+  if(userId===session.user.id&&!window.confirm(ru?'Покинуть эту группу?':'Leave this group?'))return
+  setBusy(true);const groupId=active.id
+  const {error}=await supabase.rpc('remove_group_member',{p_conversation_id:groupId,p_user_id:userId})
+  if(error){say(error.message,'Could not update group members');setBusy(false);return}
+  if(userId===session.user.id){setActive(null);setMessages([]);setGroupInfoOpen(false)}
+  else {const list=await loadConversations();setActive(list.find(x=>x.id===groupId)||active)}
+  await loadConversations();setBusy(false)
+ }
+ async function renameGroup(value){
+  const title=value.trim();if(!title||title.length>64)return
+  const {error}=await supabase.rpc('update_group_title',{p_conversation_id:active.id,p_title:title})
+  if(error){say(error.message,'Could not rename group');return}
+  const list=await loadConversations();setActive(list.find(x=>x.id===active.id)||active)
+ }
  async function startChat(person){
-  setBusy(true)
-  const {data,error}=await supabase.rpc('start_direct_conversation',{other_user_id:person.id})
+  setBusy(true);const {data,error}=await supabase.rpc('start_direct_conversation',{other_user_id:person.id})
   if(error){say(error.message,'Could not start chat');setBusy(false);return}
-  await loadConversations()
-  setActive({id:data,person});setMessages([]);setResults([]);setQuery('');setBusy(false)
+  const list=await loadConversations();setActive(list.find(x=>x.id===data)||{id:data,person});setMessages([]);setResults([]);setQuery('');setBusy(false)
  }
  async function sendMessage(e){
   e?.preventDefault()
@@ -352,11 +386,13 @@ export default function Chat({language='ru'}){
     onTouchStart={e=>{const t=e.touches[0];swipeStartRef.current={x:t.clientX,y:t.clientY}}}
     onTouchEnd={e=>{const start=swipeStartRef.current;swipeStartRef.current=null;if(!start)return;const t=e.changedTouches[0];const dx=t.clientX-start.x,dy=t.clientY-start.y;if(dx>90&&Math.abs(dx)>Math.abs(dy)*1.25)setActive(null)}}
     onTouchCancel={()=>{swipeStartRef.current=null}}>
-   <div className="chatConversationTopbar"><button className="chatBack" onClick={()=>setActive(null)} aria-label={ru?'Назад к списку':'Back to conversations'}><ArrowLeft size={21}/></button><Avatar url={active.person?.avatar_url} size={40}/><div><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>@{active.person?.username||''}</small></div></div>
-   <div className="chatMessages" ref={messagesRef} onScroll={e=>{const node=e.currentTarget;wasAtBottomRef.current=node.scrollHeight-node.scrollTop-node.clientHeight<80}}>{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}><span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
+   <div className="chatConversationTopbar"><button className="chatBack" onClick={()=>{setActive(null);setGroupInfoOpen(false)}} aria-label={ru?'Назад к списку':'Back to conversations'}><ArrowLeft size={21}/></button><Avatar url={active.person?.avatar_url} size={40} isGroup={active.isGroup}/><div className="chatConversationIdentity"><b>{active.person?.display_name||active.person?.username||'Пользователь'}</b><small>{active.isGroup?(ru?`${active.members?.length||0} участников`:`${active.members?.length||0} members`):'@'+(active.person?.username||'')}</small></div>{active.isGroup&&<button className="chatIconButton" onClick={()=>{setGroupInfoOpen(v=>!v);setQuery('');setResults([])}} aria-label={ru?'Участники группы':'Group members'}><Users size={18}/></button>}</div>
+   {active.isGroup&&groupInfoOpen?<div className="sgGroupInfo"><div className="sgGroupInfoTitle"><b>{ru?'Участники группы':'Group members'}</b><button className="chatIconButton" onClick={()=>setGroupInfoOpen(false)}><X size={17}/></button></div>{active.myRole==='owner'&&<label className="sgGroupRename">{ru?'Название группы':'Group name'}<input key={active.person?.display_name} defaultValue={active.person?.display_name||''} maxLength={64} onBlur={e=>{if(e.target.value!==active.person?.display_name)renameGroup(e.target.value)}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}/></label>}<div className="sgGroupMembers">{(active.members||[]).map(m=><div className="sgGroupMember" key={m.id}><Avatar url={m.avatar_url} size={34}/><span><b>{m.display_name||m.username}</b><small>@{m.username}</small></span>{m.role==='owner'?<Crown size={16}/>:active.myRole==='owner'?<button className="sgGroupRemove" onClick={()=>leaveGroup(m.id)} disabled={busy}>{ru?'Удалить':'Remove'}</button>:null}</div>)}</div>{active.myRole==='owner'&&<div className="sgGroupAdd"><b>{ru?'Добавить участников':'Add members'}</b><div className="chatSearch"><Search size={16}/><input value={query} onChange={e=>searchUsers(e.target.value)} placeholder={ru?'Найти по никнейму…':'Find by username…'}/></div>{results.filter(p=>!(active.members||[]).some(m=>m.id===p.id)).map(p=><button className="sgGroupSearchResult" key={p.id} onClick={()=>addGroupMember(p)} disabled={busy}><Avatar url={p.avatar_url}/><span>{p.display_name||p.username}<small>@{p.username}</small></span><UserPlus size={17}/></button>)}</div>}<button className="chatSettingsButton danger" onClick={()=>leaveGroup()} disabled={busy}>{ru?'Покинуть группу':'Leave group'}</button></div>:<>
+   <div className="chatMessages" ref={messagesRef} onScroll={e=>{const node=e.currentTarget;wasAtBottomRef.current=node.scrollHeight-node.scrollTop-node.clientHeight<80}}>{messages.map(m=><div key={m.id} className={'chatBubble '+(m.sender_id===session.user.id?'mine':'theirs')}>{active.isGroup&&m.sender_id!==session.user.id&&<small className="sgGroupSender">{active.members?.find(x=>x.id===m.sender_id)?.display_name||active.members?.find(x=>x.id===m.sender_id)?.username||'Участник'}</small>}<span>{m.body}</span><small>{new Date(m.created_at).toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div>
    <form className="chatComposer" ref={composerRef} onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={ru?'Сообщение…':'Message…'} maxLength="4000"/><button className="primary" disabled={!draft.trim()} aria-label={ru?'Отправить':'Send'}><Send size={17}/></button></form>
+   </>
   </div>:<>
-   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setAppearanceDraft({...defaultChatColors,...(chatPrefs.appearance||{})});setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
+   <div className="chatTitleRow"><div><h2>{ru?'Сообщения':'Messages'}</h2><small>@{profile?.username||session.user.email}</small></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false);setGroupComposer(false);setQuery('');setResults([])}} aria-label={ru?'Группы и собеседники':'Groups and contacts'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setAppearanceDraft({...defaultChatColors,...(chatPrefs.appearance||{})});setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div><button className="chatIconButton" onClick={()=>loadConversations()} aria-label={ru?'Обновить':'Refresh'}><RefreshCw size={17}/></button><button className={'chatIconButton '+(friendsOpen?'selected':'')} onClick={()=>{setFriendsOpen(v=>!v);setSettingsOpen(false)}} aria-label={ru?'Друзья':'Friends'}><Users size={18}/></button><button className="chatIconButton" onClick={()=>{setSettingsOpen(v=>!v);setUsername(profile?.username||'');setAppearanceDraft({...defaultChatColors,...(chatPrefs.appearance||{})});setFriendsOpen(false)}} aria-label={ru?'Настройки чата':'Chat settings'}><Settings size={18}/></button></div>
    {chatOptions?<div className="chatSettingsView chatConversationSettings"><div className="chatSettingsHeading"><div><h3>{ru?'Настройки переписки':'Conversation settings'}</h3><small>{chatOptions.person?.display_name||chatOptions.person?.username}</small></div><button className="chatIconButton" onClick={()=>setChatOptions(null)}><X size={18}/></button></div><button className="chatSettingsButton" onClick={()=>togglePinned(chatOptions)}><Pin size={17}/>{chatPrefs.pinned.includes(chatOptions.id)?(ru?'Открепить чат':'Unpin chat'):(ru?'Закрепить чат':'Pin chat')}</button><button className="chatSettingsButton" onClick={()=>toggleMuted(chatOptions)}>{chatPrefs.muted.includes(chatOptions.id)?<Bell size={17}/>:<BellOff size={17}/>}{chatPrefs.muted.includes(chatOptions.id)?(ru?'Включить уведомления':'Enable notifications'):(ru?'Отключить уведомления':'Mute notifications')}</button><button className="chatSettingsButton danger" onClick={()=>removeChat(chatOptions)}><Trash size={17}/>{ru?'Удалить чат и убрать из друзей':'Delete chat and remove friend'}</button><small className="chatSettingsHint">{ru?'Чат исчезнет только из твоего списка. История у собеседника сохранится.':'The chat is removed only from your list. The other participant keeps their history.'}</small></div>:settingsOpen?<div className="chatSettingsView">
     <div className="chatSettingsHeading"><div><h3>{ru?'Настройки аккаунта':'Account settings'}</h3><small>{ru?'Профиль сообщества SGFood':'SGFood community profile'}</small></div><button className="chatIconButton" onClick={()=>setSettingsOpen(false)} aria-label={ru?'Закрыть настройки':'Close settings'}><X size={18}/></button></div>
     <div className="chatAccount">
@@ -404,9 +440,11 @@ export default function Chat({language='ru'}){
      <button className="chatSettingsButton danger" onClick={deleteAccount} disabled={busy}><UserX size={16}/>{ru?'Удалить аккаунт':'Delete account'}</button>
     </div>
    </div>:<>
-   {!friendsOpen&&<div className="chatSearch"><Search size={17}/><input value={query} onChange={e=>searchUsers(e.target.value)} placeholder={ru?'Найти по никнейму…':'Find by username…'}/></div>}{friendsOpen&&<div className="chatFriendsHeading"><Users size={17}/><b>{ru?'Мои собеседники':'My friends'}</b><small>{conversations.length}</small></div>}
-   {!friendsOpen&&results.length>0&&<div className="chatResults">{results.map(p=><button key={p.id} onClick={()=>startChat(p)} disabled={busy}><Avatar url={p.avatar_url}/><span><b>{p.display_name||p.username}</b><small>@{p.username}</small></span><MessageCircle size={17}/></button>)}</div>}
-   <div className="chatList">{[...conversations].sort((a,b)=>Number(chatPrefs.pinned.includes(b.id))-Number(chatPrefs.pinned.includes(a.id))||((b.last?.created_at||'').localeCompare(a.last?.created_at||''))).map(c=><button key={c.id} className={'chatListItem '+(pressingId===c.id?'isPressing':'')} onPointerDown={e=>{if(e.pointerType==="mouse"&&e.button!==0)return;beginLongPress(c)}} onPointerUp={cancelLongPress} onPointerLeave={cancelLongPress} onPointerCancel={cancelLongPress} onSelect={e=>e.preventDefault()} onContextMenu={e=>{e.preventDefault();cancelLongPress();setChatOptions(c)}} draggable={false} onClick={()=>openChatFromList(c)}><Avatar url={c.person?.avatar_url}/><span><b>{c.person?.display_name||c.person?.username||'Пользователь'} {chatPrefs.pinned.includes(c.id)&&<Pin size={12} className="chatPinnedMark"/>}</b><small>{c.last?.body|| (ru?'Нет сообщений':'No messages')}</small></span><span className="chatItemMeta">{chatPrefs.muted.includes(c.id)&&<BellOff size={13}/>}<small>{c.last?.created_at?new Date(c.last.created_at).toLocaleDateString(ru?'ru-RU':'en-GB'):' '}</small></span></button>)}</div>
+   {friendsOpen&&<div className="chatFriendsHeading"><Users size={17}/><b>{ru?'Группы и собеседники':'Groups and contacts'}</b><small>{conversations.length}</small><button className="sgCreateGroupToggle" onClick={()=>{setGroupComposer(v=>!v);setGroupName('');setGroupSelected([]);setQuery('');setResults([])}}><UserPlus size={15}/>{ru?'Создать группу':'Create group'}</button></div>}
+   {groupComposer&&<div className="sgGroupComposer"><label>{ru?'Название группы':'Group name'}<input value={groupName} onChange={e=>setGroupName(e.target.value)} maxLength={64} placeholder={ru?'Например, наша команда':'For example, our team'}/></label><div className="sgGroupSelected">{groupSelected.map(p=><button key={p.id} onClick={()=>toggleGroupSelection(p)}>{p.username}<X size={13}/></button>)}</div><small>{ru?'Найди участников ниже и выбери их.':'Search below and select participants.'}</small><button className="primary full" onClick={createGroup} disabled={busy||!groupName.trim()||!groupSelected.length}>{busy?(ru?'Создаём…':'Creating…'):(ru?'Создать группу':'Create group')}</button></div>}
+   <div className="chatSearch"><Search size={17}/><input value={query} onChange={e=>searchUsers(e.target.value)} placeholder={ru?'Найти по никнейму…':'Find by username…'}/></div>
+   {results.length>0&&<div className="chatResults">{results.map(p=>groupComposer?<button key={p.id} onClick={()=>toggleGroupSelection(p)} disabled={busy}><Avatar url={p.avatar_url}/><span><b>{p.display_name||p.username}</b><small>@{p.username}</small></span>{groupSelected.some(x=>x.id===p.id)?<Check size={17}/>:<UserPlus size={17}/>}</button>:<button key={p.id} onClick={()=>startChat(p)} disabled={busy}><Avatar url={p.avatar_url}/><span><b>{p.display_name||p.username}</b><small>@{p.username}</small></span><MessageCircle size={17}/></button>)}</div>}
+   <div className="chatList">{[...conversations].sort((a,b)=>Number(chatPrefs.pinned.includes(b.id))-Number(chatPrefs.pinned.includes(a.id))||((b.last?.created_at||'').localeCompare(a.last?.created_at||''))).map(c=><button key={c.id} className={'chatListItem '+(pressingId===c.id?'isPressing':'')} onPointerDown={e=>{if(e.pointerType==="mouse"&&e.button!==0)return;beginLongPress(c)}} onPointerUp={cancelLongPress} onPointerLeave={cancelLongPress} onPointerCancel={cancelLongPress} onSelect={e=>e.preventDefault()} onContextMenu={e=>{e.preventDefault();cancelLongPress();setChatOptions(c)}} draggable={false} onClick={()=>openChatFromList(c)}><Avatar url={c.person?.avatar_url} isGroup={c.isGroup}/><span><b>{c.person?.display_name||c.person?.username||'Пользователь'} {c.isGroup&&<Users size={12}/>} {chatPrefs.pinned.includes(c.id)&&<Pin size={12} className="chatPinnedMark"/>}</b><small>{c.last?.body|| (ru?'Нет сообщений':'No messages')}</small></span><span className="chatItemMeta">{chatPrefs.muted.includes(c.id)&&<BellOff size={13}/>}<small>{c.last?.created_at?new Date(c.last.created_at).toLocaleDateString(ru?'ru-RU':'en-GB'):' '}</small></span></button>)}</div>
    {!conversations.length&&(friendsOpen||!results.length)&&<div className="chatEmpty"><MessageCircle size={28}/><b>{ru?'Пока нет переписок':'No conversations yet'}</b><p>{ru?'Найди пользователя по никнейму выше, чтобы начать общение.':'Search for a username above to start a conversation.'}</p></div>}
    </>}
   </>}
