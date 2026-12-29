@@ -9,8 +9,10 @@ test('chat header exposes a dedicated create-group action', () => {
   assert.match(chat, /setFriendsOpen\(true\);setSettingsOpen\(false\);setGroupComposer\(true\)/)
 })
 
-test('group creation uses the atomic server operation', () => {
-  assert.match(chat, /supabase\.rpc\('create_group_conversation',\{p_title:title,p_member_ids:\[\]\}\)/)
+test('group creation uses the creator-scoped conversations INSERT policy', () => {
+  assert.match(chat, /from\('conversations'\)\.insert/)
+  assert.match(chat, /created_by:session\.user\.id/)
+  assert.match(chat, /direct_key:'group:'\+groupId/)
 })
 
 test('group membership changes refresh the member conversation list', () => {
@@ -28,13 +30,12 @@ test('group messages use the shared conversation history and realtime stream', (
   assert.match(chat, /active\.isGroup&&m\.sender_id!==session\.user\.id/)
 })
 
-test('group creation uses one atomic server operation and reports failures', async () => {
-  assert.match(chat, /supabase\.rpc\('create_group_conversation',\{p_title:title,p_member_ids:\[\]\}\)/)
-  assert.match(chat, /finally\{\s*setBusy\(false\)\s*\}/)
+test('group creation uses the creator-scoped INSERT and reports failures', async () => {
+  assert.match(chat, /from\('conversations'\)\.insert/)
+  assert.ok(chat.includes('finally{setBusy(false)}'))
   assert.match(chat, /SGFood group creation failed/)
-  assert.match(chat, /groupInvitations\.map\(invite/)
+  assert.ok(chat.includes('groupInvitations.map(invite'))
   assert.match(chat, /появится в группе только после принятия/)
-  assert.doesNotMatch(chat, /from\('conversations'\)\.insert\(\{direct_key:'group:'/)
 })
 
 test('atomic group RPC runs as the authenticated caller and grants no anonymous access', async () => {
