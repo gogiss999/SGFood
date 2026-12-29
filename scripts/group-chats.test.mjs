@@ -10,7 +10,7 @@ const compact = security.replace(/\s+/g, ' ')
 
 test('group conversations use the existing shared conversation and message tables', () => {
   assert.match(schema, /conversation_type text not null default 'direct'/i)
-  assert.match(chat, /supabase\.rpc\('create_group_conversation'/)
+  assert.match(chat, /from\('conversations'\)\.insert/)
   assert.match(chat, /from\('messages'\)\.insert/)
 })
 
