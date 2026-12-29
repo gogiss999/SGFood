@@ -29,7 +29,7 @@ test('group messages use the shared conversation history and realtime stream', (
 })
 
 test('group creation uses one atomic server operation and reports failures', async () => {
-  assert.match(chat, /supabase\.rpc\('create_group_conversation',\{p_title:title,p_member_ids:[]\}\)/)
+  assert.match(chat, /supabase\.rpc\('create_group_conversation',\{p_title:title,p_member_ids:\[\]\}\)/)
   assert.match(chat, /finally\{\s*setBusy\(false\)\s*\}/)
   assert.match(chat, /SGFood group creation failed/)
   assert.match(chat, /groupInvitations\.map\(invite/)
