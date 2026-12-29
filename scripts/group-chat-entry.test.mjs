@@ -22,7 +22,7 @@ test('group membership changes refresh the member conversation list', () => {
 })
 
 test('group messages use the shared conversation history and realtime stream', () => {
-  assert.match(chat, /from\('messages'\)\.select\('id,conversation_id,sender_id,body,created_at'\)\.eq\('conversation_id',active\.id\)/)
+  assert.match(chat, /from\('messages'\)\.select\('id,conversation_id,sender_id,body,created_at,reply_to'\)\.eq\('conversation_id',active\.id\)/)
   assert.match(chat, /filter:'conversation_id=eq\.'\+active\.id/)
   assert.match(chat, /active\.isGroup&&m\.sender_id!==session\.user\.id/)
 })
