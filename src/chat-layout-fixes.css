@@ -705,3 +705,87 @@ body.sg-chat-keyboard-open .app {
 .sgGroupInvitation>button.secondary{background:transparent;color:var(--text)}
 
 .sgGroupAdmin{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;color:var(--green);font-size:11px;font-weight:700;white-space:nowrap}
+
+/* iOS: prevent text-selection callouts on chat controls, without disabling
+   selection inside actual message content or editable fields. */
+.app.chat-tab-active .chatListItem,
+.app.chat-tab-active .chatSettingsView button,
+.app.chat-tab-active .chatSettingsView .chatSettingsButton,
+.app.chat-tab-active .chatSettingsView .chatSettingsHeading,
+.app.chat-tab-active .chatSettingsView .chatSettingsHint {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Keep long-press conversation actions from invoking iOS text selection. */
+.app.chat-tab-active .chatListItem {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Conversation settings are a vertical stack; every control owns its row. */
+.app.chat-tab-active .chatPanel > .chatConversationSettings {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app.chat-tab-active .chatConversationSettings > .chatSettingsHeading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin: 0 0 2px;
+}
+
+.app.chat-tab-active .chatConversationSettings > .chatSettingsHeading > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app.chat-tab-active .chatConversationSettings > .chatSettingsHeading h3 {
+  margin: 0 0 5px;
+  line-height: 1.25;
+}
+
+.app.chat-tab-active .chatConversationSettings > .chatSettingsHeading small {
+  display: block;
+  line-height: 1.35;
+}
+
+.app.chat-tab-active .chatConversationSettings > .chatSettingsButton {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 13px 15px;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+}
+
+.app.chat-tab-active .chatConversationSettings > .chatSettingsHint {
+  display: block;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 2px 4px 8px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
