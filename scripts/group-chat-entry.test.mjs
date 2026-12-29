@@ -9,9 +9,8 @@ test('chat header exposes a dedicated create-group action', () => {
   assert.match(chat, /setFriendsOpen\(true\);setSettingsOpen\(false\);setGroupComposer\(true\)/)
 })
 
-test('group creation stores the group and adds selected members', () => {
-  assert.match(chat, /conversation_type:'group'/)
-  assert.match(chat, /groupSelected\.map\(p=>\(\{conversation_id:created\.id,user_id:p\.id,role:'member'\}\)\)/)
+test('group creation uses the atomic server operation', () => {
+  assert.match(chat, /supabase\.rpc\('create_group_conversation',\{p_title:title,p_member_ids:memberIds\}\)/)
 })
 
 test('group membership changes refresh the member conversation list', () => {
