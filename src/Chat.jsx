@@ -356,7 +356,16 @@ export default function Chat({language='ru'}){
   if(!session?.user?.id){say('Сессия истекла. Войди в аккаунт заново.','Your session expired. Please sign in again.');return}
   setBusy(true);setNotice('')
   try{
-   const {data:groupId,error}=await supabase.rpc('create_group_conversation',{p_title:title,p_member_ids:[]})
+   // Create through the authenticated table API so the creator-only INSERT RLS
+   // policy is evaluated in the same context as normal client writes.
+   const groupId=crypto.randomUUID()
+   const {error}=await supabase.from('conversations').insert({
+    id:groupId,
+    direct_key:'group:'+groupId,
+    created_by:session.user.id,
+    conversation_type:'group',
+    title
+   })
    if(error)throw error
    const list=await loadConversations()
    const created=list?.find(item=>item.id===groupId)
