@@ -37,5 +37,5 @@ test('database restricts pinned messages to conversation members and authorized 
 
 test('authenticated API role has explicit privileges on the RLS-protected pinned table', async () => {
   const grants = await readFile(new URL('../supabase/migrations/20261229101000_grant_pinned_messages_access.sql', import.meta.url), 'utf8')
-  assert.match(grants, /grant select, insert, delete on table public\\.pinned_messages to authenticated/i)
+  assert.ok(grants.toLowerCase().includes('grant select, insert, delete on table public.pinned_messages to authenticated'))
 })
