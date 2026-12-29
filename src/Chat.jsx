@@ -41,7 +41,7 @@ export default function Chat({language='ru'}){
   return()=>{alive=false;subscription.unsubscribe()}
  },[])
  useEffect(()=>{
-  if(!session){setProfile(null);setConversations([]);setLoading(false);return}
+  if(!session){setProfile(null);setConversations([]);setGroupInvitations([]);setLoading(false);return}
   let alive=true
   ;(async()=>{
    setLoading(true)
